@@ -19,7 +19,7 @@ Sin cuenta, sin backend, sin pagos: **todo vive en el teléfono**.
 
 ## Datos (lo más delicado)
 - Estado único en `localStorage['entrenador_local_v1']`. Esquema:
-  `teams[]`, `currentTeamId`, `drills[]` (con `board`, `tags`, `video`, `fav`),
+  `teams[]`, `currentTeamId`, `fixtures[]` (calendario de partidos), `drills[]` (con `board{pieces,arrows}`, `tags`, `positions`, `defRoles`, `video`, `fav`),
   `players[]` (`teamId`, `notes`, `returnDate`), `sessions[]` (`teamId`, `kind`
   entreno/partido, `match{rival,result,called}`, items con minutos/nota),
   `templates[]`, `attendance{sessionId:{playerId:'presente'|'tarde'|'ausente'}}`,

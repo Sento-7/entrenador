@@ -27,6 +27,17 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Novedades (v6)
+
+- **Marcador en vivo (partidos)** — En modo en vivo de un partido: marcador, goles y fallos por jugador, exclusiones de 2' con cuenta atrás, paradas del portero rival y **registro de lanzamientos**: eliges lanzador y golpe (apoyo, suspensión, rosca, cadera, 7 m) y tocas en la pista dónde se lanza; queda marcado en verde/rojo/ámbar. Las estadísticas del jugador (goles, fallos, precisión) se suman en su ficha.
+- **Flechas en el editor de esquemas** — Modos **pase** (verde), **desplazamiento** (discontinua) y **tiro** (ámbar): tocas origen y destino. Incluye los esquemas de ejemplo.
+- **Pizarra rápida** — Botón ✏️ en *Sesiones* para dibujar una jugada sin relacionarla con ningún ejercicio.
+- **Filtros por puesto y defensa en Ejercicios** — Por puesto (portero, extremo, lateral, central, pivote) y por función defensiva (**avanzado, de dos, de tres, de último**), además de las etiquetas y el filtro de material.
+- **Generador de sesiones** — Duración, foco (equilibrada/táctica/física/porteros) y material disponible: monta el plan con ejercicios de tu biblioteca.
+- **Calendario de partidos** — Próximos rivales con aviso de «partido en 3 días», resultados y goles a favor/en contra en el resumen mensual.
+- **Compartir ejercicios** — Exporta/importa solo la biblioteca (sin tocar el resto de tus datos).
+- **Resumen por WhatsApp** — Texto del mes (asistencia, minutos y goles por jugador) listo para compartir/copiar.
+
 ## Novedades (v3)
 
 - **Cronómetro en vivo** — Botón «▶ Entrenar ahora» en la sesión: cuenta atrás por ejercicio a pantalla completa, avance automático, vibración/pitido al terminar cada bloque y lista para saltar de ejercicio. Se activa/desactiva en **⚙ Ajustes** (también sonido, vibración y tema claro/oscuro/automático).

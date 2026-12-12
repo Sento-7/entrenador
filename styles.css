@@ -564,3 +564,28 @@ html.dark .tag{background:#173a2b;color:#a9eac6}
 html.dark .tag.int-Alta{background:#3d2015;color:#ffb59e}
 html.dark .tag.int-Baja{background:#123324;color:#7ee2ae}
 html.dark .count{background:#173a2b;color:#a9eac6}
+
+/* ---------- Flechas del editor y marcador en vivo ---------- */
+.board-mode.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#liveMatchPanel{width:min(480px,100%);margin-top:20px}
+.live-match-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px}
+.live-score-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.live-score-team{flex:1;text-align:center}
+.live-score-team .lbl{font-size:12px;font-weight:900;letter-spacing:.1em;color:#a9eac6;text-transform:uppercase}
+.live-score-num{font-size:52px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.live-score-btns{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.live-mini-btn{width:40px;height:36px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:19px;font-weight:900}
+.live-vs{font-weight:900;color:var(--accent);font-size:18px}
+.live-type-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.live-type-chip{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#e8f8ee;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px}
+.live-type-chip.on{background:var(--accent);border-color:var(--accent);color:var(--blue-deep)}
+#liveShotStage{border:1.5px solid rgba(255,255,255,.3);border-radius:14px;overflow:hidden;background:#dff2e2;margin-top:8px}
+.live-outcome-row{display:flex;gap:8px;margin-top:10px}
+.live-outcome-row button{flex:1}
+.live-player-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;margin-top:8px;color:#eaf6ee}
+.live-player-row .pinfo{flex:1;min-width:0;text-align:left}
+.live-player-row .pinfo b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-player-row .pinfo span{font-size:12.5px;color:#a9d8bc}
+.live-pbtn{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:8px 11px;font-weight:900;font-size:13px;flex:none}
+.live-pbtn.gol{background:var(--accent);border-color:var(--accent);color:var(--blue-deep)}
+.live-excl-chip{background:#fbbf24;color:#3a2403;border-radius:999px;padding:4px 9px;font-weight:900;font-size:12.5px;font-variant-numeric:tabular-nums;flex:none}

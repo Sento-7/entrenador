@@ -38,6 +38,7 @@
           <label for="teamSelectSessions">Equipo</label>
           <select id="teamSelectSessions" class="team-select" aria-label="Equipo actual"></select>
           <button class="btn-ghost" data-action="new-team">+ Equipo</button>
+          <button class="btn-ghost btn-small" data-action="open-quickboard" aria-label="Pizarra rápida">✏️ Pizarra</button>
         </div>
 
         <div class="date-nav card">
@@ -77,6 +78,12 @@
           <input id="materialFilter" type="search" placeholder="Solo con este material: ej. conos, balones…" autocomplete="off" aria-label="Filtrar por material disponible">
         </div>
         <div class="chips" id="catChips"></div>
+        <div class="chips" id="posChips" style="margin-top:8px"></div>
+        <div class="chips" id="defChips" style="margin-top:8px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px">
+          <button class="btn-ghost btn-small" data-action="share-drills">📤 Compartir ejercicios</button>
+          <button class="btn-ghost btn-small" data-action="import-drills">📥 Importar ejercicios</button>
+        </div>
         <div id="drillsBox"></div>
       </section>
 
@@ -128,6 +135,10 @@
         </div>
         <label>Objetivo<input id="drillObjective" maxlength="120" placeholder="¿Qué se trabaja con este ejercicio?"></label>
         <label>Etiquetas (separadas por comas)<input id="drillTags" maxlength="120" placeholder="pase, presión, finalización…"></label>
+        <div class="form-row">
+          <label>Puestos<input id="drillPositions" maxlength="120" placeholder="extremo, lateral, pivote…"></label>
+          <label>Defensa<input id="drillDefRoles" maxlength="120" placeholder="avanzado, dos, tres, último"></label>
+        </div>
         <label>Enlace a vídeo de ejemplo (opcional)<input id="drillVideo" type="url" maxlength="300" placeholder="https://…"></label>
         <label>Instrucciones paso a paso
           <textarea id="drillSteps" rows="5" required placeholder="Un paso por línea:&#10;Formar un cuadrado de 8×8 m.&#10;…"></textarea>
@@ -238,6 +249,10 @@
             <option>Fútbol</option><option>Fútbol sala</option><option>Baloncesto</option><option>Balonmano</option><option>Voleibol</option>
           </select>
         </label>
+        <button class="btn-ghost btn-small board-mode on" data-action="board-mode" data-mode="mover">✥ Mover piezas</button>
+        <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="paso">➜ Pase</button>
+        <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="desplazamiento">⇢ Desplazamiento</button>
+        <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="tiro">◎ Tiro</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="jugador">+ Jugador</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="rival">+ Rival</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="cono">+ Cono</button>
@@ -249,6 +264,34 @@
       <div id="boardStage" class="board-stage"></div>
       <p class="muted small" id="boardHint" style="margin:10px 0 12px">Toca una pieza y arrástrala con el dedo para moverla. Toca «Guardar esquema» al terminar.</p>
       <button class="btn-primary wide" data-action="board-save">Guardar esquema</button>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERADOR DE SESIÓN -->
+  <div class="modal-backdrop" id="genModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="genTitle">
+      <div class="modal-head">
+        <h3 id="genTitle">✨ Generar sesión</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="genModal" aria-label="Cerrar">✕</button>
+      </div>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Duración total
+        <select id="genDuration" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+          <option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="75">75 minutos</option><option value="90">90 minutos</option>
+        </select>
+      </label>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Foco principal
+        <select id="genFocus" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+          <option value="general">Equilibrada</option>
+          <option value="tactico">Táctico</option>
+          <option value="fisico">Físico</option>
+          <option value="porteros">Porteros y tiro</option>
+        </select>
+      </label>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:14px">Material disponible (opcional, separado por comas)
+        <input id="genMaterial" maxlength="120" placeholder="ej. balones, conos" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+      </label>
+      <p class="muted small" style="margin-bottom:12px">Montará calentamiento + parte principal + físico con ejercicios de tu biblioteca. Si ya hay sesión este día, te preguntará antes de sustituirla.</p>
+      <button class="btn-primary wide" data-action="generate-session">Generar sesión</button>
     </div>
   </div>
 
@@ -289,6 +332,7 @@
       <button class="live-btn main" id="livePauseBtn" data-action="live-pause">▶ Empezar</button>
       <button class="live-btn ghost" data-action="live-next">Siguiente ›</button>
     </div>
+    <div id="liveMatchPanel"></div>
     <div class="live-list" id="liveList"></div>
   </div>
 

@@ -5,6 +5,14 @@
 const LS_KEY = 'entrenador_local_v1';
 const CATS = ['Calentamiento', 'Táctico', 'Físico'];
 const SPORTS = ['Fútbol', 'Fútbol sala', 'Baloncesto', 'Balonmano', 'Voleibol'];
+const POSITIONS = ['Portero', 'Extremo', 'Lateral', 'Central', 'Pivote'];
+const DEF_ROLES = [
+  { id: 'avanzado', label: 'Avanzado' },
+  { id: 'dos', label: 'De dos' },
+  { id: 'tres', label: 'De tres' },
+  { id: 'ultimo', label: 'De último' },
+];
+const SHOT_TYPES = ['Apoyo', 'Suspensión', 'Rosca', 'Cadera', '7 metros', 'Rápido'];
 const STATUSES = ['borrador', 'lista', 'completada'];
 const STATUS_LABEL = { borrador: 'Borrador', lista: 'Lista', completada: 'Completada' };
 
@@ -13,6 +21,9 @@ let currentDate = todayISO();
 let drillCatFilter = 'Todos';
 let drillSearch = '';
 let materialFilter = '';
+let posFilter = 'Todos';
+let defFilter = 'Todos';
+let importMode = 'full';
 let expandedDrill = null;
 
 /* ---------------- Fechas ---------------- */
@@ -42,7 +53,7 @@ function handballDrillsSeed() {
   const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
   const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
   const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
-    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', ...tags], steps, board: bd(board), fav: !!fav, video: '' });
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', ...tags], positions: [], defRoles: [], steps, board: bd(board), fav: !!fav, video: '' });
   return [
     D('h1', 'Trote con balón y pase en movimiento', 'Calentamiento', 8, 'Baja', 'Balones y conos', 'Entrar en calor pasando y recibiendo en movimiento', ['pase', 'desplazamiento'],
       ['Formar parejas y trotar alrededor del campo pasando el balón sin parar.', 'Al aviso, subir el ritmo dos vueltas y mantener los pases.', 'Cambiar de pareja a mitad de ejercicio.', 'Terminar con movilidad de hombros y codos en marcha.'],
@@ -113,6 +124,28 @@ function handballDrillsSeed() {
   ];
 }
 
+function applyHandballPositions(list) {
+  const posMap = {
+    h3: ['Lateral', 'Central'], h4: ['Portero'], h7: ['Central'], h8: ['Central', 'Lateral'],
+    h9: ['Central', 'Lateral', 'Extremo', 'Pivote'], h11: ['Extremo'], h12: ['Pivote', 'Central'],
+    h13: ['Extremo'], h16: ['Lateral'], h17: ['Extremo', 'Lateral'], h18: ['Lateral'],
+    h20: ['Lateral', 'Central'], h22: ['Central', 'Lateral'],
+  };
+  const defMap = {
+    h6: ['dos', 'ultimo'], h10: ['avanzado', 'dos'], h11: ['dos'], h19: ['avanzado', 'dos', 'ultimo'],
+  };
+  const arrowMap = {
+    h8: [{ x1: 38, y1: 16, x2: 56, y2: 34, kind: 'paso' }, { x1: 16, y1: 34, x2: 38, y2: 34, kind: 'desplazamiento' }],
+    h10: [{ x1: 50, y1: 30, x2: 66, y2: 22, kind: 'desplazamiento' }, { x1: 42, y1: 20, x2: 42, y2: 34, kind: 'paso' }],
+    h12: [{ x1: 40, y1: 28, x2: 62, y2: 34, kind: 'paso' }, { x1: 44, y1: 36, x2: 84, y2: 36, kind: 'tiro' }],
+  };
+  (list || []).forEach((d) => {
+    if (posMap[d.id]) d.positions = posMap[d.id];
+    if (defMap[d.id]) d.defRoles = defMap[d.id];
+    if (arrowMap[d.id] && d.board) d.board.arrows = arrowMap[d.id].map((a) => ({ id: uid('ar'), ...a }));
+  });
+}
+
 /* ---------------- Datos de ejemplo (primera vez) ---------------- */
 function seed() {
   const today = todayISO(), yesterday = addDaysISO(today, -1);
@@ -178,6 +211,11 @@ function seed() {
     d9: bd('Fútbol sala', [['jugador',28,24,1],['jugador',50,24,2],['jugador',72,24,3],['jugador',28,44,4],['jugador',50,44,5],['jugador',72,44,6]]),
   };
   drills.forEach((d) => { if (boards[d.id]) d.board = boards[d.id]; if (d.id === 'd4' || d.id === 'd5') d.fav = true; });
+  if (boards.d4) boards.d4.arrows = [
+    { id: uid('ar'), x1: 50, y1: 10, x2: 88, y2: 30, kind: 'paso' },
+    { id: uid('ar'), x1: 12, y1: 34, x2: 42, y2: 34, kind: 'desplazamiento' },
+  ];
+  if (boards.d5) boards.d5.arrows = [{ id: uid('ar'), x1: 38, y1: 50, x2: 82, y2: 38, kind: 'tiro' }];
   const tagMap = {
     d1: ['movilidad', 'activación'], d2: ['pase', 'calentamiento'], d3: ['velocidad', 'reacción'],
     d4: ['posesión', 'presión'], d5: ['finalización', 'superioridad'], d6: ['partido', 'táctica'],
@@ -185,6 +223,7 @@ function seed() {
   };
   drills.forEach((d) => { d.tags = tagMap[d.id] || []; d.video = ''; });
   drills.push(...handballDrillsSeed());
+  applyHandballPositions(drills);
 
   const players = [
     ['p1','Martín Ruiz',1,'Portero'], ['p2','Lucía García',4,'Defensa'], ['p3','Sofía Moreno',5,'Defensa'],
@@ -236,7 +275,7 @@ function seed() {
       ] },
     { id: 's-partido', date: addDaysISO(today, 2), teamId: 't1', kind: 'partido', title: 'Partido de liga', start: '11:00', status: 'lista',
       notes: 'Comida del equipo a las 9:30 en el vestuario. Llevar botellas de agua.',
-      match: { rival: 'C.D. Rival', result: '', called: ['p1', 'p2', 'p3', 'p4', 'p5', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12'] },
+      match: { rival: 'C.D. Rival', result: '', called: ['p1', 'p2', 'p3', 'p4', 'p5', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12'], stats: { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} } },
       items: [
         { id: 'i-p1', drillId: 'd2', name: 'Pases en cuadrado', cat: 'Calentamiento', minutes: 8, note: 'Calentamiento prepartido, suave.' },
       ] },
@@ -251,6 +290,10 @@ function seed() {
     teams: [{ id: 't1', name: 'Equipo principal' }, { id: 't2', name: 'Juvenil' }],
     currentTeamId: 't1',
     drills, players, sessions, templates,
+    fixtures: [
+      { id: 'fx1', date: addDaysISO(today, -4), rival: 'C.B. Ejemplo', home: true, result: '24-21' },
+      { id: 'fx2', date: addDaysISO(today, 5), rival: 'C.D. Rival', home: false, result: '' },
+    ],
     attendance: { 's-ayer': attYesterday, 's-ayer-juv': attJuvYesterday },
     meta: { lastBackupAt: null, hbAdded: true },
     settings: { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto' },
@@ -263,8 +306,21 @@ function migrateState(st) {
   st.teams = (Array.isArray(st.teams) && st.teams.length) ? st.teams : [{ id: 't1', name: 'Primer equipo' }];
   if (!st.teams.some((t) => t.id === st.currentTeamId)) st.currentTeamId = st.teams[0].id;
   (st.players || []).forEach((p) => { if (!p.teamId) p.teamId = st.teams[0].id; if (p.notes === undefined) p.notes = ''; });
-  (st.sessions || []).forEach((s) => { if (!s.teamId) s.teamId = st.teams[0].id; if (!s.kind) s.kind = 'entreno'; if (s.match === undefined) s.match = null; });
-  (st.drills || []).forEach((d) => { if (d.fav === undefined) d.fav = false; if (d.board === undefined) d.board = null; if (!Array.isArray(d.tags)) d.tags = []; if (!d.video) d.video = ''; });
+  (st.sessions || []).forEach((s) => {
+    if (!s.teamId) s.teamId = st.teams[0].id;
+    if (!s.kind) s.kind = 'entreno';
+    if (s.match === undefined) s.match = null;
+    if (s.match && !s.match.stats) s.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} };
+  });
+  (st.drills || []).forEach((d) => {
+    if (d.fav === undefined) d.fav = false;
+    if (d.board === undefined) d.board = null;
+    if (!Array.isArray(d.tags)) d.tags = [];
+    if (!Array.isArray(d.positions)) d.positions = [];
+    if (!Array.isArray(d.defRoles)) d.defRoles = [];
+    if (!d.video) d.video = '';
+  });
+  st.fixtures = Array.isArray(st.fixtures) ? st.fixtures : [];
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
   st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto' }, st.settings || {});
   st.templates = Array.isArray(st.templates) ? st.templates : [];
@@ -274,6 +330,10 @@ function migrateState(st) {
     const have = new Set((st.drills || []).map((d) => d.id));
     handballDrillsSeed().forEach((hd) => { if (!have.has(hd.id)) st.drills.push(hd); });
     st.meta.hbAdded = true;
+  }
+  if (!st.meta.posAdded) {
+    applyHandballPositions(st.drills || []);
+    st.meta.posAdded = true;
   }
   return st;
 }
@@ -329,13 +389,17 @@ function weekLoad(teamId, refISO) {
 }
 function playerStats(pid) {
   const monthKey = currentDate.slice(0, 7);
-  let totalMin = 0, monthMin = 0;
+  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0;
   state.sessions.forEach((s) => {
     const rec = getAttendance(s.id);
     if (rec[pid] === 'presente' || rec[pid] === 'tarde') {
       const m = sessionTotal(s); totalMin += m;
       if (s.date.startsWith(monthKey)) monthMin += m;
     }
+    if (s.kind === 'partido' && s.match && s.match.stats)
+      (s.match.stats.shots || []).forEach((sh) => {
+        if (sh.pid === pid) { shots++; if (sh.outcome === 'gol') goals++; else if (sh.outcome === 'fallo') missed++; }
+      });
   });
   let streak = 0;
   const marked = state.sessions.filter((s) => pid in getAttendance(s.id)).sort((a, b) => b.date.localeCompare(a.date));
@@ -343,7 +407,7 @@ function playerStats(pid) {
     const v = getAttendance(s.id)[pid];
     if (v === 'presente' || v === 'tarde') streak++; else break;
   }
-  return { totalMin, monthMin, streak, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
+  return { totalMin, monthMin, streak, goals, missed, shots, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
 }
 function playerAttendancePct(playerId) {
   let total = 0, present = 0;
@@ -369,10 +433,19 @@ function teamMonthlySummary() {
     const marked = Object.keys(rec).length;
     if (!marked) return;
     const key = s.date.slice(0, 7);
-    if (!byMonth[key]) byMonth[key] = { sessions: 0, marked: 0, present: 0 };
+    if (!byMonth[key]) byMonth[key] = { sessions: 0, marked: 0, present: 0, gf: 0, ga: 0, matches: 0 };
     byMonth[key].sessions++;
     byMonth[key].marked += marked;
     byMonth[key].present += Object.values(rec).filter((v) => v === 'presente' || v === 'tarde').length;
+    if (s.kind === 'partido' && s.match) {
+      let gf = null, ga = null;
+      if (s.match.stats) { gf = s.match.stats.scoreFor; ga = s.match.stats.scoreAgainst; }
+      else {
+        const mm = /^(\d+)\s*-\s*(\d+)$/.exec((s.match.result || '').trim());
+        if (mm) { gf = Number(mm[1]); ga = Number(mm[2]); }
+      }
+      if (gf !== null) { byMonth[key].matches++; byMonth[key].gf += gf; byMonth[key].ga += ga; }
+    }
   });
   return Object.entries(byMonth)
     .map(([key, v]) => ({ key, ...v, pct: v.marked ? Math.round((v.present / v.marked) * 100) : 0 }))
@@ -417,6 +490,9 @@ function getDues() {
   const wlNow = weekLoad(currentTeam().id, today);
   if (wlNow.total >= 90 && wlNow.pct >= 60)
     dues.push({ icon: '!', text: `Carga alta esta semana: ${wlNow.alta} de ${wlNow.total} min son de intensidad alta. Vigila la fatiga del equipo.`, tab: 'sesiones' });
+  const nextFx = (state.fixtures || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (nextFx && nextFx.date <= addDaysISO(today, 3))
+    dues.push({ icon: '⚽', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}.`, tab: 'equipo' });
   if (!sessionByDate(addDaysISO(today, 1)))
     dues.push({ icon: '▦', text: 'Mañana aún no tiene sesión planificada.', tab: 'sesiones' });
   return dues;
@@ -548,11 +624,11 @@ function renderLoad() {
   if (!box) return;
   const wl = weekLoad(currentTeam().id, currentDate);
   const letters = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  const withSession = new Set(wl.sess.map((s) => s.date));
+  const withSession = new Set([...wl.sess.map((s) => s.date), ...(state.fixtures || []).map((f) => f.date)]);
   box.innerHTML = `<div class="card" style="margin-bottom:14px">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
       <b style="font-size:16px">Carga de la semana</b>
-      <span class="muted" style="text-transform:capitalize">${esc(fmtShort(wl.monday))} – ${esc(fmtShort(wl.days[6]))}</span>
+      <span style="display:flex;gap:8px;align-items:center"><span class="muted" style="text-transform:capitalize">${esc(fmtShort(wl.monday))} – ${esc(fmtShort(wl.days[6]))}</span><button class="btn-ghost btn-small" data-action="open-generator">✨ Generar</button></span>
     </div>
     <div class="week-strip">${wl.days.map((dte, i) => `<div class="week-day ${withSession.has(dte) ? 'has' : ''} ${dte === todayISO() ? 'today' : ''}"><span>${letters[i]}</span><b>${parseISO(dte).getDate()}</b></div>`).join('')}</div>
     ${wl.total ? `<div class="session-meta" style="margin:0">
@@ -593,6 +669,8 @@ function filteredDrills() {
   return state.drills.filter((d) => {
     if (drillCatFilter === '★ Favoritos' && !d.fav) return false;
     if (drillCatFilter !== 'Todos' && drillCatFilter !== '★ Favoritos' && d.cat !== drillCatFilter) return false;
+    if (posFilter !== 'Todos' && !(d.positions || []).includes(posFilter)) return false;
+    if (defFilter !== 'Todos' && !(d.defRoles || []).includes(defFilter)) return false;
     if (terms.length && !terms.every((t) => (d.equipment || '').toLowerCase().includes(t))) return false;
     if (!q) return true;
     return [d.name, d.objective, d.equipment, d.cat, (d.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
@@ -602,6 +680,10 @@ function renderDrills() {
   const chips = ['Todos', '★ Favoritos', ...CATS];
   $('#catChips').innerHTML = chips.map((c) =>
     `<button class="chip ${drillCatFilter === c ? 'on' : ''}" data-action="cat-chip" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#posChips').innerHTML = '<span class="muted" style="align-self:center;font-weight:800;font-size:13px">Puesto:</span>' +
+    ['Todos', ...POSITIONS].map((p) => `<button class="chip ${posFilter === p ? 'on' : ''}" data-action="pos-chip" data-pos="${esc(p)}">${esc(p)}</button>`).join('');
+  $('#defChips').innerHTML = '<span class="muted" style="align-self:center;font-weight:800;font-size:13px">Defensa:</span>' +
+    [{ id: 'Todos', label: 'Todas' }, ...DEF_ROLES].map((r) => `<button class="chip ${defFilter === r.id ? 'on' : ''}" data-action="def-chip" data-def="${esc(r.id)}">${esc(r.label)}</button>`).join('');
 
   const list = filteredDrills();
   $('#drillsCount').textContent = `${state.drills.length} ejercicios guardados · ${list.length} visibles`;
@@ -633,6 +715,8 @@ function drillCardHtml(d) {
           <span class="tag int-${esc(d.intensity)}">Intensidad ${esc(d.intensity)}</span>
           ${d.equipment ? `<span class="tag">${esc(d.equipment)}</span>` : ''}
           ${(d.tags || []).slice(0, 3).map((t) => `<span class="tag tag-soft">#${esc(t)}</span>`).join('')}
+          ${(d.positions || []).map((p) => `<span class="tag">${esc(p)}</span>`).join('')}
+          ${(d.defRoles || []).map((r) => `<span class="tag tag-soft">Def: ${esc((DEF_ROLES.find((x) => x.id === r) || {}).label || r)}</span>`).join('')}
         </span>
       </span>
       <span class="drill-chevron">⌄</span>
@@ -642,7 +726,7 @@ function drillCardHtml(d) {
     ${open ? `<div class="drill-body">
       <ol>${(d.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
       ${d.board && d.board.pieces && d.board.pieces.length
-        ? `<div class="board-preview">${boardSVG(d.board.sport, d.board.pieces, null)}</div>`
+        ? `<div class="board-preview">${boardSVG(d.board.sport, d.board.pieces, null, d.board.arrows)}</div>`
         : `<div class="board-empty">Sin esquema todavía. Crea el dibujo del ejercicio con piezas (jugadores, conos y balón) y muévelas con el dedo.</div>`}
       <div class="drill-actions">
         <button class="btn-primary" data-action="drill-add-current" data-id="${d.id}">Añadir a esta sesión</button>
@@ -701,28 +785,51 @@ function pieceSVG(p, selected) {
     shape = `<circle r="3.4" class="pc-jug"/>${p.label ? `<text y="1.3" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
   return `<g class="piece-g" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5" class="piece-sel-ring"/>' : ''}${shape}</g>`;
 }
-function boardSVG(sport, pieces, selectedId) {
-  return `<svg viewBox="0 0 100 68" class="board-svg" role="img" aria-label="Esquema ${esc(sport || '')}">${pitchLines(sport)}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
+function boardSVG(sport, pieces, selectedId, arrows) {
+  const mid = 'arr' + Math.random().toString(36).slice(2, 8);
+  const conf = {
+    paso: ['p', '#0b7a55', ''],
+    desplazamiento: ['d', '#334155', 'stroke-dasharray="2 1.6"'],
+    tiro: ['t', '#d97706', ''],
+  };
+  const defs = '<defs>' + Object.values(conf).map(([k, c]) =>
+    `<marker id="${mid}-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  const arrowEls = (arrows || []).map((a) => {
+    const c = conf[a.kind] || conf.paso;
+    return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${c[1]}" stroke-width="${a.kind === 'tiro' ? 1.1 : 0.8}" ${c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 100 68" class="board-svg" role="img" aria-label="Esquema ${esc(sport || '')}">${defs}${pitchLines(sport)}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
 }
 function boardPushHistory() {
-  boardState.history.push(JSON.stringify({ sport: boardState.sport, pieces: boardState.pieces }));
+  boardState.history.push(JSON.stringify({ sport: boardState.sport, pieces: boardState.pieces, arrows: boardState.arrows }));
   if (boardState.history.length > 40) boardState.history.shift();
 }
 function renderBoard() {
-  $('#boardStage').innerHTML = boardSVG(boardState.sport, boardState.pieces, boardState.selected);
+  $('#boardStage').innerHTML = boardSVG(boardState.sport, boardState.pieces, boardState.selected, boardState.arrows);
   $('#boardUndoBtn').disabled = !boardState.history.length;
-  $('#boardDeleteBtn').disabled = !boardState.selected;
+  $('#boardDeleteBtn').disabled = !boardState.selected && !boardState.arrowStart;
   $('#boardSport').value = boardState.sport;
+  document.querySelectorAll('.board-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === boardState.mode));
+  const hints = {
+    mover: 'Toca una pieza y arrástrala con el dedo para moverla.',
+    paso: 'Modo pase: toca el origen y luego el destino de la flecha.',
+    desplazamiento: 'Modo desplazamiento: toca el origen y luego el destino (línea discontinua).',
+    tiro: 'Modo tiro: toca desde dónde se lanza y hacia dónde va el balón.',
+  };
+  $('#boardHint').textContent = (boardState.arrowStart ? 'Origen marcado: ahora toca el destino. ' : '') + (hints[boardState.mode] || hints.mover);
 }
 function openBoardEditor(drill) {
   boardState = {
-    drillId: drill.id,
-    sport: (drill.board && drill.board.sport) || 'Fútbol',
-    pieces: drill.board ? JSON.parse(JSON.stringify(drill.board.pieces || [])) : [],
+    drillId: drill ? drill.id : null,
+    sport: (drill && drill.board && drill.board.sport) || 'Fútbol',
+    pieces: (drill && drill.board) ? JSON.parse(JSON.stringify(drill.board.pieces || [])) : [],
+    arrows: (drill && drill.board) ? JSON.parse(JSON.stringify(drill.board.arrows || [])) : [],
     selected: null,
+    mode: 'mover',
+    arrowStart: null,
     history: [],
   };
-  $('#boardTitle').textContent = 'Esquema: ' + drill.name;
+  $('#boardTitle').textContent = drill ? 'Esquema: ' + drill.name : '✏️ Pizarra rápida';
   renderBoard();
   openModal('boardModal');
 }
@@ -739,7 +846,7 @@ function boardUndo() {
   const prev = boardState.history.pop();
   if (!prev) return;
   const parsed = JSON.parse(prev);
-  boardState.sport = parsed.sport; boardState.pieces = parsed.pieces; boardState.selected = null;
+  boardState.sport = parsed.sport; boardState.pieces = parsed.pieces; boardState.arrows = parsed.arrows || []; boardState.selected = null; boardState.arrowStart = null;
   renderBoard();
 }
 function boardCoords(e) {
@@ -848,11 +955,31 @@ function renderTeam() {
 
   const monthly = teamMonthlySummary();
   const monthlyHtml = `<div class="card">
-    <h3>Resumen de asistencia por mes</h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h3>Resumen de asistencia por mes</h3>
+      <button class="btn-ghost btn-small" data-action="share-monthly">📤 Resumen WhatsApp</button>
+    </div>
     ${monthly.map((m) => `<div class="month-row">
       <div class="month-top"><b>${esc(fmtMonth(m.key))}</b><span class="muted">${m.sessions} sesiones · ${m.present}/${m.marked} asistencias</span><span class="att-pct ${m.pct < 70 ? 'low' : ''}">${m.pct}%</span></div>
       <div class="month-bar"><i style="width:${m.pct}%"></i></div>
+      ${m.matches ? `<p class="muted small" style="margin:6px 0 0">🤾 ${m.matches} ${m.matches === 1 ? 'partido' : 'partidos'} · ${m.gf}-${m.ga} en goles</p>` : ''}
     </div>`).join('') || '<p class="muted" style="padding:10px 0">Sin datos todavía. Marca asistencias y aquí verás el porcentaje de cada mes.</p>'}
+  </div>`;
+  const fixturesSorted = [...(state.fixtures || [])].sort((a, b) => a.date.localeCompare(b.date));
+  const fixturesHtml = `<div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h3>Calendario de partidos</h3>
+      <button class="btn-primary btn-small" data-action="fixture-add">+ Partido</button>
+    </div>
+    ${fixturesSorted.map((f) => {
+      const d = parseISO(f.date);
+      return `<div class="history-row">
+        <div class="history-date"><b>${d.getDate()}</b><span>${new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(d)}</span></div>
+        <div class="player-info"><b>${f.home ? 'vs' : '@'} ${esc(f.rival)}</b><span>${f.result ? 'Resultado: ' + esc(f.result) : 'Todavía sin jugar'}</span></div>
+        <button class="mini-btn" data-action="fixture-result" data-id="${f.id}" aria-label="Poner resultado">✎</button>
+        <button class="mini-btn" data-action="fixture-delete" data-id="${f.id}" aria-label="Borrar partido" style="color:var(--absent)">✕</button>
+      </div>`;
+    }).join('') || '<p class="muted" style="padding:10px 0">Sin partidos en el calendario. Añade el próximo rival.</p>'}
   </div>`;
   const backupLine = state.meta.lastBackupAt
     ? 'Última copia: ' + new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(state.meta.lastBackupAt))
@@ -887,7 +1014,9 @@ function renderTeam() {
     ${rosterHtml}
     ${historyHtml}
     <div class="section-title" style="margin-left:2px">Por meses</div>
-    ${monthlyHtml}`;
+    ${monthlyHtml}
+    <div class="section-title" style="margin-left:2px">Partidos</div>
+    ${fixturesHtml}`;
 }
 
 /* ---------------- Render general ---------------- */
@@ -922,6 +1051,8 @@ function openDrillForm(drill) {
   $('#drillEquipment').value = drill ? (drill.equipment || '') : '';
   $('#drillObjective').value = drill ? (drill.objective || '') : '';
   $('#drillTags').value = drill ? (drill.tags || []).join(', ') : '';
+  $('#drillPositions').value = drill ? (drill.positions || []).join(', ') : '';
+  $('#drillDefRoles').value = drill ? (drill.defRoles || []).map((r) => (DEF_ROLES.find((x) => x.id === r) || {}).label || r).join(', ') : '';
   $('#drillVideo').value = drill ? (drill.video || '') : '';
   $('#drillSteps').value = drill ? (drill.steps || []).join('\n') : '';
   openModal('drillModal');
@@ -941,7 +1072,8 @@ function openPlayerForm(player) {
     const st = playerStats(player.id);
     info.hidden = st.totalPct === null && st.totalMin === 0;
     info.textContent = info.hidden ? '' :
-      `Asistencia: ${st.totalPct === null ? '—' : st.totalPct + '%'} total · ${st.monthPct === null ? '—' : st.monthPct + '%'} este mes\nMinutos entrenados: ${st.totalMin} en total · ${st.monthMin} este mes\nRacha: ${st.streak} ${st.streak === 1 ? 'sesión' : 'sesiones'} seguidas viniendo`;
+      `Asistencia: ${st.totalPct === null ? '—' : st.totalPct + '%'} total · ${st.monthPct === null ? '—' : st.monthPct + '%'} este mes\nMinutos entrenados: ${st.totalMin} en total · ${st.monthMin} este mes\nRacha: ${st.streak} ${st.streak === 1 ? 'sesión' : 'sesiones'} seguidas viniendo` +
+      (st.shots ? `\nGoles: ${st.goals} · Fallos: ${st.missed} · Precisión: ${Math.round((st.goals / st.shots) * 100)}%` : '');
   } else info.hidden = true;
   openModal('playerModal');
   setTimeout(() => $('#playerName').focus(), 60);
@@ -1079,6 +1211,7 @@ function renderLiveTimes() {
   t.classList.toggle('low', live.remaining <= 10);
   const pct = live.totalSec ? 100 - (live.remaining / live.totalSec) * 100 : 0;
   $('#liveBarFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  updateLiveExclusions();
 }
 function renderLive() {
   const s = sessionById(live.sessionId);
@@ -1092,6 +1225,7 @@ function renderLive() {
   $('#livePauseBtn').textContent = live.running ? '⏸ Pausa' : (live.remaining < live.totalSec ? '▶ Seguir' : '▶ Empezar');
   $('#liveList').innerHTML = s.items.map((x, i) =>
     `<button class="live-item ${i === live.index ? 'current' : ''} ${i < live.index ? 'done' : ''}" data-action="live-jump" data-idx="${i}"><span>${i < live.index ? '✓' : (i + 1) + '.'}</span><span style="flex:1">${esc((drillById(x.drillId) || {}).name || x.name)}</span><span>${esc(x.minutes)} min</span></button>`).join('');
+  renderLiveMatch(s);
   renderLiveTimes();
 }
 function liveStepTo(i, autoplay) {
@@ -1139,7 +1273,7 @@ function toggleLivePause() {
 function startLive() {
   const s = sessionByDate(currentDate);
   if (!s || !s.items.length) { toast('Esta sesión no tiene ejercicios'); return; }
-  live = { sessionId: s.id, index: 0, remaining: (Number(s.items[0].minutes) || 1) * 60, totalSec: 0, running: false, timer: null, endAt: 0 };
+  live = { sessionId: s.id, index: 0, remaining: (Number(s.items[0].minutes) || 1) * 60, totalSec: 0, running: false, timer: null, endAt: 0, pendingShot: null, lastShooter: null, shotType: 'Suspensión', exclusions: {} };
   live.totalSec = live.remaining;
   $('#liveView').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1157,6 +1291,183 @@ function finishLive(completed) {
   if (wasCompleted && s) { s.status = 'completada'; save(); }
   renderAll();
   if (wasCompleted) toast('¡Sesión completada! 🎉');
+}
+
+/* ---------------- Marcador en vivo (solo partidos) ---------------- */
+function matchStats(s) {
+  if (!s.match) s.match = { rival: '', result: '', called: [] };
+  if (!s.match.stats) s.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} };
+  return s.match.stats;
+}
+function syncMatchResult(s) {
+  const st = matchStats(s);
+  s.match.result = `${st.scoreFor}-${st.scoreAgainst}`;
+}
+function liveShotSVG(s) {
+  const st = matchStats(s);
+  const marks = st.shots.filter((sh) => sh.x != null).map((sh) => {
+    const col = sh.outcome === 'gol' ? '#0b7a55' : (sh.outcome === 'fallo' ? '#dc2626' : '#d97706');
+    return `<g transform="translate(${sh.x} ${sh.y})"><circle r="2.1" fill="${col}" stroke="#ffffff" stroke-width="0.6"/></g>`;
+  }).join('');
+  const pend = live && live.pendingShot
+    ? `<g transform="translate(${live.pendingShot.x} ${live.pendingShot.y})"><circle r="3.2" fill="none" stroke="#65a30d" stroke-width="0.9" stroke-dasharray="1.6 1.2"/></g>` : '';
+  return `<svg viewBox="0 0 100 68" class="board-svg" role="img" aria-label="Pista de lanzamiento">${pitchLines('Balonmano')}${marks}${pend}</svg>`;
+}
+function updateLiveExclusions() {
+  if (!live || !live.exclusions) return;
+  Object.entries(live.exclusions).forEach(([pid, end]) => {
+    const rem = end - Date.now();
+    const chip = document.querySelector(`[data-excl="${pid}"]`);
+    if (rem <= 0) {
+      delete live.exclusions[pid];
+      if (chip) chip.remove();
+      if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      liveBeep();
+      toast('Exclusión cumplida: el jugador puede volver');
+    } else if (chip) {
+      chip.textContent = '⏱ ' + fmtClock(rem / 1000);
+    }
+  });
+}
+function renderLiveMatch(s) {
+  const panel = $('#liveMatchPanel');
+  if (!panel) return;
+  if (!s || s.kind !== 'partido') { panel.innerHTML = ''; return; }
+  const st = matchStats(s);
+  const counts = {};
+  st.shots.forEach((sh) => {
+    counts[sh.pid] = counts[sh.pid] || { g: 0, f: 0, p: 0 };
+    if (sh.outcome === 'gol') counts[sh.pid].g++;
+    else if (sh.outcome === 'fallo') counts[sh.pid].f++;
+    else counts[sh.pid].p++;
+  });
+  const shooter = live.lastShooter ? playerById(live.lastShooter) : null;
+  const playerRows = sessionPlayers(s).map((p) => {
+    const c = counts[p.id] || { g: 0, f: 0, p: 0 };
+    const excl = live.exclusions && live.exclusions[p.id];
+    return `<div class="live-player-row">
+      <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px">${p.number ? esc(p.number) : initials(p.name)}</span>
+      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}</span></span>
+      ${excl ? `<span class="live-excl-chip" data-excl="${p.id}">⏱ 2:00</span>` : ''}
+      <button class="live-pbtn" data-action="live-player-fallo" data-id="${p.id}">Fallo</button>
+      <button class="live-pbtn" data-action="live-player-excl" data-id="${p.id}">2′ excl.</button>
+      <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">⚽ Gol</button>
+    </div>`;
+  }).join('');
+  panel.innerHTML = `<div class="live-match-card">
+    <div class="live-score-row">
+      <div class="live-score-team"><div class="lbl">Nosotros</div><div class="live-score-num">${st.scoreFor}</div>
+        <div class="live-score-btns"><button class="live-mini-btn" data-action="live-score" data-team="home" data-delta="-1" aria-label="Quitar gol">−</button><button class="live-mini-btn" data-action="live-score" data-team="home" data-delta="1" aria-label="Sumar gol">+</button></div></div>
+      <div class="live-vs">VS</div>
+      <div class="live-score-team"><div class="lbl">${esc(s.match.rival || 'Rival')}</div><div class="live-score-num">${st.scoreAgainst}</div>
+        <div class="live-score-btns"><button class="live-mini-btn" data-action="live-score" data-team="away" data-delta="-1" aria-label="Quitar gol rival">−</button><button class="live-mini-btn" data-action="live-score" data-team="away" data-delta="1" aria-label="Sumar gol rival">+</button></div></div>
+    </div>
+    <p style="margin:14px 0 0;font-size:13.5px;color:#cdeeda;line-height:1.5">🎯 Lanzamientos: toca un jugador (queda como lanzador), elige el golpe y toca en la pista dónde lanza. Luego marca si fue gol, fallo o parada.</p>
+    <div class="live-type-chips">${SHOT_TYPES.filter((t) => t !== 'Rápido').map((t) => `<button class="live-type-chip ${live.shotType === t ? 'on' : ''}" data-action="live-shot-type" data-type="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div id="liveShotStage">${liveShotSVG(s)}</div>
+    ${live.pendingShot
+      ? `<p style="margin:10px 0 0;font-weight:800">Lanzamiento de ${esc(shooter ? shooter.name : '')} (${esc(live.pendingShot.type)}): ¿qué pasó?</p>
+         <div class="live-outcome-row"><button class="live-pbtn gol" data-action="live-shot-outcome" data-outcome="gol">⚽ Gol</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="fallo">Fallo</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="parada">🧤 Parada</button></div>`
+      : `<p style="margin:8px 0 0;font-size:13px;color:#a9d8bc">Lanzador: <b style="color:#fff">${esc(shooter ? shooter.name : 'ninguno — toca un jugador abajo')}</b></p>`}
+    <div>${playerRows}</div>
+    <button class="live-pbtn" style="margin-top:12px" data-action="live-reset-stats">Reiniciar marcador y estadísticas</button>
+  </div>`;
+}
+function liveQuickShot(pid, outcome) {
+  const s = sessionById(live.sessionId);
+  if (!s) return;
+  const st = matchStats(s);
+  st.shots.push({ pid, type: 'Rápido', x: null, y: null, outcome });
+  if (outcome === 'gol') st.scoreFor++;
+  syncMatchResult(s);
+  live.lastShooter = pid;
+  save(); renderLive();
+}
+function liveRegisterOutcome(outcome) {
+  if (!live || !live.pendingShot) return;
+  const s = sessionById(live.sessionId);
+  if (!s) return;
+  const st = matchStats(s);
+  st.shots.push({ pid: live.pendingShot.pid, type: live.pendingShot.type, x: live.pendingShot.x, y: live.pendingShot.y, outcome });
+  if (outcome === 'gol') st.scoreFor++;
+  syncMatchResult(s);
+  live.pendingShot = null;
+  save(); renderLive();
+}
+
+/* ---------------- Generador de sesiones y compartir texto ---------------- */
+function shuffleArr(a) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function generatePlan(duration, focus, material) {
+  const terms = (material || '').toLowerCase().split(',').map((t) => t.trim()).filter(Boolean);
+  let pool = state.drills.filter((d) => !terms.length || terms.every((t) => (d.equipment || '').toLowerCase().includes(t)));
+  if (pool.length < 4) pool = [...state.drills];
+  if (focus === 'porteros') {
+    const score = (d) => ((d.tags || []).includes('portero') || (d.tags || []).includes('tiro') || (d.positions || []).includes('Portero')) ? 2 : 0;
+    pool = [...pool].sort((a, b) => score(b) - score(a));
+  }
+  const allocs = {
+    general: [0.2, 0.5, 0.3], tactico: [0.15, 0.65, 0.2],
+    fisico: [0.2, 0.25, 0.55], porteros: [0.15, 0.85, 0],
+  }[focus] || [0.2, 0.5, 0.3];
+  const cats = ['Calentamiento', 'Táctico', 'Físico'];
+  let mins = allocs.map((a) => Math.round(duration * a));
+  mins[1] = duration - mins[0] - mins[2];
+  if (mins[1] < 0) { mins[1] = 0; mins[2] = duration - mins[0]; }
+  const used = new Set();
+  const items = [];
+  cats.forEach((cat, ci) => {
+    let need = mins[ci];
+    const arr = focus === 'porteros' && cat === 'Táctico' ? pool.filter((d) => d.cat === cat && !used.has(d.id)) : shuffleArr(pool.filter((d) => d.cat === cat && !used.has(d.id)));
+    let idx = 0;
+    while (need > 0 && idx < arr.length) {
+      const d = arr[idx++];
+      let m = Math.min(Number(d.duration) || 10, need);
+      if (need - m > 0 && need - m < 4) m = need;
+      items.push({ id: uid('i'), drillId: d.id, name: d.name, cat: d.cat, minutes: m, note: '' });
+      used.add(d.id);
+      need -= m;
+    }
+  });
+  return items;
+}
+function copyTextFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(() => toast('Texto copiado: pégalo donde quieras')).catch(() => toast('No se ha podido copiar'));
+  else toast('Este navegador no permite compartir texto');
+}
+function shareText(title, text) {
+  if (navigator.share) navigator.share({ title, text }).catch((e) => { if (e && e.name !== 'AbortError') copyTextFallback(text); });
+  else copyTextFallback(text);
+}
+function shareMonthlySummary() {
+  const monthKey = currentDate.slice(0, 7);
+  const monthly = teamMonthlySummary().find((m) => m.key === monthKey);
+  const lines = [
+    `🤾 ${currentTeam().name} — ${fmtMonth(monthKey)}`,
+    monthly ? `Asistencia del equipo: ${monthly.pct}% en ${monthly.sessions} sesiones` : 'Asistencia del equipo: sin datos este mes',
+  ];
+  teamPlayers().slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((p) => {
+    const st = playerStats(p.id);
+    lines.push(`• ${p.name}: asistencia ${st.totalPct === null ? '—' : st.totalPct + '%'}, ${st.monthMin} min${st.goals ? `, ${st.goals} goles` : ''}`);
+  });
+  shareText('Resumen del mes — ' + currentTeam().name, lines.join('\n'));
+}
+function shareDrills() {
+  const data = { app: 'Entrenador', type: 'ejercicios', exportedAt: new Date().toISOString(), drills: state.drills };
+  const file = new File([JSON.stringify(data, null, 2)], 'entrenador-ejercicios.json', { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ title: 'Ejercicios de Entrenador', files: [file] }).catch(() => {});
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'entrenador-ejercicios.json';
+    a.click();
+    toast('Archivo de ejercicios guardado');
+  }
 }
 
 /* ---------------- Hoja imprimible ---------------- */
@@ -1341,7 +1652,7 @@ function handleAction(action, el) {
 
     case 'export-data': downloadBackup(); toast('Copia guardada en tu teléfono'); break;
     case 'share-backup': shareBackup(); break;
-    case 'import-data': $('#importFile').click(); break;
+    case 'import-data': importMode = 'full'; $('#importFile').click(); break;
     case 'reset-data':
       if (confirm('¿Restablecer los datos de ejemplo? Se perderá todo lo que hayas guardado.')) {
         state = seed(); save(); currentDate = todayISO(); expandedDrill = null;
@@ -1436,24 +1747,125 @@ function handleAction(action, el) {
     case 'open-board': { const d = drillById(id); if (d) openBoardEditor(d); break; }
     case 'board-add': if (boardState) boardAddPiece(el.dataset.type); break;
     case 'board-undo': if (boardState) boardUndo(); break;
+    case 'board-mode':
+      if (boardState) { boardState.mode = el.dataset.mode; boardState.arrowStart = null; renderBoard(); }
+      break;
     case 'board-delete':
-      if (boardState && boardState.selected) {
+      if (boardState && boardState.arrowStart) { boardState.arrowStart = null; renderBoard(); }
+      else if (boardState && boardState.selected) {
         boardPushHistory();
         boardState.pieces = boardState.pieces.filter((p) => p.id !== boardState.selected);
         boardState.selected = null; renderBoard();
       }
       break;
     case 'board-clear':
-      if (boardState && boardState.pieces.length && confirm('¿Vaciar el esquema? Podrás deshacer con «Deshacer».')) {
-        boardPushHistory(); boardState.pieces = []; boardState.selected = null; renderBoard();
+      if (boardState && (boardState.pieces.length || boardState.arrows.length) && confirm('¿Vaciar el esquema? Podrás deshacer con «Deshacer».')) {
+        boardPushHistory(); boardState.pieces = []; boardState.arrows = []; boardState.arrowStart = null; boardState.selected = null; renderBoard();
       }
       break;
     case 'board-save': {
       const d = boardState && drillById(boardState.drillId);
-      if (d) { d.board = { sport: boardState.sport, pieces: JSON.parse(JSON.stringify(boardState.pieces)) }; save(); }
-      boardState = null; closeModal('boardModal'); renderDrills(); toast('Esquema guardado');
+      const wasQuick = boardState && !boardState.drillId;
+      if (d) { d.board = { sport: boardState.sport, pieces: JSON.parse(JSON.stringify(boardState.pieces)), arrows: JSON.parse(JSON.stringify(boardState.arrows || [])) }; save(); }
+      boardState = null; closeModal('boardModal'); renderDrills();
+      toast(wasQuick ? 'Pizarra cerrada (sin guardar)' : 'Esquema guardado');
       break;
     }
+    case 'open-quickboard': openBoardEditor(null); break;
+
+    case 'pos-chip': posFilter = el.dataset.pos; renderDrills(); break;
+    case 'def-chip': defFilter = el.dataset.def; renderDrills(); break;
+
+    case 'live-score': {
+      const sess = live && sessionById(live.sessionId);
+      if (sess && sess.kind === 'partido') {
+        const st = matchStats(sess);
+        const delta = Number(el.dataset.delta) || 0;
+        if (el.dataset.team === 'home') st.scoreFor = Math.max(0, st.scoreFor + delta);
+        else st.scoreAgainst = Math.max(0, st.scoreAgainst + delta);
+        syncMatchResult(sess); save(); renderLive();
+      }
+      break;
+    }
+    case 'live-player-gol': if (live) liveQuickShot(id, 'gol'); break;
+    case 'live-player-fallo': if (live) liveQuickShot(id, 'fallo'); break;
+    case 'live-player-excl': {
+      if (!live) break;
+      const sess = sessionById(live.sessionId);
+      if (sess && sess.kind === 'partido') {
+        const st = matchStats(sess);
+        st.excl[id] = (st.excl[id] || 0) + 1;
+        save();
+      }
+      live.exclusions[id] = Date.now() + 120000;
+      live.lastShooter = id;
+      renderLive();
+      toast('Exclusión 2:00 para ' + ((playerById(id) || {}).name || ''));
+      break;
+    }
+    case 'live-shot-type': if (live) { live.shotType = el.dataset.type; renderLive(); } break;
+    case 'live-shot-outcome': liveRegisterOutcome(el.dataset.outcome); break;
+    case 'live-reset-stats': {
+      const sess = live && sessionById(live.sessionId);
+      if (sess && confirm('¿Reiniciar marcador y estadísticas de este partido?')) {
+        sess.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} };
+        sess.match.result = '';
+        live.exclusions = {}; live.pendingShot = null;
+        save(); renderLive();
+      }
+      break;
+    }
+
+    case 'open-generator': openModal('genModal'); break;
+    case 'generate-session': {
+      const duration = Number($('#genDuration').value) || 60;
+      const focus = $('#genFocus').value;
+      const plan = generatePlan(duration, focus, $('#genMaterial').value);
+      if (!plan.length) { toast('No hay ejercicios suficientes en tu biblioteca'); break; }
+      const existing = sessionByDate(currentDate);
+      if (existing && existing.items.length && !confirm(`Ya hay una sesión este día («${existing.title}» con ${existing.items.length} ejercicios). ¿Sustituirla por la generada?`)) break;
+      const labels = { general: 'equilibrada', tactico: 'táctica', fisico: 'física', porteros: 'de porteros y tiro' };
+      if (existing) {
+        existing.items = plan; existing.status = 'borrador';
+      } else {
+        const t = ensureSessionForCurrentDate();
+        t.title = 'Sesión generada (' + (labels[focus] || 'equilibrada') + ')';
+        t.items = plan;
+      }
+      save(); closeModal('genModal'); renderAll();
+      toast('Sesión generada: ' + plan.length + ' ejercicios en ' + duration + ' min');
+      break;
+    }
+
+    case 'fixture-add': {
+      const rival = (prompt('Rival del próximo partido:') || '').trim();
+      if (!rival) break;
+      const date = (prompt('Fecha del partido (AAAA-MM-DD):', addDaysISO(todayISO(), 3)) || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Fecha no válida'); break; }
+      const home = confirm('¿El partido es en casa? Aceptar = en casa · Cancelar = fuera');
+      state.fixtures.push({ id: uid('fx'), date, rival, home, result: '' });
+      save(); renderAll(); toast('Partido añadido al calendario');
+      break;
+    }
+    case 'fixture-result': {
+      const f = (state.fixtures || []).find((x) => x.id === id);
+      if (!f) break;
+      const r = prompt('Resultado (ej. 28-24). Déjalo vacío si aún no se ha jugado:', f.result || '');
+      if (r !== null) { f.result = r.trim(); save(); renderTeam(); renderLoad(); }
+      break;
+    }
+    case 'fixture-delete': {
+      const f = (state.fixtures || []).find((x) => x.id === id);
+      if (f && confirm(`¿Borrar el partido contra ${f.rival} del ${fmtShort(f.date)}?`)) {
+        state.fixtures = state.fixtures.filter((x) => x.id !== id);
+        save(); renderTeam(); renderLoad(); toast('Partido eliminado');
+      }
+      break;
+    }
+
+    case 'share-monthly': shareMonthlySummary(); break;
+    case 'share-drills': shareDrills(); break;
+    case 'import-drills': importMode = 'drills'; $('#importFile').click(); break;
 
     case 'open-settings': openSettings(); break;
     case 'save-settings':
@@ -1522,8 +1934,23 @@ $('#sessionKind').addEventListener('change', toggleMatchFields);
 
 /* Editor de esquemas: arrastrar piezas con dedo o ratón */
 $('#boardStage').addEventListener('pointerdown', (e) => {
+  if (!boardState) return;
+  if (boardState.mode && boardState.mode !== 'mover') {
+    const c = boardCoords(e);
+    if (!c) return;
+    e.preventDefault();
+    if (!boardState.arrowStart) {
+      boardPushHistory();
+      boardState.arrowStart = c;
+    } else {
+      boardState.arrows.push({ id: uid('ar'), x1: boardState.arrowStart.x, y1: boardState.arrowStart.y, x2: c.x, y2: c.y, kind: boardState.mode });
+      boardState.arrowStart = null;
+    }
+    renderBoard();
+    return;
+  }
   const g = e.target.closest('.piece-g');
-  if (!g || !boardState) return;
+  if (!g) return;
   e.preventDefault();
   const pid = g.dataset.piece;
   if (boardState.selected !== pid) { boardState.selected = pid; renderBoard(); }
@@ -1537,6 +1964,20 @@ $('#boardSport').addEventListener('change', (e) => {
   boardPushHistory();
   boardState.sport = e.target.value;
   renderBoard();
+});
+
+/* Marcador en vivo: tocar la pista registra dónde va el lanzamiento */
+$('#liveMatchPanel').addEventListener('click', (e) => {
+  const stage = e.target.closest('#liveShotStage');
+  if (!stage || !live) return;
+  if (!live.lastShooter) { toast('Toca primero un jugador de la lista (será el lanzador)'); return; }
+  const svg = stage.querySelector('svg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  const x = Math.min(97, Math.max(3, ((e.clientX - rect.left) / rect.width) * 100));
+  const y = Math.min(64, Math.max(4, ((e.clientY - rect.top) / rect.height) * 68));
+  live.pendingShot = { pid: live.lastShooter, type: live.shotType || 'Suspensión', x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  renderLive();
 });
 
 $('#drillForm').addEventListener('submit', (e) => {
@@ -1553,6 +1994,14 @@ $('#drillForm').addEventListener('submit', (e) => {
     equipment: $('#drillEquipment').value.trim(),
     objective: $('#drillObjective').value.trim(),
     tags: $('#drillTags').value.split(',').map((t) => t.trim()).filter(Boolean),
+    positions: $('#drillPositions').value.split(',').map((t) => t.trim()).filter(Boolean)
+      .map((t) => POSITIONS.find((p) => p.toLowerCase() === t.toLowerCase()) || null).filter(Boolean),
+    defRoles: $('#drillDefRoles').value.split(',').map((t) => t.trim()).filter(Boolean)
+      .map((t) => {
+        const norm = t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const found = DEF_ROLES.find((r) => r.id === norm || r.label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === norm);
+        return found ? found.id : null;
+      }).filter(Boolean),
     video,
     steps,
   };
@@ -1622,6 +2071,27 @@ $('#importFile').addEventListener('change', (e) => {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
+      if (importMode === 'drills') {
+        const list = Array.isArray(parsed) ? parsed : parsed.drills;
+        if (!Array.isArray(list) || !list.length) throw new Error('sin ejercicios');
+        const valid = list.filter((d) => d && typeof d.name === 'string' && Array.isArray(d.steps));
+        if (!valid.length) throw new Error('sin ejercicios válidos');
+        if (!confirm(`Se importarán ${valid.length} ejercicios a tu biblioteca (los que ya existan se guardarán como nuevos). ¿Continuar?`)) return;
+        valid.forEach((d) => {
+          const copy = JSON.parse(JSON.stringify(d));
+          if (!copy.id || state.drills.some((x) => x.id === copy.id)) copy.id = uid('d');
+          if (!Array.isArray(copy.tags)) copy.tags = [];
+          if (!Array.isArray(copy.positions)) copy.positions = [];
+          if (!Array.isArray(copy.defRoles)) copy.defRoles = [];
+          if (copy.fav === undefined) copy.fav = false;
+          if (copy.board === undefined) copy.board = null;
+          if (!copy.video) copy.video = '';
+          state.drills.push(copy);
+        });
+        save(); renderAll();
+        toast(valid.length + ' ejercicios importados');
+        return;
+      }
       if (!parsed || !Array.isArray(parsed.drills) || !Array.isArray(parsed.players) || !Array.isArray(parsed.sessions)) throw new Error('formato no válido');
       parsed.attendance = parsed.attendance || {};
       migrateState(parsed);
