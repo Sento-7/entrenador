@@ -389,7 +389,7 @@ function weekLoad(teamId, refISO) {
 }
 function playerStats(pid) {
   const monthKey = currentDate.slice(0, 7);
-  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0;
+  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0, turnovers = 0, sevensForced = 0;
   state.sessions.forEach((s) => {
     const rec = getAttendance(s.id);
     if (rec[pid] === 'presente' || rec[pid] === 'tarde') {
@@ -398,7 +398,12 @@ function playerStats(pid) {
     }
     if (s.kind === 'partido' && s.match && s.match.stats)
       (s.match.stats.shots || []).forEach((sh) => {
-        if (sh.pid === pid) { shots++; if (sh.outcome === 'gol') goals++; else if (sh.outcome === 'fallo') missed++; }
+        if (sh.pid !== pid) return;
+        if (sh.outcome === 'gol') { goals++; shots++; }
+        else if (sh.outcome === 'fallo') { missed++; shots++; }
+        else if (sh.outcome === 'parada') { shots++; }
+        else if (sh.outcome === 'perdida') { turnovers++; }
+        else if (sh.outcome === 'siete') { sevensForced++; shots++; }
       });
   });
   let streak = 0;
@@ -407,7 +412,7 @@ function playerStats(pid) {
     const v = getAttendance(s.id)[pid];
     if (v === 'presente' || v === 'tarde') streak++; else break;
   }
-  return { totalMin, monthMin, streak, goals, missed, shots, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
+  return { totalMin, monthMin, streak, goals, missed, shots, turnovers, sevensForced, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
 }
 function playerAttendancePct(playerId) {
   let total = 0, present = 0;
@@ -1073,7 +1078,8 @@ function openPlayerForm(player) {
     info.hidden = st.totalPct === null && st.totalMin === 0;
     info.textContent = info.hidden ? '' :
       `Asistencia: ${st.totalPct === null ? '—' : st.totalPct + '%'} total · ${st.monthPct === null ? '—' : st.monthPct + '%'} este mes\nMinutos entrenados: ${st.totalMin} en total · ${st.monthMin} este mes\nRacha: ${st.streak} ${st.streak === 1 ? 'sesión' : 'sesiones'} seguidas viniendo` +
-      (st.shots ? `\nGoles: ${st.goals} · Fallos: ${st.missed} · Precisión: ${Math.round((st.goals / st.shots) * 100)}%` : '');
+      (st.shots ? `\nGoles: ${st.goals} · Fallos: ${st.missed} · Precisión: ${Math.round((st.goals / st.shots) * 100)}%` : '') +
+      ((st.turnovers || st.sevensForced) ? `\nPérdidas: ${st.turnovers} · 7m forzados: ${st.sevensForced}` : '');
   } else info.hidden = true;
   openModal('playerModal');
   setTimeout(() => $('#playerName').focus(), 60);
@@ -1336,22 +1342,28 @@ function renderLiveMatch(s) {
   const st = matchStats(s);
   const counts = {};
   st.shots.forEach((sh) => {
-    counts[sh.pid] = counts[sh.pid] || { g: 0, f: 0, p: 0 };
+    counts[sh.pid] = counts[sh.pid] || { g: 0, f: 0, p: 0, pe: 0, si: 0 };
     if (sh.outcome === 'gol') counts[sh.pid].g++;
     else if (sh.outcome === 'fallo') counts[sh.pid].f++;
-    else counts[sh.pid].p++;
+    else if (sh.outcome === 'parada') counts[sh.pid].p++;
+    else if (sh.outcome === 'perdida') counts[sh.pid].pe++;
+    else if (sh.outcome === 'siete') counts[sh.pid].si++;
   });
   const shooter = live.lastShooter ? playerById(live.lastShooter) : null;
   const playerRows = sessionPlayers(s).map((p) => {
-    const c = counts[p.id] || { g: 0, f: 0, p: 0 };
+    const c = counts[p.id] || { g: 0, f: 0, p: 0, pe: 0, si: 0 };
     const excl = live.exclusions && live.exclusions[p.id];
     return `<div class="live-player-row">
       <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px">${p.number ? esc(p.number) : initials(p.name)}</span>
-      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}</span></span>
+      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}</span></span>
       ${excl ? `<span class="live-excl-chip" data-excl="${p.id}">⏱ 2:00</span>` : ''}
-      <button class="live-pbtn" data-action="live-player-fallo" data-id="${p.id}">Fallo</button>
-      <button class="live-pbtn" data-action="live-player-excl" data-id="${p.id}">2′ excl.</button>
-      <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">⚽ Gol</button>
+      <div class="live-player-actions">
+        <button class="live-pbtn" data-action="live-player-fallo" data-id="${p.id}">Fallo</button>
+        <button class="live-pbtn" data-action="live-player-perdida" data-id="${p.id}">Pérdida</button>
+        <button class="live-pbtn" data-action="live-player-siete" data-id="${p.id}">7m +</button>
+        <button class="live-pbtn" data-action="live-player-excl" data-id="${p.id}">2′ excl.</button>
+        <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">⚽ Gol</button>
+      </div>
     </div>`;
   }).join('');
   panel.innerHTML = `<div class="live-match-card">
@@ -1452,7 +1464,7 @@ function shareMonthlySummary() {
   ];
   teamPlayers().slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((p) => {
     const st = playerStats(p.id);
-    lines.push(`• ${p.name}: asistencia ${st.totalPct === null ? '—' : st.totalPct + '%'}, ${st.monthMin} min${st.goals ? `, ${st.goals} goles` : ''}`);
+    lines.push(`• ${p.name}: asistencia ${st.totalPct === null ? '—' : st.totalPct + '%'}, ${st.monthMin} min${st.goals ? `, ${st.goals} goles` : ''}${st.turnovers ? `, ${st.turnovers} pérdidas` : ''}`);
   });
   shareText('Resumen del mes — ' + currentTeam().name, lines.join('\n'));
 }
@@ -1789,6 +1801,8 @@ function handleAction(action, el) {
     }
     case 'live-player-gol': if (live) liveQuickShot(id, 'gol'); break;
     case 'live-player-fallo': if (live) liveQuickShot(id, 'fallo'); break;
+    case 'live-player-perdida': if (live) liveQuickShot(id, 'perdida'); break;
+    case 'live-player-siete': if (live) liveQuickShot(id, 'siete'); break;
     case 'live-player-excl': {
       if (!live) break;
       const sess = sessionById(live.sessionId);

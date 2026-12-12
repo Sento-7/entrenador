@@ -582,7 +582,9 @@ html.dark .count{background:#173a2b;color:#a9eac6}
 #liveShotStage{border:1.5px solid rgba(255,255,255,.3);border-radius:14px;overflow:hidden;background:#dff2e2;margin-top:8px}
 .live-outcome-row{display:flex;gap:8px;margin-top:10px}
 .live-outcome-row button{flex:1}
-.live-player-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;margin-top:8px;color:#eaf6ee}
+.live-player-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;margin-top:8px;color:#eaf6ee}
+.live-player-actions{display:flex;gap:6px;width:100%}
+.live-player-actions .live-pbtn{flex:1}
 .live-player-row .pinfo{flex:1;min-width:0;text-align:left}
 .live-player-row .pinfo b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-player-row .pinfo span{font-size:12.5px;color:#a9d8bc}
