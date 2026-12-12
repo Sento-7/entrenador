@@ -1,0 +1,15 @@
+{
+  "name": "Entrenador — Sesiones y equipo",
+  "short_name": "Entrenador",
+  "description": "Planifica sesiones, guarda ejercicios y registra la asistencia. Todo en tu teléfono, sin cuenta.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5cff",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

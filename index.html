@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5cff">
+  <meta name="description" content="Entrenador: planifica sesiones, guarda ejercicios y registra la asistencia de tu equipo. Todo en tu teléfono, sin cuenta.">
+  <title>Entrenador — Sesiones, ejercicios y equipo</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="phone">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="white"/></svg>
+        </div>
+        <div>
+          <h1>ENTRENADOR</h1>
+          <p>Planifica · Entrena · Registra</p>
+        </div>
+      </div>
+      <div class="header-date" id="headerDate">Hoy</div>
+    </header>
+
+    <main>
+      <!-- SESIONES -->
+      <section id="tab-sesiones" class="tab-panel active" aria-label="Sesiones">
+        <div id="alertsBox"></div>
+
+        <div class="date-nav card">
+          <button class="icon-btn" data-action="prev-day" aria-label="Día anterior">‹</button>
+          <div class="date-nav-center">
+            <div class="date-main" id="dateMain">Hoy</div>
+            <label class="date-sub">
+              <span id="dateSub">—</span>
+              <input type="date" id="dateInput" aria-label="Elegir fecha">
+            </label>
+          </div>
+          <button class="icon-btn" data-action="next-day" aria-label="Día siguiente">›</button>
+          <button class="today-btn" data-action="go-today">Hoy</button>
+        </div>
+
+        <div id="sessionBox"></div>
+      </section>
+
+      <!-- EJERCICIOS -->
+      <section id="tab-ejercicios" class="tab-panel" aria-label="Ejercicios">
+        <div class="section-head">
+          <div>
+            <h2>Ejercicios</h2>
+            <p class="muted" id="drillsCount">Tu biblioteca de ejercicios</p>
+          </div>
+          <button class="btn-primary" data-action="new-drill">+ Nuevo</button>
+        </div>
+
+        <div class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="drillSearch" type="search" placeholder="Buscar ejercicio, objetivo o material…" autocomplete="off">
+        </div>
+        <div class="chips" id="catChips"></div>
+        <div id="drillsBox"></div>
+      </section>
+
+      <!-- EQUIPO -->
+      <section id="tab-equipo" class="tab-panel" aria-label="Equipo">
+        <div id="teamBox"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" data-tab="sesiones">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        <span>Sesiones</span><span class="nav-badge" id="badgeSessions" hidden></span>
+      </button>
+      <button class="nav-btn" data-tab="ejercicios">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M6.5 12h11M3 9v6M21 9v6"/></svg>
+        <span>Ejercicios</span>
+      </button>
+      <button class="nav-btn" data-tab="equipo">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 2.8-4.5 5.5-4.5S13.7 16 14.5 19M16 5.5a3.2 3.2 0 0 1 0 5.9M17.5 14.7c1.7.6 2.7 2 3.1 4.3"/></svg>
+        <span>Equipo</span><span class="nav-badge" id="badgeTeam" hidden></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: EJERCICIO -->
+  <div class="modal-backdrop" id="drillModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="drillModalTitle">
+      <div class="modal-head">
+        <h3 id="drillModalTitle">Nuevo ejercicio</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="drillModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="drillForm">
+        <input type="hidden" id="drillId">
+        <label>Nombre<input id="drillName" required maxlength="70" placeholder="Ej.: Rondos 4 contra 2"></label>
+        <div class="form-row">
+          <label>Categoría
+            <select id="drillCat">
+              <option>Calentamiento</option><option>Táctico</option><option>Físico</option>
+            </select>
+          </label>
+          <label>Duración (min)<input id="drillDuration" type="number" min="1" max="180" value="10" required></label>
+        </div>
+        <div class="form-row">
+          <label>Intensidad
+            <select id="drillIntensity"><option>Baja</option><option selected>Media</option><option>Alta</option></select>
+          </label>
+          <label>Material<input id="drillEquipment" maxlength="80" placeholder="Conos, petos, balones…"></label>
+        </div>
+        <label>Objetivo<input id="drillObjective" maxlength="120" placeholder="¿Qué se trabaja con este ejercicio?"></label>
+        <label>Instrucciones paso a paso
+          <textarea id="drillSteps" rows="5" required placeholder="Un paso por línea:&#10;Formar un cuadrado de 8×8 m.&#10;…"></textarea>
+        </label>
+        <button class="btn-primary wide" type="submit">Guardar ejercicio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: JUGADOR -->
+  <div class="modal-backdrop" id="playerModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
+      <div class="modal-head">
+        <h3 id="playerModalTitle">Nuevo jugador</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="playerModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="playerForm">
+        <input type="hidden" id="playerId">
+        <label>Nombre y apellidos<input id="playerName" required maxlength="60" placeholder="Ej.: Lucía García"></label>
+        <div class="form-row">
+          <label>Dorsal<input id="playerNumber" type="number" min="0" max="99" placeholder="10"></label>
+          <label>Posición
+            <input id="playerPosition" maxlength="30" list="positions" placeholder="Mediocampista">
+            <datalist id="positions">
+              <option value="Portero"><option value="Defensa"><option value="Mediocampista"><option value="Delantero"><option value="Extremo"><option value="Pívot">
+            </datalist>
+          </label>
+        </div>
+        <button class="btn-primary wide" type="submit">Guardar jugador</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SESIÓN -->
+  <div class="modal-backdrop" id="sessionModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+      <div class="modal-head">
+        <h3 id="sessionModalTitle">Nueva sesión</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="sessionModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="sessionForm">
+        <input type="hidden" id="sessionId">
+        <label>Título<input id="sessionTitle" required maxlength="80" placeholder="Ej.: Posesión y presión"></label>
+        <div class="form-row">
+          <label>Hora de inicio<input id="sessionStart" type="time" value="18:00" required></label>
+          <label>Fecha<input id="sessionWhen" type="date" disabled></label>
+        </div>
+        <label>Notas de la sesión<textarea id="sessionNotes" rows="3" placeholder="Material, apuntes, qué observar…"></textarea></label>
+        <button class="btn-primary wide" type="submit">Guardar sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AÑADIR EJERCICIO A LA SESIÓN -->
+  <div class="modal-backdrop" id="pickerModal" hidden>
+    <div class="modal-sheet tall" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="modal-head">
+        <h3 id="pickerTitle">Añadir a la sesión</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="pickerModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small">Toca un ejercicio para añadirlo al final del plan, con su duración habitual.</p>
+      <div id="pickerList"></div>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

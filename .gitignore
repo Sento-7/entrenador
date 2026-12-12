@@ -1,0 +1,7 @@
+# Archivos locales que no se publican
+QR-*.png
+ACCESO-MOVIL.txt
+ENTRENADOR-URL.txt
+servidor.log
+tunel*.log
+*.log
