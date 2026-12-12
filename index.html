@@ -23,7 +23,10 @@
           <p>Planifica · Entrena · Registra</p>
         </div>
       </div>
-      <div class="header-date" id="headerDate">Hoy</div>
+      <div class="header-actions">
+        <div class="header-date" id="headerDate">Hoy</div>
+        <button class="header-gear" data-action="open-settings" aria-label="Ajustes">⚙</button>
+      </div>
     </header>
 
     <main>
@@ -50,6 +53,7 @@
           <button class="today-btn" data-action="go-today">Hoy</button>
         </div>
 
+        <div id="loadBox"></div>
         <div id="sessionBox"></div>
         <div id="templatesBox"></div>
       </section>
@@ -67,6 +71,10 @@
         <div class="search-box">
           <span aria-hidden="true">⌕</span>
           <input id="drillSearch" type="search" placeholder="Buscar ejercicio, objetivo o material…" autocomplete="off">
+        </div>
+        <div class="search-box" style="height:42px;margin-bottom:10px">
+          <span aria-hidden="true" style="font-size:16px">🧰</span>
+          <input id="materialFilter" type="search" placeholder="Solo con este material: ej. conos, balones…" autocomplete="off" aria-label="Filtrar por material disponible">
         </div>
         <div class="chips" id="catChips"></div>
         <div id="drillsBox"></div>
@@ -119,6 +127,8 @@
           <label>Material<input id="drillEquipment" maxlength="80" placeholder="Conos, petos, balones…"></label>
         </div>
         <label>Objetivo<input id="drillObjective" maxlength="120" placeholder="¿Qué se trabaja con este ejercicio?"></label>
+        <label>Etiquetas (separadas por comas)<input id="drillTags" maxlength="120" placeholder="pase, presión, finalización…"></label>
+        <label>Enlace a vídeo de ejemplo (opcional)<input id="drillVideo" type="url" maxlength="300" placeholder="https://…"></label>
         <label>Instrucciones paso a paso
           <textarea id="drillSteps" rows="5" required placeholder="Un paso por línea:&#10;Formar un cuadrado de 8×8 m.&#10;…"></textarea>
         </label>
@@ -149,7 +159,8 @@
         <label>Notas del jugador (lesiones, observaciones)
           <textarea id="playerNotes" rows="3" maxlength="400" placeholder="Ej.: Molestia en la rodilla izquierda. Minutos controlados esta semana."></textarea>
         </label>
-        <p class="muted small" id="playerInfoLine" hidden style="margin:0 0 12px"></p>
+        <label>Volver de lesión (fecha prevista, opcional)<input id="playerReturn" type="date"></label>
+        <p class="muted small" id="playerInfoLine" hidden style="margin:0 0 12px;white-space:pre-line"></p>
         <button class="btn-primary wide" type="submit">Guardar jugador</button>
       </form>
     </div>
@@ -168,6 +179,18 @@
         <div class="form-row">
           <label>Hora de inicio<input id="sessionStart" type="time" value="18:00" required></label>
           <label>Fecha<input id="sessionWhen" type="date" disabled></label>
+        </div>
+        <label>Tipo de sesión
+          <select id="sessionKind">
+            <option value="entreno">Entrenamiento</option>
+            <option value="partido">Partido</option>
+          </select>
+        </label>
+        <div id="matchFields" hidden>
+          <div class="form-row">
+            <label>Rival<input id="sessionRival" maxlength="60" placeholder="Ej.: C.D. Rival"></label>
+            <label>Resultado<input id="sessionResult" maxlength="20" placeholder="Ej.: 2-1"></label>
+          </div>
         </div>
         <label>Notas de la sesión<textarea id="sessionNotes" rows="3" placeholder="Material, apuntes, qué observar…"></textarea></label>
         <button class="btn-primary wide" type="submit">Guardar sesión</button>
@@ -196,7 +219,7 @@
       </div>
       <p class="muted small" id="copySummary" style="margin-bottom:12px"></p>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:14px">Fecha destino
-        <input type="date" id="copyDateInput" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f8fbff;color:var(--ink)">
+        <input type="date" id="copyDateInput" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
       </label>
       <button class="btn-primary wide" data-action="copy-to-date-confirm">Copiar sesión</button>
     </div>
@@ -212,7 +235,7 @@
       <div class="board-controls">
         <label class="board-sport">Pista
           <select id="boardSport">
-            <option>Fútbol</option><option>Fútbol sala</option><option>Baloncesto</option><option>Voleibol</option>
+            <option>Fútbol</option><option>Fútbol sala</option><option>Baloncesto</option><option>Balonmano</option><option>Voleibol</option>
           </select>
         </label>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="jugador">+ Jugador</button>
@@ -228,6 +251,48 @@
       <button class="btn-primary wide" data-action="board-save">Guardar esquema</button>
     </div>
   </div>
+
+  <!-- MODAL: AJUSTES -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h3 id="settingsTitle">⚙ Ajustes</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="settingsModal" aria-label="Cerrar">✕</button>
+      </div>
+      <label class="set-row"><input type="checkbox" id="setLiveTimer"><span><b>Cronómetro en vivo</b><small>Muestra el botón «Entrenar ahora» con cuenta atrás por ejercicio en la sesión de hoy.</small></span></label>
+      <label class="set-row"><input type="checkbox" id="setTimerVibrate"><span><b>Vibración al acabar un ejercicio</b><small>El móvil vibra cuando termina la cuenta atrás.</small></span></label>
+      <label class="set-row"><input type="checkbox" id="setTimerSound"><span><b>Sonido al acabar</b><small>Un pitido corto al cambiar de ejercicio.</small></span></label>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin:14px 0 12px">Tema de la app
+        <select id="setTheme" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+          <option value="auto">Automático (día/noche)</option>
+          <option value="claro">Claro siempre</option>
+          <option value="oscuro">Oscuro siempre</option>
+        </select>
+      </label>
+      <button class="btn-primary wide" data-action="save-settings">Guardar ajustes</button>
+    </div>
+  </div>
+
+  <!-- MODO ENTRENAMIENTO EN VIVO -->
+  <div id="liveView" hidden>
+    <div class="live-top">
+      <div class="live-session" id="liveTitle">Sesión</div>
+      <button class="live-exit" data-action="live-exit" aria-label="Salir del entrenamiento">✕ Salir</button>
+    </div>
+    <div class="live-count" id="liveCount">Ejercicio 1 de 4</div>
+    <div class="live-name" id="liveName">—</div>
+    <div class="live-time" id="liveTime">10:00</div>
+    <div class="live-bar-track"><div class="live-bar-fill" id="liveBarFill"></div></div>
+    <p class="live-note" id="liveNote"></p>
+    <div class="live-btns">
+      <button class="live-btn ghost" data-action="live-prev">‹ Anterior</button>
+      <button class="live-btn main" id="livePauseBtn" data-action="live-pause">▶ Empezar</button>
+      <button class="live-btn ghost" data-action="live-next">Siguiente ›</button>
+    </div>
+    <div class="live-list" id="liveList"></div>
+  </div>
+
+  <div id="printSheet" class="print-sheet" aria-hidden="true"></div>
 
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

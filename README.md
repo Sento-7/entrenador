@@ -27,6 +27,18 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Novedades (v3)
+
+- **Cronómetro en vivo** — Botón «▶ Entrenar ahora» en la sesión: cuenta atrás por ejercicio a pantalla completa, avance automático, vibración/pitido al terminar cada bloque y lista para saltar de ejercicio. Se activa/desactiva en **⚙ Ajustes** (también sonido, vibración y tema claro/oscuro/automático).
+- **Ficha de jugador completa** — Minutos entrenados (total y del mes), racha de asistencia y fecha prevista de vuelta de lesión (con aviso en *Pendientes*).
+- **Imprimir / compartir** — Hoja de sesión imprimible (plan + casillas de asistencia) y copia de seguridad compartible por WhatsApp/mensajería.
+- **Ejercicios con etiquetas, material y vídeo** — Etiquetas buscables, filtro «solo con este material» y enlace opcional a un vídeo de ejemplo.
+- **Carga semanal y vista de semana** — Minutos totales y % de intensidad alta de la semana por equipo, con semáforo de días.
+- **Partidos y convocatoria** — Sesión de tipo *Partido* (rival y resultado) con lista de convocados; la asistencia solo se marca a ellos.
+- **Dictado por voz** de las notas de sesión (botón 🎤, según navegador) y **atajos desde el icono** de la app instalada.
+
+- **Biblioteca de balonmano** — 22 ejercicios específicos nuevos (7 de calentamiento, 8 tácticos y 7 físicos), todos con esquema en pista de balonmano (40×20, área de 6 m y línea de 9 m) y etiqueta «balonmano». En instalaciones ya existentes se añaden una sola vez sin duplicar.
+
 ## Novedades (v2)
 
 - **Copia de seguridad reforzada** — En *Equipo*: exporta/importa un archivo JSON con todo (ejercicios, equipos, sesiones y asistencia). La app recuerda tu última copia y te avisa si nunca la has hecho. Importar muestra un resumen antes de restaurar.

@@ -9,6 +9,11 @@
   "background_color": "#f2f7f2",
   "theme_color": "#064e3b",
   "lang": "es",
+  "shortcuts": [
+    { "name": "Nueva sesión", "short_name": "Nueva sesión", "description": "Crear la sesión de hoy", "url": "./?accion=nueva" },
+    { "name": "Marcar asistencia", "short_name": "Asistencia", "description": "Ir a la asistencia del equipo", "url": "./?accion=asistencia" },
+    { "name": "Ejercicios", "short_name": "Ejercicios", "description": "Abrir la biblioteca de ejercicios", "url": "./?accion=ejercicios" }
+  ],
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
