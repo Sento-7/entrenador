@@ -486,7 +486,7 @@ function pitchLines(sport) {
     return base +
       '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="7" class="pl"/>' +
       '<path d="M2 20h13v28H2" class="pl"/><path d="M98 20H85v28h13" class="pl"/>' +
-      '<circle cx="50" cy="34" r="0.8" fill="#0b5cff"/>';
+      '<circle cx="50" cy="34" r="0.8" fill="#0b7a55"/>';
   if (sport === 'Baloncesto')
     return base +
       '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="6" class="pl"/>' +
@@ -500,9 +500,9 @@ function pitchLines(sport) {
       '<line x1="2" y1="14" x2="98" y2="14" class="pl" stroke-dasharray="2 2"/><line x1="2" y1="54" x2="98" y2="54" class="pl" stroke-dasharray="2 2"/>';
   // Fútbol (por defecto)
   return base +
-    '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="9" class="pl"/><circle cx="50" cy="34" r="0.8" fill="#0b5cff"/>' +
-    '<path d="M2 18h14v32H2" class="pl"/><path d="M2 27h6v14H2" class="pl"/><circle cx="11" cy="34" r="0.8" fill="#0b5cff"/>' +
-    '<path d="M98 18H84v32h14" class="pl"/><path d="M98 27H92v14h6" class="pl"/><circle cx="89" cy="34" r="0.8" fill="#0b5cff"/>';
+    '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="9" class="pl"/><circle cx="50" cy="34" r="0.8" fill="#0b7a55"/>' +
+    '<path d="M2 18h14v32H2" class="pl"/><path d="M2 27h6v14H2" class="pl"/><circle cx="11" cy="34" r="0.8" fill="#0b7a55"/>' +
+    '<path d="M98 18H84v32h14" class="pl"/><path d="M98 27H92v14h6" class="pl"/><circle cx="89" cy="34" r="0.8" fill="#0b7a55"/>';
 }
 function pieceSVG(p, selected) {
   let shape = '';
@@ -511,7 +511,7 @@ function pieceSVG(p, selected) {
   else if (p.type === 'cono')
     shape = '<polygon points="0,-3.2 -3.1,2.5 3.1,2.5" class="pc-cono"/>';
   else if (p.type === 'balon')
-    shape = '<circle r="1.8" class="pc-balon"/><circle r="0.7" fill="#0b5cff"/>';
+    shape = '<circle r="1.8" class="pc-balon"/><circle r="0.7" fill="#0b7a55"/>';
   else
     shape = `<circle r="3.4" class="pc-jug"/>${p.label ? `<text y="1.3" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
   return `<g class="piece-g" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5" class="piece-sel-ring"/>' : ''}${shape}</g>`;

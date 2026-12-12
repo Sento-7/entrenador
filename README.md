@@ -24,7 +24,7 @@ de la propia app.
   historial por fecha y copia local (exportar/importar un archivo JSON por si
   cambias de teléfono).
 
-En la parte superior de «Sesiones» verás la tarjeta azul de **Pendientes** con
+En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
 ## Novedades (v2)
