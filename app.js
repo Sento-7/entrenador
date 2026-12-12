@@ -593,7 +593,7 @@ function renderSessions() {
     return `<div class="tl-item">
       <div class="tl-time"><b>${from}</b><span>${esc(it.minutes)} min</span></div>
       <div class="tl-dot" data-cat="${esc(cat)}" aria-hidden="true"></div>
-      <div class="tl-body">
+      <div class="tl-body" data-cat="${esc(cat)}">
         <h4>${esc(name)}</h4>
         <div class="tl-row">
           <span class="tag">${esc(cat)}</span>

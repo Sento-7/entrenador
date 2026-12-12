@@ -584,6 +584,50 @@ html.dark .count{background:#173a2b;color:#a9eac6}
 .retro-name{flex:1;min-width:78px;font-weight:750;font-size:14px}
 html.text-lg .phone,html.text-lg .modal-sheet{zoom:1.13}
 html.dark .check-row{background:#13241b;color:var(--ink);border-color:#234034}
+
+/* ---------- Pulido de interfaz v11 ---------- */
+html{scroll-behavior:smooth}
+.phone{
+  background-image:radial-gradient(circle, rgba(6,78,59,.055) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+.app-header{border-bottom:4px solid var(--accent)}
+.logo{box-shadow:0 6px 16px rgba(3,41,31,.35)}
+.header-date{color:#eaffb0}
+.section-head h2{position:relative;padding-bottom:9px}
+.section-head h2::after{
+  content:"";position:absolute;left:1px;bottom:0;width:46px;height:5px;border-radius:99px;
+  background:linear-gradient(90deg,var(--blue),var(--accent));
+}
+.section-title::before{
+  content:"";width:10px;height:20px;border-radius:3px;flex:none;
+  background:linear-gradient(var(--blue),var(--accent));transform:skewX(-12deg);
+}
+.session-card{border-top:5px solid var(--blue)}
+.tl-body{border-left:5px solid var(--blue)}
+.tl-body[data-cat="Calentamiento"]{border-left-color:#65a30d}
+.tl-body[data-cat="Físico"]{border-left-color:var(--blue-deep)}
+.drill-card.open{border-color:var(--blue-mid);box-shadow:0 10px 28px rgba(6,78,59,.18)}
+.month-bar i,.load-bar i{background:linear-gradient(90deg,var(--blue),var(--accent))}
+.att-btn[class*="on-"]{box-shadow:0 3px 10px rgba(3,41,31,.25)}
+.modal-sheet::before{
+  content:"";display:block;width:44px;height:5px;border-radius:99px;
+  background:var(--line);margin:0 auto 14px;
+}
+.btn-ghost:active,.btn-danger-ghost:active{transform:scale(.97)}
+.live-time{text-shadow:0 6px 30px rgba(183,231,51,.25)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* Navegación inferior: pastilla activa */
+.nav-btn{border-radius:16px;margin:9px 5px 11px}
+.nav-btn.active{background:var(--blue-light)}
+.nav-btn.active::before{display:none}
+html.dark .nav-btn.active{background:#173a2b}
+html.dark .drill-card{background:var(--card);border-color:#234034}
 html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark .retro-score input{background:#0e1e17!important;color:var(--ink);border-color:#2a4a3a}
 
 /* ---------- Flechas del editor y marcador en vivo ---------- */

@@ -27,6 +27,10 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Pulido de interfaz (v11)
+
+- Acento voltio bajo la cabecera, tarjetas de ejercicio de la sesión con borde de color por categoría, navegación inferior con pastilla activa, asa superior en las ventanas modales, fondo con textura sutil de puntos, foco visible accesible y respeto a «reducir el movimiento» del sistema.
+
 ## Novedades (v9, pack «día de partido pro»)
 
 - **Portero propio en vivo**: paradas y encajados por portero, con % de paradas en su ficha y en el panel de temporada.
