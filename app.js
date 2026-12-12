@@ -14,6 +14,12 @@ const DEF_ROLES = [
 ];
 const SHOT_TYPES = ['Apoyo', 'Suspensión', 'Rosca', 'Cadera', '7 metros', 'Rápido'];
 const CHECKLIST_ITEMS = ['Botiquín', 'Balones hinchados y contados', 'Petos', 'Agua para el equipo', 'Conos y material', 'Pizarra y rotuladores'];
+const CAT_COLORS = { Calentamiento: '#65A30D', 'Táctico': '#0B845F', 'Físico': '#064E3B' };
+function ballIcon(color, size) {
+  const c = color || '#0B845F';
+  const sz = size || 22;
+  return `<svg class="cat-ball-svg" viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffffff" stroke="${c}" stroke-width="2.4"/><polygon points="20,13 26.7,17.8 24.1,25.6 15.9,25.6 13.3,17.8" fill="${c}"/><path d="M20 13V5M26.7 17.8 34 15.5M24.1 25.6 29 32M15.9 25.6 11 32M13.3 17.8 6 15.5" stroke="${c}" stroke-width="1.8" fill="none"/></svg>`;
+}
 const STATUSES = ['borrador', 'lista', 'completada'];
 const STATUS_LABEL = { borrador: 'Borrador', lista: 'Lista', completada: 'Completada' };
 
@@ -543,7 +549,7 @@ function getDues() {
   });
   const nextFx = (state.fixtures || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (nextFx && nextFx.date <= addDaysISO(today, 3))
-    dues.push({ icon: '⚽', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}.`, tab: 'equipo' });
+    dues.push({ icon: '🤾', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}.`, tab: 'equipo' });
   if (!sessionByDate(addDaysISO(today, 1)))
     dues.push({ icon: '▦', text: 'Mañana aún no tiene sesión planificada.', tab: 'sesiones' });
   return dues;
@@ -635,7 +641,7 @@ function renderSessions() {
       <span class="meta-chip"><strong>${total}</strong> min en total</span>
       <span class="meta-chip">Termina <strong>${minsToTime(startMins + total)}</strong></span>
       <span class="meta-chip"><strong>${s.items.length}</strong> ejercicios</span>
-      ${s.kind === 'partido' && s.match ? `<span class="meta-chip">⚽ Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
+      ${s.kind === 'partido' && s.match ? `<span class="meta-chip">🤾 Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
     </div>
     ${s.kind === 'partido' ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost btn-small" data-action="open-squad">👥 Convocatoria (${(s.match && s.match.called || []).length} jugadores)</button><button class="btn-ghost btn-small" data-action="open-retro">📋 Registro posterior (sin hora)</button></div>` : ''}
     <div class="status-row" role="group" aria-label="Estado de la sesión">
@@ -745,7 +751,7 @@ function renderTeamSelectors() {
     const t = currentTeam();
     hl.innerHTML = t.logo
       ? `<img src="${t.logo}" alt="" class="team-logo-img">`
-      : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#032a20"/></svg>';
+      : ballIcon('#064E3B', 34);
     hl.classList.toggle('has-logo', !!t.logo);
   }
   document.querySelectorAll('.team-select').forEach((sel) => {
@@ -790,7 +796,7 @@ function renderDrills() {
   $('#drillsBox').innerHTML = CATS.map((cat) => {
     const inCat = list.filter((d) => d.cat === cat);
     if (!inCat.length) return '';
-    return `<div class="cat-label" data-cat="${esc(cat)}"><span class="bar"></span>${esc(cat)}<span class="count">${inCat.length}</span></div>` +
+    return `<div class="cat-label" data-cat="${esc(cat)}">${ballIcon(CAT_COLORS[cat])}${esc(cat)}<span class="count">${inCat.length}</span></div>` +
       inCat.map(drillCardHtml).join('');
   }).join('');
 }
@@ -1095,7 +1101,7 @@ function renderTeam() {
   const statLine = (a, txt) => `<div class="history-row" style="padding:8px 4px"><div class="player-info"><b>${esc(a.p.name)}</b><span>${txt}</span></div></div>`;
   const statsHtml = `<div class="card" id="teamStatsCard"><h3>📊 Estadísticas de la temporada</h3>
     ${aggList.length ? `
-    <p class="muted small" style="font-weight:800;margin:12px 0 2px">⚽ Máximos goleadores</p>${topGoals.map((a) => statLine(a, `${a.g} goles · ${a.shots} lanzamientos`)).join('')}
+    <p class="muted small" style="font-weight:800;margin:12px 0 2px">🤾 Máximos goleadores</p>${topGoals.map((a) => statLine(a, `${a.g} goles · ${a.shots} lanzamientos`)).join('')}
     ${topAst.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🎯 Máximos asistentes</p>${topAst.map((a) => statLine(a, `${a.ast} asistencias`)).join('')}` : ''}
     ${topPrec.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🎯 Mejor precisión (mín. 5 lanzamientos)</p>${topPrec.map((a) => statLine(a, `${Math.round((a.g / a.shots) * 100)}% · ${a.g}/${a.shots}`)).join('')}` : ''}
     ${topRob.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🛡️ Más robos de balón</p>${topRob.map((a) => statLine(a, `${a.rob} robos`)).join('')}` : ''}
@@ -1310,9 +1316,9 @@ function renderPicker(mode) {
     const tpls = state.templates.filter((t) => !t.teamId || t.teamId === currentTeam().id);
     const sess = state.sessions.filter((s) => s.teamId === currentTeam().id && s.date !== currentDate).sort((a, b) => b.date.localeCompare(a.date));
     $('#pickerList').innerHTML =
-      (tpls.length ? '<div class="cat-label"><span class="bar"></span>Plantillas</div>' + tpls.map((t) =>
+      (tpls.length ? '<div class="cat-label">' + ballIcon() + 'Plantillas</div>' + tpls.map((t) =>
         `<button class="picker-item" data-action="template-use-picker" data-id="${t.id}"><span class="info"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${sessionTotal(t)} min</span></span><span class="plus-badge">+</span></button>`).join('') : '') +
-      (sess.length ? '<div class="cat-label"><span class="bar"></span>Sesiones de otros días</div>' + sess.slice(0, 12).map((s) =>
+      (sess.length ? '<div class="cat-label">' + ballIcon() + 'Sesiones de otros días</div>' + sess.slice(0, 12).map((s) =>
         `<button class="picker-item" data-action="copy-from-session" data-id="${s.id}"><span class="info"><b>${esc(s.title)}</b><span>${esc(fmtShort(s.date))} · ${s.items.length} ejercicios · ${sessionTotal(s)} min</span></span><span class="plus-badge">+</span></button>`).join('') : '') +
       (!tpls.length && !sess.length ? '<p class="muted">No hay plantillas ni sesiones de otros días para copiar. Crea primero una sesión y guárdala como plantilla.</p>' : '');
     return;
@@ -1321,7 +1327,7 @@ function renderPicker(mode) {
   $('#pickerList').innerHTML = CATS.map((cat) => {
     const inCat = state.drills.filter((d) => d.cat === cat);
     if (!inCat.length) return '';
-    return `<div class="cat-label" data-cat="${esc(cat)}"><span class="bar"></span>${esc(cat)}</div>` +
+    return `<div class="cat-label" data-cat="${esc(cat)}">${ballIcon(CAT_COLORS[cat])}${esc(cat)}</div>` +
       inCat.map((d) => `<button class="picker-item" data-action="picker-add" data-id="${d.id}">
         <span class="info"><b>${esc(d.name)}</b><span>${esc(d.duration)} min · ${esc(d.intensity)}${d.objective ? ' · ' + esc(d.objective) : ''}</span></span>
         <span class="plus-badge">+</span></button>`).join('');
@@ -1568,7 +1574,7 @@ function renderLiveMatch(s) {
         <button class="live-pbtn" data-action="live-player-asist" data-id="${p.id}">Asist. +</button>
         <button class="live-pbtn" data-action="live-player-siete" data-id="${p.id}">7m +</button>
         <button class="live-pbtn" data-action="live-player-excl" data-id="${p.id}">2′ excl.</button>
-        <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">⚽ Gol</button>
+        <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">🤾 Gol</button>
       </div>
     </div>`;
   }).join('');
@@ -1593,7 +1599,7 @@ function renderLiveMatch(s) {
     <div id="liveShotStage">${liveShotSVG(s)}</div>
     ${live.pendingShot
       ? `<p style="margin:10px 0 0;font-weight:800">Lanzamiento de ${esc(shooter ? shooter.name : '')} (${esc(live.pendingShot.type)}): ¿qué pasó?</p>
-         <div class="live-outcome-row"><button class="live-pbtn gol" data-action="live-shot-outcome" data-outcome="gol">⚽ Gol</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="fallo">Fallo</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="parada">🧤 Parada</button></div>`
+         <div class="live-outcome-row"><button class="live-pbtn gol" data-action="live-shot-outcome" data-outcome="gol">🤾 Gol</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="fallo">Fallo</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="parada">🧤 Parada</button></div>`
       : `<p style="margin:8px 0 0;font-size:13px;color:#a9d8bc">Lanzador: <b style="color:#fff">${esc(shooter ? shooter.name : 'ninguno — toca un jugador abajo')}</b></p>`}
     <div>${playerRows}</div>
     ${sessionPlayers(s).filter((p) => p.position === 'Portero').map((p) => {

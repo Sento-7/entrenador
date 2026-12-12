@@ -7,6 +7,8 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="110" fill="url(#g)"/>
-  <path d="M286 70 150 286h92l-38 156 176-240h-98l34-132z" fill="#b7e733"/>
-  <rect x="56" y="452" width="400" height="0" fill="#b7e733"/>
+  <circle cx="256" cy="256" r="152" fill="#ffffff" stroke="#032a20" stroke-width="10"/>
+  <polygon points="256,198 311,238 290,303 222,303 201,238" fill="#0b845f"/>
+  <path d="M256 198V106M311 238 398 209M290 303 344 378M222 303 168 378M201 238 114 209" stroke="#0b845f" stroke-width="9" fill="none"/>
+  <circle cx="256" cy="256" r="152" fill="none" stroke="#b7e733" stroke-width="3" stroke-dasharray="10 8" opacity="0.55"/>
 </svg>

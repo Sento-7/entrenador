@@ -27,6 +27,10 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Estilo balonmano (v13)
+
+- La interfaz adopta motivos de pista de balonmano: balón con pentágono y costuras como icono en las categorías de ejercicios, logo de la app convertido en un balón de balonmano, arco de 9 m discontinuo en la cabecera y en el subrayado de títulos, arcos de área tenues en el modo en vivo, y el emoji ⚽ sustituido por 🤾 en partidos.
+
 ## Personalización de equipo (v12)
 
 - **Logo por equipo**: sube una imagen desde *Equipo → Personalizar equipo*; se reduce y se guarda **solo en el teléfono**. Se muestra en la cabecera, en la tarjeta de la sesión y en las hojas imprimibles.
