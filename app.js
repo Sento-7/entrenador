@@ -292,7 +292,10 @@ function seed() {
   }));
 
   return {
-    teams: [{ id: 't1', name: 'Equipo principal' }, { id: 't2', name: 'Juvenil' }],
+    teams: [
+      { id: 't1', name: 'Equipo principal', logo: null, playerColor: '#0B845F', playerColor2: '#B7E733', gkColor: '#F59E0B', pattern: 'lisa' },
+      { id: 't2', name: 'Juvenil', logo: null, playerColor: '#2563EB', playerColor2: '#FFFFFF', gkColor: '#DC2626', pattern: 'franja-v' },
+    ],
     currentTeamId: 't1',
     drills, players, sessions, templates,
     fixtures: [
@@ -308,7 +311,14 @@ function seed() {
 /* ---------------- Persistencia local ---------------- */
 /* Migración suave: añade campos nuevos sin borrar los datos guardados. */
 function migrateState(st) {
-  st.teams = (Array.isArray(st.teams) && st.teams.length) ? st.teams : [{ id: 't1', name: 'Primer equipo' }];
+  st.teams = (Array.isArray(st.teams) && st.teams.length) ? st.teams : [{ id: 't1', name: 'Primer equipo', logo: null, playerColor: '#0B845F', playerColor2: '#B7E733', gkColor: '#F59E0B', pattern: 'lisa' }];
+  st.teams.forEach((t) => {
+    if (t.logo === undefined) t.logo = null;
+    if (!t.playerColor) t.playerColor = '#0B845F';
+    if (!t.playerColor2) t.playerColor2 = '#B7E733';
+    if (!t.gkColor) t.gkColor = '#F59E0B';
+    if (!t.pattern) t.pattern = 'lisa';
+  });
   if (!st.teams.some((t) => t.id === st.currentTeamId)) st.currentTeamId = st.teams[0].id;
   (st.players || []).forEach((p) => { if (!p.teamId) p.teamId = st.teams[0].id; if (p.notes === undefined) p.notes = ''; });
   (st.sessions || []).forEach((s) => {
@@ -616,6 +626,7 @@ function renderSessions() {
 
   box.innerHTML = `<div class="card session-card">
     <div class="session-top">
+      ${currentTeam().logo ? `<img src="${currentTeam().logo}" class="session-logo" alt="">` : ''}
       <div class="session-title">${esc(s.title)}</div>
       <span class="status-pill ${esc(s.status)}">${STATUS_LABEL[s.status] || s.status}</span>
     </div>
@@ -704,7 +715,39 @@ function renderTemplates() {
     </div>`).join('') || '<p class="muted" style="padding:12px 0">Todavía no hay plantillas. Abre una sesión y pulsa «Guardar como plantilla» para reutilizarla cada semana sin montarla desde cero.</p>'}
   </div>`;
 }
+function textOn(hex) {
+  const h = String(hex || '#0B845F').replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16) || 0, g = parseInt(h.slice(2, 4), 16) || 0, b = parseInt(h.slice(4, 6), 16) || 0;
+  return ((0.299 * r + 0.587 * g + 0.114 * b) / 255) > 0.62 ? '#12211B' : '#FFFFFF';
+}
+function jerseyStyle(p) {
+  const t = state.teams.find((x) => x.id === (p && p.teamId)) || currentTeam();
+  const isGk = p && p.position === 'Portero';
+  const c1 = isGk ? (t.gkColor || '#F59E0B') : (t.playerColor || '#0B845F');
+  const c2 = t.playerColor2 || '#B7E733';
+  let bg = c1;
+  if (!isGk) {
+    if (t.pattern === 'franja-v') bg = `linear-gradient(90deg,${c1} 0 38%,${c2} 38% 62%,${c1} 62% 100%)`;
+    else if (t.pattern === 'franja-h') bg = `linear-gradient(180deg,${c1} 0 62%,${c2} 62% 82%,${c1} 82% 100%)`;
+    else if (t.pattern === 'diagonal') bg = `linear-gradient(135deg,${c1} 0 58%,${c2} 58% 86%,${c1} 86% 100%)`;
+    else if (t.pattern === 'mitad') bg = `linear-gradient(90deg,${c1} 0 50%,${c2} 50% 100%)`;
+  }
+  return `background:${bg};color:${textOn(c1)}`;
+}
+function applyTeamColors() {
+  const t = currentTeam();
+  document.documentElement.style.setProperty('--jersey', t.playerColor || '#0B845F');
+}
 function renderTeamSelectors() {
+  applyTeamColors();
+  const hl = $('#headerLogo');
+  if (hl) {
+    const t = currentTeam();
+    hl.innerHTML = t.logo
+      ? `<img src="${t.logo}" alt="" class="team-logo-img">`
+      : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#032a20"/></svg>';
+    hl.classList.toggle('has-logo', !!t.logo);
+  }
   document.querySelectorAll('.team-select').forEach((sel) => {
     sel.innerHTML = state.teams.map((t) =>
       `<option value="${t.id}" ${t.id === state.currentTeamId ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
@@ -955,7 +998,7 @@ function renderTeam() {
         const v = rec[p.id] || '';
         const pp = playerAttendancePct(p.id);
         return `<div class="player-row">
-          <div class="avatar">${p.number ? esc(p.number) : initials(p.name)}</div>
+          <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
           <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}</span></div>
           ${pp !== null ? `<span class="att-pct ${pp < 70 ? 'low' : ''}" title="Asistencia histórica">${pp}%</span>` : ''}
           <div class="att-btns" role="group" aria-label="Asistencia de ${esc(p.name)}">
@@ -976,7 +1019,7 @@ function renderTeam() {
     ${sortedPlayers.map((p) => {
       const pp = playerAttendancePct(p.id);
       return `<div class="player-row">
-        <div class="avatar">${p.number ? esc(p.number) : initials(p.name)}</div>
+        <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
         <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${p.dominant ? ' · ' + esc(p.dominant) : ''}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
         <div class="row-actions">
           <button class="mini-btn" data-action="print-player" data-id="${p.id}" aria-label="Imprimir informe de ${esc(p.name)}">📄</button>
@@ -1075,6 +1118,34 @@ function renderTeam() {
         <button class="btn-danger-ghost btn-small" data-action="delete-team">Eliminar equipo</button>
       </div>
       <p class="muted small" style="margin:10px 0 0">Plantilla, sesiones y asistencia de <b>${esc(currentTeam().name)}</b>, separadas por categoría.</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>🎨 Personalizar equipo</h3>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
+        ${currentTeam().logo ? `<img src="${currentTeam().logo}" class="team-logo-preview" alt="Logo de ${esc(currentTeam().name)}">` : `<div class="team-logo-placeholder" aria-hidden="true">${esc(initials(currentTeam().name))}</div>`}
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-ghost btn-small" data-action="upload-logo">🖼 Subir logo</button>
+            ${currentTeam().logo ? `<button class="btn-danger-ghost btn-small" data-action="remove-logo">Quitar logo</button>` : ''}
+          </div>
+          <p class="muted small" style="margin:8px 0 0;line-height:1.5">El logo se ve en la cabecera, en las sesiones y en los informes imprimibles. Se guarda solo en este teléfono.</p>
+        </div>
+      </div>
+      <div class="kit-row">
+        <label>Camiseta jugadores<input type="color" class="team-color-input" data-field="playerColor" value="${esc(currentTeam().playerColor || '#0B845F')}"></label>
+        <label>Franja / detalle<input type="color" class="team-color-input" data-field="playerColor2" value="${esc(currentTeam().playerColor2 || '#B7E733')}"></label>
+        <label>Camiseta portero<input type="color" class="team-color-input" data-field="gkColor" value="${esc(currentTeam().gkColor || '#F59E0B')}"></label>
+      </div>
+      <label style="display:block;font-size:12px;font-weight:800;color:var(--blue-dark);margin-top:12px">Estilo de la camiseta de jugadores
+        <select id="teamPattern" class="team-pattern-select" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:11px 8px;font-size:15px;font-family:inherit;background:#f4faf4;color:var(--ink);font-weight:700">
+          ${[['lisa', 'Lisa (un solo color)'], ['franja-v', 'Franja vertical central'], ['franja-h', 'Franja horizontal abajo'], ['diagonal', 'Banda diagonal'], ['mitad', 'Dos mitades']].map(([v, l]) => `<option value="${v}" ${currentTeam().pattern === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </label>
+      <div class="kit-preview">
+        <span class="avatar" style="${jerseyStyle({ position: 'Central', teamId: currentTeam().id })}">10</span>
+        <span class="avatar" style="${jerseyStyle({ position: 'Portero', teamId: currentTeam().id })}">1</span>
+        <span>Así se verán los dorsales de jugadores y porteros en la plantilla, la asistencia, el marcador en vivo y las piezas de los esquemas.</span>
+      </div>
     </div>
     ${attendanceHtml}
     <div class="section-title" style="margin-left:2px">Tu copia local</div>
@@ -1231,7 +1302,7 @@ function renderPicker(mode) {
     const called = new Set(s.match.called || []);
     const players = [...teamPlayers()].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
     $('#pickerList').innerHTML = `<p class="muted small">${called.size} convocados · toca un jugador para añadirlo o quitarlo. La asistencia solo se marcará a los convocados.</p>` +
-      players.map((p) => `<button class="picker-item" data-action="squad-toggle" data-id="${p.id}"><span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px">${p.number ? esc(p.number) : initials(p.name)}</span><span class="info"><b>${esc(p.name)}</b><span>${esc(p.position || '')}</span></span><span class="plus-badge" style="${called.has(p.id) ? '' : 'background:#fff;color:var(--blue);border:2px solid var(--blue)'}">${called.has(p.id) ? '✓' : '+'}</span></button>`).join('');
+      players.map((p) => `<button class="picker-item" data-action="squad-toggle" data-id="${p.id}"><span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="info"><b>${esc(p.name)}</b><span>${esc(p.position || '')}</span></span><span class="plus-badge" style="${called.has(p.id) ? '' : 'background:#fff;color:var(--blue);border:2px solid var(--blue)'}">${called.has(p.id) ? '✓' : '+'}</span></button>`).join('');
     return;
   }
   if (mode === 'copy') {
@@ -1487,7 +1558,7 @@ function renderLiveMatch(s) {
     const rob = (st.steals && st.steals[p.id]) || 0;
     const excl = live.exclusions && live.exclusions[p.id];
     return `<div class="live-player-row">
-      <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px">${p.number ? esc(p.number) : initials(p.name)}</span>
+      <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span>
       <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}${ast ? ` · Asist. ${ast}` : ''}${rob ? ` · Robos ${rob}` : ''}</span></span>
       ${excl ? `<span class="live-excl-chip" data-excl="${p.id}">⏱ 2:00</span>` : ''}
       <div class="live-player-actions">
@@ -1529,7 +1600,7 @@ function renderLiveMatch(s) {
       const g = (st.gk && st.gk[p.id]) || { saves: 0, against: 0 };
       const tot = g.saves + g.against;
       return `<div class="live-player-row">
-        <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px">${p.number ? esc(p.number) : initials(p.name)}</span>
+        <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span>
         <span class="pinfo"><b>🧤 ${esc(p.name)}</b><span>Paradas ${g.saves} · Encajados ${g.against}${tot ? ` · ${Math.round((g.saves / tot) * 100)}% paradas` : ''}</span></span>
         <div class="live-player-actions">
           <button class="live-pbtn" data-action="live-gk-against" data-id="${p.id}">Encajado +1</button>
@@ -1708,12 +1779,12 @@ function openRetro() {
   const players = sessionPlayers(s);
   const fld = (pid, f, label) => `<label>${label}<input class="retro-input" data-retro="${pid}" data-field="${f}" type="number" min="0" inputmode="numeric" value="${(st.totals[pid] || {})[f] || 0}"></label>`;
   $('#retroList').innerHTML = players.map((p) =>
-    `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">${esc(p.name)}</span>${fld(p.id, 'g', 'Goles')}${fld(p.id, 'f', 'Fallos')}${fld(p.id, 'pe', 'Pérdidas')}${fld(p.id, 'si', '7m forz.')}${fld(p.id, 'excl', 'Excl.')}${fld(p.id, 'ast', 'Asist.')}${fld(p.id, 'rob', 'Robos')}</div>`).join('')
+    `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">${esc(p.name)}</span>${fld(p.id, 'g', 'Goles')}${fld(p.id, 'f', 'Fallos')}${fld(p.id, 'pe', 'Pérdidas')}${fld(p.id, 'si', '7m forz.')}${fld(p.id, 'excl', 'Excl.')}${fld(p.id, 'ast', 'Asist.')}${fld(p.id, 'rob', 'Robos')}</div>`).join('')
     || '<p class="muted small">Sin convocados: elige primero la convocatoria.</p>';
   const gks = players.filter((p) => p.position === 'Portero');
   $('#retroGkList').innerHTML = gks.length ? gks.map((p) => {
     const g = st.gk[p.id] || {};
-    return `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">🧤 ${esc(p.name)}</span><label>Paradas<input class="retro-gk-input" data-gk="${p.id}" data-field="saves" type="number" min="0" inputmode="numeric" value="${g.saves || 0}"></label><label>Encajados<input class="retro-gk-input" data-gk="${p.id}" data-field="against" type="number" min="0" inputmode="numeric" value="${g.against || 0}"></label></div>`;
+    return `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">🧤 ${esc(p.name)}</span><label>Paradas<input class="retro-gk-input" data-gk="${p.id}" data-field="saves" type="number" min="0" inputmode="numeric" value="${g.saves || 0}"></label><label>Encajados<input class="retro-gk-input" data-gk="${p.id}" data-field="against" type="number" min="0" inputmode="numeric" value="${g.against || 0}"></label></div>`;
   }).join('') : '<p class="muted small">Ningún convocado es portero.</p>';
   openModal('retroModal');
 }
@@ -1738,7 +1809,7 @@ function buildPlayerPrint(p) {
     ageTxt = ` · <b>Edad:</b> ${age} años`;
   }
   $('#printSheet').innerHTML =
-    `<h1>${esc(p.name)}</h1>` +
+    `${currentTeam().logo ? `<img src="${currentTeam().logo}" style="height:46px;vertical-align:middle;margin-right:10px" alt="">` : ''}<h1 style="display:inline">${esc(p.name)}</h1>` +
     `<p><b>Equipo:</b> ${esc(currentTeam().name)} · <b>Dorsal:</b> ${p.number ?? '—'} · <b>Posición:</b> ${esc(p.position || '—')}${p.dominant ? ` · <b>Mano buena:</b> ${esc(p.dominant)}` : ''}${ageTxt}</p>` +
     `<p><b>Asistencia total:</b> ${st.totalPct === null ? '—' : st.totalPct + '%'} · <b>Minutos entrenados:</b> ${st.totalMin} · <b>Racha:</b> ${st.streak} sesiones</p>` +
     `<p><b>Partidos:</b> ${st.goals} goles · ${st.missed} fallos · precisión ${st.shots ? Math.round((st.goals / st.shots) * 100) + '%' : '—'} · ${st.turnovers} pérdidas · ${st.sevensForced} 7m forzados · ${st.assists} asistencias · ${st.steals} robos${(st.gkSaves + st.gkAgainst) ? ` · 🧤 ${st.gkSaves} paradas (${Math.round((st.gkSaves / (st.gkSaves + st.gkAgainst)) * 100)}%)` : ''}</p>` +
@@ -1764,7 +1835,7 @@ function buildPrintSheet(s) {
     rosterRows += `<tr><td>${cell(players[i])}</td><td>${cell(players[i + 1])}</td></tr>`;
   }
   $('#printSheet').innerHTML =
-    `<h1>${esc(s.title)}</h1>` +
+    `${currentTeam().logo ? `<img src="${currentTeam().logo}" style="height:46px;vertical-align:middle;margin-right:10px" alt="">` : ''}<h1 style="display:inline">${esc(s.title)}</h1>` +
     `<p><b>Equipo:</b> ${esc(currentTeam().name)} · <b>Fecha:</b> ${esc(fmtLong(s.date))} · <b>Hora:</b> ${esc(s.start || '')} – ${minsToTime(start + total)} · <b>Duración:</b> ${total} min` +
     (s.kind === 'partido' && s.match ? ` · <b>Partido contra:</b> ${esc(s.match.rival || '—')}${s.match.result ? ' · <b>Resultado:</b> ' + esc(s.match.result) : ''}` : '') + `</p>` +
     `<h2>Plan de la sesión</h2><table><thead><tr><th>Hora</th><th>Ejercicio</th><th>Duración</th><th>Tipo</th><th>Nota</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Sin ejercicios</td></tr>'}</tbody></table>` +
@@ -2236,6 +2307,14 @@ function handleAction(action, el) {
       save(); renderAlerts();
       break;
 
+    case 'upload-logo': $('#logoFile').click(); break;
+    case 'remove-logo':
+      if (confirm('¿Quitar el logo de este equipo?')) {
+        currentTeam().logo = null;
+        save(); renderAll(); toast('Logo eliminado');
+      }
+      break;
+
     case 'open-settings': openSettings(); break;
     case 'save-settings':
       state.settings.liveTimer = $('#setLiveTimer').checked;
@@ -2288,6 +2367,39 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'logoFile' && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 256;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        currentTeam().logo = cv.toDataURL('image/png');
+        save(); renderAll();
+        toast('Logo guardado para ' + currentTeam().name);
+      } catch (err) { toast('No se ha podido usar esa imagen'); }
+      URL.revokeObjectURL(objUrl);
+    };
+    img.onerror = () => { toast('No se ha podido leer la imagen'); URL.revokeObjectURL(objUrl); };
+    img.src = objUrl;
+    e.target.value = '';
+    return;
+  }
+  if (e.target.classList && e.target.classList.contains('team-color-input')) {
+    currentTeam()[e.target.dataset.field] = e.target.value;
+    save(); renderAll();
+    return;
+  }
+  if (e.target.classList && e.target.classList.contains('team-pattern-select')) {
+    currentTeam().pattern = e.target.value;
+    save(); renderAll();
+    return;
+  }
   if (e.target.classList && e.target.classList.contains('team-select')) {
     state.currentTeamId = e.target.value; save(); renderAll(); return;
   }

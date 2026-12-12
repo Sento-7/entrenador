@@ -425,7 +425,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 .pitch-bg{fill:#dff2e2}
 .pl{fill:none;stroke:#0b7a55;stroke-width:.7}
 .pl-thick{stroke-width:1.3}
-.pc-jug{fill:#0b7a55;stroke:#ffffff;stroke-width:.7}
+.pc-jug{fill:var(--jersey,#0b7a55);stroke:#ffffff;stroke-width:.7}
 .pc-riv{fill:#ffffff;stroke:#064e3b;stroke-width:.8}
 .pc-cono{fill:#ffb020;stroke:#92400e;stroke-width:.5}
 .pc-balon{fill:#ffffff;stroke:#12211b;stroke-width:.6}
@@ -628,6 +628,26 @@ html{scroll-behavior:smooth}
 .nav-btn.active::before{display:none}
 html.dark .nav-btn.active{background:#173a2b}
 html.dark .drill-card{background:var(--card);border-color:#234034}
+
+/* ---------- Personalización de equipo: logo y camisetas ---------- */
+.logo.has-logo{background:#fff;overflow:hidden}
+.team-logo-img{width:100%;height:100%;object-fit:contain;padding:4px;background:#fff;display:block}
+.session-logo{width:42px;height:42px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+.team-logo-preview{width:76px;height:76px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px;flex:none}
+.team-logo-placeholder{
+  width:76px;height:76px;flex:none;border-radius:16px;display:grid;place-items:center;
+  background:var(--blue-light);color:var(--blue-dark);font-weight:900;font-size:24px;border:1.5px dashed var(--blue-mid);
+}
+.kit-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.kit-row label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--blue-dark)}
+.kit-row input[type="color"]{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:#fff;cursor:pointer}
+.kit-row select{border:1.5px solid var(--line);border-radius:12px;padding:11px 8px;font-size:14px;font-family:inherit;background:#f4faf4;color:var(--ink);font-weight:700}
+.kit-preview{display:flex;align-items:center;gap:14px;margin-top:14px;background:#f4faf4;border:1.5px dashed var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--muted);font-weight:700}
+.kit-preview .avatar{width:52px;height:52px;font-size:19px;border-radius:16px}
+html.dark .kit-row input[type="color"],html.dark .kit-row select{background:#0e1e17;color:var(--ink);border-color:#2a4a3a}
+html.dark .team-pattern-select{background:#0e1e17!important;color:var(--ink)!important}
+html.dark .kit-preview{background:#0e1e17}
+@media (max-width:430px){.kit-row{grid-template-columns:1fr 1fr}}
 html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark .retro-score input{background:#0e1e17!important;color:var(--ink);border-color:#2a4a3a}
 
 /* ---------- Flechas del editor y marcador en vivo ---------- */

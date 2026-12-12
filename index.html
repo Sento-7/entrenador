@@ -15,7 +15,7 @@
   <div class="phone">
     <header class="app-header">
       <div class="brand">
-        <div class="logo" aria-hidden="true">
+        <div class="logo" id="headerLogo" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#032a20"/></svg>
         </div>
         <div>
@@ -378,6 +378,7 @@
   <div id="printSheet" class="print-sheet" aria-hidden="true"></div>
 
   <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <input type="file" id="logoFile" accept="image/*" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>

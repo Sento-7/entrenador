@@ -27,6 +27,11 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Personalización de equipo (v12)
+
+- **Logo por equipo**: sube una imagen desde *Equipo → Personalizar equipo*; se reduce y se guarda **solo en el teléfono**. Se muestra en la cabecera, en la tarjeta de la sesión y en las hojas imprimibles.
+- **Colores de camiseta**: color de jugadores, color de franja/detalle y color de portero, con estilo (lisa, franja vertical/horizontal, banda diagonal o dos mitades). Los dorsales de plantilla, asistencia, convocatoria, marcador en vivo y registro posterior se tiñen según el puesto (el portero usa su color propio), y las piezas de jugador de los esquemas usan el color principal del equipo.
+
 ## Pulido de interfaz (v11)
 
 - Acento voltio bajo la cabecera, tarjetas de ejercicio de la sesión con borde de color por categoría, navegación inferior con pastilla activa, asa superior en las ventanas modales, fondo con textura sutil de puntos, foco visible accesible y respeto a «reducir el movimiento» del sistema.
