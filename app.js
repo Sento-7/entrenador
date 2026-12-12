@@ -15,6 +15,36 @@ const DEF_ROLES = [
 const SHOT_TYPES = ['Apoyo', 'Suspensión', 'Rosca', 'Cadera', '7 metros', 'Rápido'];
 const CHECKLIST_ITEMS = ['Botiquín', 'Balones hinchados y contados', 'Petos', 'Agua para el equipo', 'Conos y material', 'Pizarra y rotuladores'];
 const CAT_COLORS = { Calentamiento: '#65A30D', 'Táctico': '#0B845F', 'Físico': '#064E3B' };
+const LEVELS = [
+  { id: 'prebenjamin', name: 'Prebenjamín', ages: '5-7 años', ball: 'mini / talla 0', format: '3×3 o 4×4 en campo pequeño', session: '30-45 min', factor: 0.5, maxInt: 'Baja', adapt: 'Sin contacto: prohibido robar directo, se juega a pasar y correr. Explicaciones cortas con ejemplo y mucho juego.' },
+  { id: 'benjamin', name: 'Benjamín', ages: '8-9 años', ball: 'talla 0', format: '4×4 o 5×5 en medio campo', session: '45-60 min', factor: 0.7, maxInt: 'Media', adapt: 'Primer contacto suave y pase obligatorio antes de tirar. Rotar por todos los puestos.' },
+  { id: 'alevin', name: 'Alevín', ages: '10-12 años', ball: 'talla 1', format: '5×5 o 6×6', session: '60 min', factor: 0.85, maxInt: 'Media', adapt: 'Introducir defensa 6-0 suave, finta y tiro tras apoyos. Nada de cargas de contacto.' },
+  { id: 'infantil', name: 'Infantil', ages: '12-14 años', ball: 'talla 1', format: '6×6 hacia 7×7', session: '60-75 min', factor: 1, maxInt: 'Alta', adapt: 'Defensa 6-0 y bases de la 5-1, contraataque con primer pase seguro.' },
+  { id: 'cadete', name: 'Cadete', ages: '14-16 años', ball: 'talla 2', format: '7×7 reglamentario', session: '75 min', factor: 1, maxInt: 'Alta', adapt: 'Reglas completas: superioridades, 7 metros y defensa 5-1/4-2 con ayudas.' },
+  { id: 'juvenil', name: 'Juvenil', ages: '16-18 años', ball: 'talla 2/3', format: '7×7 reglamentario', session: '75-90 min', factor: 1.1, maxInt: 'Alta', adapt: 'Carga alta dosificada, análisis de partidos y trabajo específico por puesto.' },
+  { id: 'senior', name: 'Senior', ages: '18+ años', ball: 'talla 3 (2 femenino)', format: '7×7 reglamentario', session: '90-120 min', factor: 1, maxInt: 'Alta', adapt: 'Sin adaptación: versión completa del ejercicio con toda la intensidad.' },
+];
+const OBJECTIVES = [
+  { id: 'defensa', name: 'Defensa colectiva', icon: '🛡️', focus: 'tactico', drills: ['h10', 'h6', 'h19', 'h9'], tip: 'Partido condicionado: defender con la propuesta (p. ej. 5-1) 10 minutos seguidos; punto extra por cada 3 recuperaciones.' },
+  { id: 'contraataque', name: 'Contraataque', icon: '⚡', focus: 'tactico', drills: ['h11', 'h17', 'h2', 'h1'], tip: 'Oleadas tras robo: pase largo al extremo y tiro antes del repliegue; cronometra la primera oleada.' },
+  { id: 'tiro', name: 'Tiro exterior', icon: '🎯', focus: 'tactico', drills: ['h18', 'h3', 'h17', 'h16'], tip: 'Concurso de tiro por equipos desde 9 m tras finta: cuenta aciertos y premia el tiro en suspensión.' },
+  { id: 'portero', name: 'Portero', icon: '🧤', focus: 'porteros', drills: ['h4', 'h13', 'h3'], tip: 'Series específicas desde extremo y 6 m apuntando el % de paradas del portero.' },
+  { id: 'posesion', name: 'Posesión sin pérdidas', icon: '🔁', focus: 'tactico', drills: ['h14', 'h2', 'h15', 'h7'], tip: 'Partido con máximo 3 botes y objetivo de 8 pases seguidos antes de tirar.' },
+  { id: 'pivote', name: 'Juego con pivote', icon: '🔒', focus: 'tactico', drills: ['h12', 'h9', 'h15'], tip: 'Bloqueos y continuaciones: el pivote toca balón en cada ataque o se repite la jugada.' },
+  { id: 'extremo', name: 'Extremos', icon: '↗️', focus: 'tactico', drills: ['h13', 'h11', 'h17'], tip: 'Finalización desde el ángulo: en el partido condicionado, el gol de extremo vale doble.' },
+  { id: 'fisico', name: 'Forma física', icon: '💪', focus: 'fisico', drills: ['h16', 'h22', 'h19', 'h8'], tip: 'Partido continuo 3×3 minutos con superioridad para forzar ritmo alto sostenido.' },
+];
+function normEs(s) {
+  return String(s || '').toLowerCase().replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u').replace(/ñ/g, 'n').trim();
+}
+function levelAdaptation(drill, levelId) {
+  const lvl = LEVELS.find((l) => l.id === levelId) || LEVELS[LEVELS.length - 1];
+  const minutes = Math.max(2, Math.round((Number(drill.duration) || 10) * lvl.factor));
+  let txt = `${lvl.format} · Balón ${lvl.ball} · Sesiones de ${lvl.session}. ${lvl.adapt}`;
+  if (lvl.maxInt === 'Baja' && drill.intensity !== 'Baja') txt += ' Hazlo en versión suave, sin versión competitiva.';
+  else if (lvl.maxInt === 'Media' && drill.intensity === 'Alta') txt += ' Baja la intensidad: a ritmo técnico y sin contacto.';
+  return { minutes, text: txt, level: lvl };
+}
 function ballIcon(color, size) {
   const c = color || '#0B845F';
   const sz = size || 22;
@@ -60,7 +90,7 @@ function handballDrillsSeed() {
   const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
   const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
   const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
-    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', ...tags], positions: [], defRoles: [], steps, board: bd(board), fav: !!fav, video: '' });
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
   return [
     D('h1', 'Trote con balón y pase en movimiento', 'Calentamiento', 8, 'Baja', 'Balones y conos', 'Entrar en calor pasando y recibiendo en movimiento', ['pase', 'desplazamiento'],
       ['Formar parejas y trotar alrededor del campo pasando el balón sin parar.', 'Al aviso, subir el ritmo dos vueltas y mantener los pases.', 'Cambiar de pareja a mitad de ejercicio.', 'Terminar con movilidad de hombros y codos en marcha.'],
@@ -131,6 +161,11 @@ function handballDrillsSeed() {
   ];
 }
 
+function applyHandballLevels(list) {
+  const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
+  const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete' };
+  (list || []).forEach((d) => { if (minMap[d.id]) d.levels = from(minMap[d.id]); });
+}
 function applyHandballPositions(list) {
   const posMap = {
     h3: ['Lateral', 'Central'], h4: ['Portero'], h7: ['Central'], h8: ['Central', 'Lateral'],
@@ -231,6 +266,7 @@ function seed() {
   drills.forEach((d) => { d.tags = tagMap[d.id] || []; d.video = ''; });
   drills.push(...handballDrillsSeed());
   applyHandballPositions(drills);
+  applyHandballLevels(drills);
 
   const players = [
     ['p1','Martín Ruiz',1,'Portero'], ['p2','Lucía García',4,'Defensa'], ['p3','Sofía Moreno',5,'Defensa'],
@@ -299,8 +335,8 @@ function seed() {
 
   return {
     teams: [
-      { id: 't1', name: 'Equipo principal', logo: null, playerColor: '#0B845F', playerColor2: '#B7E733', gkColor: '#F59E0B', pattern: 'lisa' },
-      { id: 't2', name: 'Juvenil', logo: null, playerColor: '#2563EB', playerColor2: '#FFFFFF', gkColor: '#DC2626', pattern: 'franja-v' },
+      { id: 't1', name: 'Equipo principal', level: 'senior', plan: null, logo: null, playerColor: '#0B845F', playerColor2: '#B7E733', gkColor: '#F59E0B', pattern: 'lisa' },
+      { id: 't2', name: 'Juvenil', level: 'juvenil', plan: null, logo: null, playerColor: '#2563EB', playerColor2: '#FFFFFF', gkColor: '#DC2626', pattern: 'franja-v' },
     ],
     currentTeamId: 't1',
     drills, players, sessions, templates,
@@ -324,6 +360,8 @@ function migrateState(st) {
     if (!t.playerColor2) t.playerColor2 = '#B7E733';
     if (!t.gkColor) t.gkColor = '#F59E0B';
     if (!t.pattern) t.pattern = 'lisa';
+    if (!t.level) t.level = /juvenil/i.test(t.name || '') ? 'juvenil' : 'senior';
+    if (t.plan === undefined) t.plan = null;
   });
   if (!st.teams.some((t) => t.id === st.currentTeamId)) st.currentTeamId = st.teams[0].id;
   (st.players || []).forEach((p) => { if (!p.teamId) p.teamId = st.teams[0].id; if (p.notes === undefined) p.notes = ''; });
@@ -340,6 +378,7 @@ function migrateState(st) {
     if (!Array.isArray(d.tags)) d.tags = [];
     if (!Array.isArray(d.positions)) d.positions = [];
     if (!Array.isArray(d.defRoles)) d.defRoles = [];
+    if (!Array.isArray(d.levels)) d.levels = [];
     if (!d.video) d.video = '';
   });
   st.fixtures = Array.isArray(st.fixtures) ? st.fixtures : [];
@@ -358,6 +397,10 @@ function migrateState(st) {
   if (!st.meta.posAdded) {
     applyHandballPositions(st.drills || []);
     st.meta.posAdded = true;
+  }
+  if (!st.meta.levelsAdded) {
+    applyHandballLevels(st.drills || []);
+    st.meta.levelsAdded = true;
   }
   return st;
 }
@@ -537,6 +580,11 @@ function getDues() {
   const wlNow = weekLoad(currentTeam().id, today);
   if (wlNow.total >= 90 && wlNow.pct >= 60)
     dues.push({ icon: '!', text: `Carga alta esta semana: ${wlNow.alta} de ${wlNow.total} min son de intensidad alta. Vigila la fatiga del equipo.`, tab: 'sesiones' });
+  const planNow = currentTeam().plan;
+  if (planNow && planNow.matchDate && planNow.matchDate >= today && planNow.matchDate <= addDaysISO(today, 3)) {
+    const o = OBJECTIVES.find((x) => x.id === planNow.objectiveId);
+    if (o) dues.push({ icon: '🎯', text: `Objetivo del partido: ${o.name}. El partido es el ${fmtShort(planNow.matchDate)}.`, tab: 'sesiones' });
+  }
   teamPlayers().forEach((p) => {
     if (!p.birth) return;
     const b = parseISO(p.birth);
@@ -642,6 +690,7 @@ function renderSessions() {
       <span class="meta-chip">Termina <strong>${minsToTime(startMins + total)}</strong></span>
       <span class="meta-chip"><strong>${s.items.length}</strong> ejercicios</span>
       ${s.kind === 'partido' && s.match ? `<span class="meta-chip">🤾 Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
+      ${currentTeam().level ? `<span class="meta-chip">Nivel <strong>${esc((LEVELS.find((l) => l.id === currentTeam().level) || {}).name || '')}</strong></span>` : ''}
     </div>
     ${s.kind === 'partido' ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost btn-small" data-action="open-squad">👥 Convocatoria (${(s.match && s.match.called || []).length} jugadores)</button><button class="btn-ghost btn-small" data-action="open-retro">📋 Registro posterior (sin hora)</button></div>` : ''}
     <div class="status-row" role="group" aria-label="Estado de la sesión">
@@ -704,6 +753,80 @@ function renderLoad() {
     </div>
     <div class="load-bar"><i style="width:${Math.min(100, wl.pct)}%${wl.pct >= 60 ? ';background:var(--amber)' : ''}"></i></div>`
     : '<p class="muted" style="margin:0">Sin sesiones esta semana para este equipo. Crea una o copia una plantilla.</p>'}
+  </div>`;
+}
+
+/* ---------------- Plan de objetivos ---------------- */
+function recommendedDrillsFor(objectiveId) {
+  const obj = OBJECTIVES.find((o) => o.id === objectiveId);
+  if (!obj) return [];
+  return obj.drills.map(drillById).filter(Boolean);
+}
+function addDrillsToCurrentSession(drillIds, titleIfNew, noteIfNew) {
+  const s = ensureSessionForCurrentDate();
+  const wasEmpty = !s.items.length;
+  if (wasEmpty && titleIfNew) { s.title = titleIfNew; if (noteIfNew) s.notes = noteIfNew; }
+  let added = 0;
+  (drillIds || []).forEach((id) => {
+    const d = drillById(id);
+    if (!d || s.items.some((it) => it.drillId === id)) return;
+    const ad = levelAdaptation(d, currentTeam().level);
+    s.items.push({ id: uid('i'), drillId: d.id, name: d.name, cat: d.cat, minutes: ad.minutes, note: '' });
+    added++;
+  });
+  if (s.status === 'completada') s.status = 'lista';
+  save();
+  return added;
+}
+function openPlanModal() {
+  const plan = currentTeam().plan;
+  const nextFx = (state.fixtures || []).filter((f) => f.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
+  $('#planObjective').value = (plan && plan.objectiveId) || 'defensa';
+  $('#planMatchDate').value = (plan && plan.matchDate) || (nextFx ? nextFx.date : addDaysISO(todayISO(), 5));
+  $('#planNote').value = (plan && plan.note) || '';
+  openModal('planModal');
+}
+function renderPlan() {
+  const box = $('#planBox');
+  if (!box) return;
+  const t = currentTeam();
+  const plan = t.plan;
+  if (!plan) {
+    box.innerHTML = `<div class="card" style="margin-bottom:14px">
+      <b>🎯 Plan de objetivos</b>
+      <p class="muted small" style="margin:6px 0 12px;line-height:1.5">Di qué quieres mejorar para el próximo partido y la app te recomienda entrenamientos y un partido de preparación, adaptados al nivel de este equipo (${esc((LEVELS.find((l) => l.id === t.level) || {}).name || 'Senior')}).</p>
+      <button class="btn-primary btn-small" data-action="open-plan">Crear plan de objetivos</button>
+    </div>`;
+    return;
+  }
+  const obj = OBJECTIVES.find((o) => o.id === plan.objectiveId) || OBJECTIVES[0];
+  const recs = recommendedDrillsFor(obj.id);
+  const nextFx = (state.fixtures || []).filter((f) => f.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const lvl = LEVELS.find((l) => l.id === t.level) || LEVELS[LEVELS.length - 1];
+  const since = state.sessions.filter((s) => s.teamId === t.id && s.date >= (plan.startedAt || '0000-01-01'));
+  const usedRec = new Set();
+  since.forEach((s) => (s.items || []).forEach((it) => { if (recs.some((d) => d.id === it.drillId)) usedRec.add(it.drillId); }));
+  box.innerHTML = `<div class="card plan-card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div style="min-width:0">
+        <div class="plan-kicker">🎯 OBJETIVO PARA EL PRÓXIMO PARTIDO</div>
+        <div class="plan-obj">${esc(obj.icon)} ${esc(obj.name)}</div>
+        <p class="muted small" style="margin:4px 0 0">${nextFx ? `Próximo partido: ${esc(nextFx.rival)} el ${esc(fmtShort(nextFx.date))}` : (plan.matchDate ? `Partido objetivo: ${esc(fmtShort(plan.matchDate))}` : 'Sin partido en el calendario')}</p>
+        ${plan.note ? `<p class="muted small" style="margin:4px 0 0">${esc(plan.note)}</p>` : ''}
+        <p class="muted small" style="margin:6px 0 0">Nivel ${esc(lvl.name)} · ${since.length} sesiones desde el plan · ${usedRec.size}/${recs.length} ejercicios recomendados ya usados</p>
+      </div>
+      <button class="mini-btn" data-action="open-plan" aria-label="Editar plan">✎</button>
+    </div>
+    <p class="plan-tip">💡 <b>Para el partido:</b> ${esc(obj.tip)}</p>
+    <div style="margin-top:10px">${recs.map((d) => {
+      const ad = levelAdaptation(d, lvl.id);
+      return `<div class="plan-rec"><span class="pinfo"><b>${esc(d.name)}</b><span>${ad.minutes} min para ${esc(lvl.name)} · ${esc(d.cat)}</span></span><button class="btn-ghost btn-small" data-action="plan-add-drill" data-id="${d.id}">+ Añadir</button></div>`;
+    }).join('') || '<p class="muted small">No quedan esos ejercicios en tu biblioteca.</p>'}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn-primary btn-small" data-action="plan-train-today">🏋️ Entrenar este día con el objetivo</button>
+      <button class="btn-ghost btn-small" data-action="plan-match">🤾 Crear partido de preparación</button>
+      <button class="btn-danger-ghost btn-small" data-action="delete-plan">Borrar plan</button>
+    </div>
   </div>`;
 }
 
@@ -802,6 +925,9 @@ function renderDrills() {
 }
 function drillCardHtml(d) {
   const open = expandedDrill === d.id;
+  const lvlCur = LEVELS.find((l) => l.id === currentTeam().level) || LEVELS[LEVELS.length - 1];
+  const adapt = levelAdaptation(d, lvlCur.id);
+  const levelOk = !d.levels || !d.levels.length || d.levels.includes(lvlCur.id);
   return `<div class="drill-card ${open ? 'open' : ''}">
    <div class="drill-head-wrap">
     <button class="drill-head" data-action="drill-toggle" data-id="${d.id}" aria-expanded="${open}">
@@ -815,6 +941,7 @@ function drillCardHtml(d) {
           ${(d.tags || []).slice(0, 3).map((t) => `<span class="tag tag-soft">#${esc(t)}</span>`).join('')}
           ${(d.positions || []).map((p) => `<span class="tag">${esc(p)}</span>`).join('')}
           ${(d.defRoles || []).map((r) => `<span class="tag tag-soft">Def: ${esc((DEF_ROLES.find((x) => x.id === r) || {}).label || r)}</span>`).join('')}
+          ${d.levels && d.levels.length ? `<span class="tag tag-soft">🎂 ${esc((LEVELS.find((l) => l.id === d.levels[0]) || {}).name || '')}–${esc((LEVELS.find((l) => l.id === d.levels[d.levels.length - 1]) || {}).name || '')}</span>` : ''}
         </span>
       </span>
       <span class="drill-chevron">⌄</span>
@@ -826,6 +953,9 @@ function drillCardHtml(d) {
       ${d.board && d.board.pieces && d.board.pieces.length
         ? `<div class="board-preview">${boardSVG(d.board.sport, d.board.pieces, null, d.board.arrows)}</div>`
         : `<div class="board-empty">Sin esquema todavía. Crea el dibujo del ejercicio con piezas (jugadores, conos y balón) y muévelas con el dedo.</div>`}
+      ${levelOk
+        ? `<div class="adapt-box"><b>Adaptación ${esc(lvlCur.name)}:</b> ${esc(adapt.text)} <span class="tag">${adapt.minutes} min</span></div>`
+        : `<div class="adapt-box">⚠️ No recomendado para <b>${esc(lvlCur.name)}</b>: mejor desde ${esc((LEVELS.find((l) => l.id === d.levels[0]) || {}).name || '')}.</div>`}
       <div class="drill-actions">
         <button class="btn-primary" data-action="drill-add-current" data-id="${d.id}">Añadir a esta sesión</button>
         ${d.video ? `<a class="btn-ghost" href="${esc(d.video)}" target="_blank" rel="noopener">▶ Ver ejemplo</a>` : ''}
@@ -1147,6 +1277,11 @@ function renderTeam() {
           ${[['lisa', 'Lisa (un solo color)'], ['franja-v', 'Franja vertical central'], ['franja-h', 'Franja horizontal abajo'], ['diagonal', 'Banda diagonal'], ['mitad', 'Dos mitades']].map(([v, l]) => `<option value="${v}" ${currentTeam().pattern === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </label>
+      <label style="display:block;font-size:12px;font-weight:800;color:var(--blue-dark);margin-top:12px">Nivel del equipo (adaptaciones por edad)
+        <select id="teamLevel" class="team-level-select" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:11px 8px;font-size:15px;font-family:inherit;background:#f4faf4;color:var(--ink);font-weight:700">
+          ${LEVELS.map((l) => `<option value="${l.id}" ${currentTeam().level === l.id ? 'selected' : ''}>${esc(l.name)} (${esc(l.ages)}) · balón ${esc(l.ball)}</option>`).join('')}
+        </select>
+      </label>
       <div class="kit-preview">
         <span class="avatar" style="${jerseyStyle({ position: 'Central', teamId: currentTeam().id })}">10</span>
         <span class="avatar" style="${jerseyStyle({ position: 'Portero', teamId: currentTeam().id })}">1</span>
@@ -1178,7 +1313,7 @@ function renderTeam() {
 }
 
 /* ---------------- Render general ---------------- */
-function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderSessions(); renderTemplates(); renderDrills(); renderTeam(); renderTeamSelectors(); }
+function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderSessions(); renderTemplates(); renderDrills(); renderTeam(); renderTeamSelectors(); }
 
 function switchTab(tab) {
   document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1211,6 +1346,7 @@ function openDrillForm(drill) {
   $('#drillTags').value = drill ? (drill.tags || []).join(', ') : '';
   $('#drillPositions').value = drill ? (drill.positions || []).join(', ') : '';
   $('#drillDefRoles').value = drill ? (drill.defRoles || []).map((r) => (DEF_ROLES.find((x) => x.id === r) || {}).label || r).join(', ') : '';
+  $('#drillLevels').value = drill ? (drill.levels || []).map((l) => (LEVELS.find((x) => x.id === l) || {}).name || l).join(', ') : '';
   $('#drillVideo').value = drill ? (drill.video || '') : '';
   $('#drillSteps').value = drill ? (drill.steps || []).join('\n') : '';
   openModal('drillModal');
@@ -1648,7 +1784,10 @@ function shuffleArr(a) {
 function generatePlan(duration, focus, material) {
   const terms = (material || '').toLowerCase().split(',').map((t) => t.trim()).filter(Boolean);
   let pool = state.drills.filter((d) => !terms.length || terms.every((t) => (d.equipment || '').toLowerCase().includes(t)));
+  const lvlId = currentTeam().level;
+  if (lvlId) pool = pool.filter((d) => !d.levels || !d.levels.length || d.levels.includes(lvlId));
   if (pool.length < 4) pool = [...state.drills];
+  const lvlFactor = (LEVELS.find((l) => l.id === lvlId) || {}).factor || 1;
   if (focus === 'porteros') {
     const score = (d) => ((d.tags || []).includes('portero') || (d.tags || []).includes('tiro') || (d.positions || []).includes('Portero')) ? 2 : 0;
     pool = [...pool].sort((a, b) => score(b) - score(a));
@@ -1669,7 +1808,7 @@ function generatePlan(duration, focus, material) {
     let idx = 0;
     while (need > 0 && idx < arr.length) {
       const d = arr[idx++];
-      let m = Math.min(Number(d.duration) || 10, need);
+      let m = Math.min(Math.max(2, Math.round((Number(d.duration) || 10) * lvlFactor)), need);
       if (need - m > 0 && need - m < 4) m = need;
       items.push({ id: uid('i'), drillId: d.id, name: d.name, cat: d.cat, minutes: m, note: '' });
       used.add(d.id);
@@ -2018,7 +2157,13 @@ function handleAction(action, el) {
       const name = (prompt('Nombre del nuevo equipo o categoría (ej. Infantil, Cadete, Juvenil, Senior…):') || '').trim();
       if (!name) break;
       if (state.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) { toast('Ya existe un equipo con ese nombre'); break; }
-      const t = { id: uid('t'), name };
+      const lvlOpts = LEVELS.map((l, i) => `${i + 1}. ${l.name}`).join('  ');
+      const lvlAns = prompt('Nivel del equipo (número o nombre):\n' + lvlOpts, '7');
+      let lvl = LEVELS[LEVELS.length - 1];
+      const ln = parseInt(lvlAns, 10);
+      if (ln >= 1 && ln <= LEVELS.length) lvl = LEVELS[ln - 1];
+      else { const f = LEVELS.find((l) => normEs(l.name) === normEs(lvlAns)); if (f) lvl = f; }
+      const t = { id: uid('t'), name, level: lvl.id, plan: null, logo: null, playerColor: '#0B845F', playerColor2: '#B7E733', gkColor: '#F59E0B', pattern: 'lisa' };
       state.teams.push(t); state.currentTeamId = t.id; save(); renderAll();
       toast(`Equipo «${name}» creado y activado`);
       break;
@@ -2321,6 +2466,58 @@ function handleAction(action, el) {
       }
       break;
 
+    case 'open-plan': openPlanModal(); break;
+    case 'save-plan': {
+      const t = currentTeam();
+      const existing = t.plan || {};
+      t.plan = {
+        objectiveId: $('#planObjective').value,
+        matchDate: $('#planMatchDate').value || '',
+        note: $('#planNote').value.trim(),
+        startedAt: existing.startedAt || todayISO(),
+      };
+      save(); closeModal('planModal'); renderAll();
+      const o = OBJECTIVES.find((x) => x.id === t.plan.objectiveId);
+      toast('Objetivo guardado: ' + (o ? o.name : ''));
+      break;
+    }
+    case 'delete-plan':
+      if (confirm('¿Borrar el plan de objetivos de este equipo?')) {
+        currentTeam().plan = null;
+        save(); renderAll(); toast('Plan eliminado');
+      }
+      break;
+    case 'plan-add-drill': {
+      const d = drillById(id);
+      if (!d) break;
+      const added = addDrillsToCurrentSession([id]);
+      renderAll();
+      toast(added ? `«${d.name}» añadido al ${fmtShort(currentDate)}` : 'Ese ejercicio ya está en la sesión');
+      break;
+    }
+    case 'plan-train-today': {
+      const plan = currentTeam().plan;
+      const obj = plan && OBJECTIVES.find((o) => o.id === plan.objectiveId);
+      if (!obj) break;
+      const added = addDrillsToCurrentSession(obj.drills, 'Objetivo: ' + obj.name, obj.tip);
+      renderAll();
+      toast(added ? `${added} ejercicios del objetivo añadidos a esta sesión` : 'Los ejercicios del objetivo ya están en esta sesión');
+      break;
+    }
+    case 'plan-match': {
+      const plan = currentTeam().plan;
+      const obj = plan && OBJECTIVES.find((o) => o.id === plan.objectiveId);
+      if (!obj) break;
+      const rival = (prompt('Rival del partido de preparación:', 'Rival de preparación') || '').trim();
+      if (!rival) break;
+      let date = plan.matchDate || '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = addDaysISO(todayISO(), 3);
+      state.fixtures.push({ id: uid('fx'), date, rival, home: true, result: '', time: '', place: '', scout: `Objetivo: ${obj.name}. ${obj.tip}` });
+      save(); renderAll();
+      toast('Partido de preparación creado para el ' + fmtShort(date));
+      break;
+    }
+
     case 'open-settings': openSettings(); break;
     case 'save-settings':
       state.settings.liveTimer = $('#setLiveTimer').checked;
@@ -2403,6 +2600,11 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.classList && e.target.classList.contains('team-pattern-select')) {
     currentTeam().pattern = e.target.value;
+    save(); renderAll();
+    return;
+  }
+  if (e.target.classList && e.target.classList.contains('team-level-select')) {
+    currentTeam().level = e.target.value;
     save(); renderAll();
     return;
   }
@@ -2510,6 +2712,8 @@ $('#drillForm').addEventListener('submit', (e) => {
         const found = DEF_ROLES.find((r) => r.id === norm || r.label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === norm);
         return found ? found.id : null;
       }).filter(Boolean),
+    levels: $('#drillLevels').value.split(',').map((t) => t.trim()).filter(Boolean)
+      .map((t) => { const f = LEVELS.find((l) => l.id === normEs(t) || normEs(l.name) === normEs(t)); return f ? f.id : null; }).filter(Boolean),
     video,
     steps,
   };

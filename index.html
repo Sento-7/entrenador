@@ -55,6 +55,7 @@
         </div>
 
         <div id="loadBox"></div>
+        <div id="planBox"></div>
         <div id="sessionBox"></div>
         <div id="templatesBox"></div>
       </section>
@@ -139,6 +140,7 @@
           <label>Puestos<input id="drillPositions" maxlength="120" placeholder="extremo, lateral, pivote…"></label>
           <label>Defensa<input id="drillDefRoles" maxlength="120" placeholder="avanzado, dos, tres, último"></label>
         </div>
+        <label>Niveles recomendados (vacío = todos)<input id="drillLevels" maxlength="160" placeholder="infantil, cadete, juvenil, senior"></label>
         <label>Enlace a vídeo de ejemplo (opcional)<input id="drillVideo" type="url" maxlength="300" placeholder="https://…"></label>
         <label>Instrucciones paso a paso
           <textarea id="drillSteps" rows="5" required placeholder="Un paso por línea:&#10;Formar un cuadrado de 8×8 m.&#10;…"></textarea>
@@ -300,6 +302,35 @@
       </label>
       <p class="muted small" style="margin-bottom:12px">Montará calentamiento + parte principal + físico con ejercicios de tu biblioteca. Si ya hay sesión este día, te preguntará antes de sustituirla.</p>
       <button class="btn-primary wide" data-action="generate-session">Generar sesión</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PLAN DE OBJETIVOS -->
+  <div class="modal-backdrop" id="planModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+      <div class="modal-head">
+        <h3 id="planTitle">🎯 Plan de objetivos</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="planModal" aria-label="Cerrar">✕</button>
+      </div>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Objetivo para el próximo partido
+        <select id="planObjective" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+          <option value="defensa">🛡️ Defensa colectiva</option>
+          <option value="contraataque">⚡ Contraataque</option>
+          <option value="tiro">🎯 Tiro exterior</option>
+          <option value="portero">🧤 Portero</option>
+          <option value="posesion">🔁 Posesión sin pérdidas</option>
+          <option value="pivote">🔒 Juego con pivote</option>
+          <option value="extremo">↗️ Extremos</option>
+          <option value="fisico">💪 Forma física</option>
+        </select>
+      </label>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Fecha del partido objetivo (opcional)
+        <input id="planMatchDate" type="date" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+      </label>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:14px">Qué queremos conseguir
+        <textarea id="planNote" rows="3" maxlength="300" placeholder="Ej.: recuperar más balones con la 5-1 y salir en contraataque en los primeros 10 segundos."></textarea>
+      </label>
+      <button class="btn-primary wide" data-action="save-plan">Guardar plan</button>
     </div>
   </div>
 
