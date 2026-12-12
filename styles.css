@@ -390,3 +390,65 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
   .player-row{gap:9px}
   .brand h1{font-size:19px}
 }
+
+/* ---------- Equipos ---------- */
+.team-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px}
+.team-bar label{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.team-select{
+  flex:1;min-width:0;border:1.5px solid var(--blue-mid);border-radius:12px;
+  padding:10px 12px;font-size:16px;font-family:inherit;font-weight:800;color:var(--blue-dark);background:#f8fbff;
+}
+.btn-small{padding:8px 12px;font-size:13px}
+
+/* ---------- Favoritos y cabecera de ejercicio ---------- */
+.drill-head-wrap{display:flex;align-items:stretch}
+.drill-head{flex:1;min-width:0}
+.fav-btn{
+  width:50px;flex:none;border:none;border-left:1px solid var(--line);background:#fff;
+  font-size:24px;line-height:1;color:#b9c8e2;
+}
+.fav-btn.on{color:var(--blue)}
+
+/* ---------- Esquemas (editor visual) ---------- */
+.board-preview{margin:4px 16px 14px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#e8f1ff}
+.board-empty{
+  margin:4px 16px 14px;border:1.5px dashed var(--blue-mid);border-radius:14px;
+  padding:16px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:650;background:#f8fbff;
+}
+.board-svg{display:block;width:100%;height:auto}
+.board-stage{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#e8f1ff;touch-action:none}
+.board-stage svg{touch-action:none}
+.pitch-bg{fill:#e8f1ff}
+.pl{fill:none;stroke:#0b5cff;stroke-width:.7}
+.pl-thick{stroke-width:1.3}
+.pc-jug{fill:#0b5cff;stroke:#ffffff;stroke-width:.7}
+.pc-riv{fill:#ffffff;stroke:#073a8f;stroke-width:.8}
+.pc-cono{fill:#19b8ff;stroke:#073a8f;stroke-width:.5}
+.pc-balon{fill:#ffffff;stroke:#10233f;stroke-width:.6}
+.pc-num{font-size:3.6px;font-weight:900;text-anchor:middle}
+.pc-text-jug{fill:#ffffff}
+.pc-text-riv{fill:#073a8f}
+.piece-g{cursor:grab}
+.piece-sel-ring{fill:none;stroke:#19b8ff;stroke-width:.8;stroke-dasharray:1.8 1.3}
+.board-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px}
+.board-sport{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.board-sport select{
+  border:1.5px solid var(--blue-mid);border-radius:11px;padding:9px 10px;
+  font-size:15px;font-family:inherit;font-weight:800;color:var(--blue-dark);background:#f8fbff;
+}
+#boardUndoBtn:disabled,#boardDeleteBtn:disabled{opacity:.4}
+
+/* ---------- Notas por jugador y resumen mensual ---------- */
+.player-note{display:block;font-size:12.5px;color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.month-row{padding:12px 4px;border-bottom:1px solid var(--line)}
+.month-row:last-child{border-bottom:none}
+.month-top{display:flex;align-items:baseline;gap:10px}
+.month-top b{font-size:15.5px;text-transform:capitalize}
+.month-top .muted{margin:0}
+.month-top .att-pct{margin-left:auto}
+.month-bar{height:8px;border-radius:99px;background:var(--blue-light);overflow:hidden;margin-top:8px}
+.month-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+
+/* ---------- Plantillas ---------- */
+.tpl-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.tpl-row:last-child{border-bottom:none}

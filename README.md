@@ -27,6 +27,15 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta azul de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Novedades (v2)
+
+- **Copia de seguridad reforzada** — En *Equipo*: exporta/importa un archivo JSON con todo (ejercicios, equipos, sesiones y asistencia). La app recuerda tu última copia y te avisa si nunca la has hecho. Importar muestra un resumen antes de restaurar.
+- **Duplicar y plantillas** — Copia la sesión de cualquier día a hoy, cópiala a otra fecha, duplícala para mañana o guárdala como **plantilla** de tu equipo para reutilizarla cada semana.
+- **Editor de esquemas** — Cada ejercicio puede tener un dibujo: elige pista (**Fútbol, Fútbol sala, Baloncesto o Voleibol**), añade jugadores, rivales, conos y balón, y **arrástralos con el dedo**. Incluye deshacer y borrar piezas. Los 9 ejercicios de ejemplo ya traen esquema.
+- **Varios equipos** — Plantilla, sesiones y asistencia **separadas por equipo/categoría** (selector arriba; crea Infantil, Cadete, Juvenil…). La biblioteca de ejercicios es común.
+- **Notas por jugador y resumen mensual** — Lesiones y observaciones en la ficha de cada jugador, su % total y del mes, y un resumen de asistencia por mes en *Equipo*.
+- **Favoritos en Ejercicios** — Estrella ★ en cada ejercicio y filtro «★ Favoritos», además del buscador.
+
 ## Cómo usarla en tu teléfono
 
 1. En el ordenador, entra en esta carpeta y ejecuta:
