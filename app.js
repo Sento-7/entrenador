@@ -1120,7 +1120,7 @@ function renderTeam() {
     const marked = attPlayers.filter((p) => p.id in rec).length;
     const present = attPlayers.filter((p) => rec[p.id] === 'presente' || rec[p.id] === 'tarde').length;
     const pct = attPlayers.length ? Math.round((marked / attPlayers.length) * 100) : 0;
-    attendanceHtml = `<div class="card">
+    attendanceHtml = `<div class="card" id="attendanceCard">
       <div style="display:flex;align-items:flex-start;gap:10px">
         <div style="flex:1;min-width:0">
           <h3>Asistencia</h3>
@@ -1147,7 +1147,7 @@ function renderTeam() {
     </div>`;
   }
 
-  const rosterHtml = `<div class="card">
+  const rosterHtml = `<div class="card" id="rosterCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <h3>Plantilla <span class="muted" style="font-weight:700">(${sortedPlayers.length})</span></h3>
       <button class="btn-primary" data-action="new-player">+ Jugador</button>
@@ -1185,7 +1185,7 @@ function renderTeam() {
   </div>`;
 
   const monthly = teamMonthlySummary();
-  const monthlyHtml = `<div class="card">
+  const monthlyHtml = `<div class="card" id="teamMonthlyCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <h3>Resumen de asistencia por mes</h3>
       <button class="btn-ghost btn-small" data-action="share-monthly">📤 Resumen WhatsApp</button>
@@ -1197,7 +1197,7 @@ function renderTeam() {
     </div>`).join('') || '<p class="muted" style="padding:10px 0">Sin datos todavía. Marca asistencias y aquí verás el porcentaje de cada mes.</p>'}
   </div>`;
   const fixturesSorted = [...(state.fixtures || [])].sort((a, b) => a.date.localeCompare(b.date));
-  const fixturesHtml = `<div class="card">
+  const fixturesHtml = `<div class="card" id="fixturesCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <h3>Calendario de partidos</h3>
       <button class="btn-primary btn-small" data-action="fixture-add">+ Partido</button>
@@ -1290,7 +1290,7 @@ function renderTeam() {
     </div>
     ${attendanceHtml}
     <div class="section-title" style="margin-left:2px">Tu copia local</div>
-    <div class="card">
+    <div class="card" id="backupCard">
       <p style="margin:0 0 4px;font-weight:800;color:var(--blue-dark);font-size:14px">⭳ Copia de seguridad</p>
       <p class="muted" style="margin:0 0 4px;line-height:1.5">${esc(backupLine)}</p>
       <p class="muted" style="margin:0 0 12px;line-height:1.5">Todo vive solo en este teléfono: si se borran los datos del navegador se pierde todo. Guarda de vez en cuando un archivo de copia (ejercicios, equipos, sesiones y asistencia) y restauralo cuando lo necesites.</p>
@@ -1480,6 +1480,13 @@ function applyTheme() {
     dark = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || h >= 20 || h < 7;
   }
   document.documentElement.classList.toggle('dark', dark);
+}
+function openMenu() {
+  const t = currentTeam();
+  const lvl = (LEVELS.find((l) => l.id === t.level) || {}).name || '';
+  const info = $('#menuTeamInfo');
+  if (info) info.textContent = `${t.name}${lvl ? ' · Nivel ' + lvl : ''} · ${state.drills.length} ejercicios · ${teamPlayers().length} jugadores`;
+  openModal('menuModal');
 }
 function applyTextSize() {
   document.documentElement.classList.toggle('text-lg', state.settings.textSize === 'grande');
@@ -2517,6 +2524,38 @@ function handleAction(action, el) {
       toast('Partido de preparación creado para el ' + fmtShort(date));
       break;
     }
+
+    case 'open-menu': openMenu(); break;
+    case 'menu-goto': {
+      closeModal('menuModal');
+      switchTab(el.dataset.tab || 'sesiones');
+      const sel = el.dataset.target;
+      if (sel) setTimeout(() => { const n = document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      break;
+    }
+    case 'quick-new-session': {
+      closeModal('menuModal');
+      currentDate = todayISO();
+      switchTab('sesiones');
+      renderAll();
+      const s = sessionByDate(currentDate);
+      if (s) toast('Hoy ya hay sesión: ' + s.title);
+      else openSessionForm(null);
+      break;
+    }
+    case 'quick-generator': closeModal('menuModal'); switchTab('sesiones'); openModal('genModal'); break;
+    case 'quick-board': closeModal('menuModal'); openBoardEditor(null); break;
+    case 'quick-retro': {
+      closeModal('menuModal');
+      currentDate = todayISO();
+      renderAll();
+      const s = sessionByDate(currentDate);
+      if (s && s.kind === 'partido') openRetro();
+      else { switchTab('sesiones'); toast('Hoy no hay partido. Abre el día del partido y toca «Registro posterior».'); }
+      break;
+    }
+    case 'quick-export': closeModal('menuModal'); downloadBackup(); toast('Copia guardada en tu teléfono'); break;
+    case 'quick-settings': closeModal('menuModal'); openSettings(); break;
 
     case 'open-settings': openSettings(); break;
     case 'save-settings':

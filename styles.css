@@ -667,6 +667,28 @@ html.dark .plan-kicker{color:#a9eac6}
 html.dark .adapt-box{background:#173a2b;border-color:#2a5a45;color:var(--ink)}
 html.dark .adapt-box b{color:#a9eac6}
 html.dark .team-level-select{background:#0e1e17!important;color:var(--ink)!important}
+
+/* ---------- Menú principal ---------- */
+.menu-section{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-dark);margin:18px 0 10px}
+html.dark .menu-section{color:#a9eac6}
+.menu-section:first-of-type{margin-top:2px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-item{
+  display:flex;align-items:center;gap:11px;text-align:left;width:100%;
+  background:#f4faf4;border:1.5px solid var(--line);border-radius:15px;padding:13px 12px;color:var(--ink);
+}
+.menu-item:active{border-color:var(--blue);background:var(--blue-light)}
+.menu-item .menu-ico{font-size:21px;flex:none}
+.menu-item b{display:block;font-size:14.5px}
+.menu-item small{display:block;font-size:12px;color:var(--muted);margin-top:1px;line-height:1.35}
+.menu-links{display:flex;flex-direction:column;gap:8px}
+.menu-link{
+  text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;
+  padding:11px 13px;font-size:14.5px;font-weight:750;color:var(--blue-dark);
+}
+html.dark .menu-item{background:#13241b;border-color:#234034;color:var(--ink)}
+html.dark .menu-link{background:#13241b;border-color:#234034;color:#a9eac6}
+.menu-link:active{background:var(--blue-light)}
 html.dark .kit-preview{background:#0e1e17}
 @media (max-width:430px){.kit-row{grid-template-columns:1fr 1fr}}
 html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark .retro-score input{background:#0e1e17!important;color:var(--ink);border-color:#2a4a3a}

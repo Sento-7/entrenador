@@ -27,6 +27,10 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Menú principal (v15)
+
+- Botón **☰** en la cabecera: hoja con el equipo y nivel actuales, accesos a las tres pestañas, **acciones rápidas** (nueva sesión, generar sesión, pizarra rápida, registro de partido, exportar copia, ajustes) y **saltos directos** a cada sección de *Sesiones* y *Equipo* (carga, plan, plantillas, asistencia, plantilla, meses, partidos, estadísticas, copia), para navegar la app sin hacer scroll infinito.
+
 ## Objetivos por partido y niveles (v14)
 
 - **Plan de objetivos por equipo** (*Sesiones*, tarjeta 🎯): elige el foco para el próximo partido (defensa colectiva, contraataque, tiro exterior, portero, posesión, pivote, extremos o forma física) y la app recomienda ejercicios concretos, sugiere qué trabajar **en el partido** (condiciones del partido de preparación) y permite añadir los recomendados a la sesión del día o crear el partido de preparación en el calendario. Muestra el progreso (sesiones y ejercicios del objetivo ya usados) y avisa cuando el partido se acerca.
