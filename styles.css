@@ -578,7 +578,7 @@ html.dark .count{background:#173a2b;color:#a9eac6}
 .retro-score{display:flex;align-items:flex-end;gap:12px;justify-content:center}
 .retro-score label{text-align:center;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .retro-score input{width:92px;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:10px;text-align:center;font-size:24px;font-weight:900;font-family:inherit;background:#f4faf4;color:var(--ink)}
-.retro-row{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid var(--line)}
+.retro-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
 .retro-row label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:900;color:var(--muted)}
 .retro-input,.retro-gk-input{width:50px;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)}
 .retro-name{flex:1;min-width:78px;font-weight:750;font-size:14px}
@@ -604,8 +604,8 @@ html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark
 .live-outcome-row{display:flex;gap:8px;margin-top:10px}
 .live-outcome-row button{flex:1}
 .live-player-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;margin-top:8px;color:#eaf6ee}
-.live-player-actions{display:flex;gap:6px;width:100%}
-.live-player-actions .live-pbtn{flex:1}
+.live-player-actions{display:flex;gap:6px;width:100%;flex-wrap:wrap}
+.live-player-actions .live-pbtn{flex:1 1 28%}
 .live-player-row .pinfo{flex:1;min-width:0;text-align:left}
 .live-player-row .pinfo b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-player-row .pinfo span{font-size:12.5px;color:#a9d8bc}

@@ -42,7 +42,7 @@ todo lo que falta por hacer hoy.
 
 ## Novedades (v6)
 
-- **Marcador en vivo (partidos)** — En modo en vivo de un partido: marcador, goles y fallos por jugador, exclusiones de 2' con cuenta atrás, pérdidas de balón, 7 metros forzados, paradas del portero rival y **registro de lanzamientos**: eliges lanzador y golpe (apoyo, suspensión, rosca, cadera, 7 m) y tocas en la pista dónde se lanza; queda marcado en verde/rojo/ámbar. Las estadísticas del jugador (goles, fallos, precisión) se suman en su ficha.
+- **Marcador en vivo (partidos)** — En modo en vivo de un partido: marcador, goles y fallos por jugador, exclusiones de 2' con cuenta atrás, pérdidas de balón, 7 metros forzados, **asistencias y robos de balón**, paradas del portero rival y **registro de lanzamientos**: eliges lanzador y golpe (apoyo, suspensión, rosca, cadera, 7 m) y tocas en la pista dónde se lanza; queda marcado en verde/rojo/ámbar. Las estadísticas del jugador (goles, fallos, precisión) se suman en su ficha.
 - **Flechas en el editor de esquemas** — Modos **pase** (verde), **desplazamiento** (discontinua) y **tiro** (ámbar): tocas origen y destino. Incluye los esquemas de ejemplo.
 - **Pizarra rápida** — Botón ✏️ en *Sesiones* para dibujar una jugada sin relacionarla con ningún ejercicio.
 - **Filtros por puesto y defensa en Ejercicios** — Por puesto (portero, extremo, lateral, central, pivote) y por función defensiva (**avanzado, de dos, de tres, de último**), además de las etiquetas y el filtro de material.
