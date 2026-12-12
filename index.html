@@ -171,6 +171,14 @@
           <textarea id="playerNotes" rows="3" maxlength="400" placeholder="Ej.: Molestia en la rodilla izquierda. Minutos controlados esta semana."></textarea>
         </label>
         <label>Volver de lesión (fecha prevista, opcional)<input id="playerReturn" type="date"></label>
+        <div class="form-row">
+          <label>Mano buena
+            <select id="playerDominant">
+              <option value="">Sin definir</option><option>Diestro</option><option>Zurdo</option><option>Ambidiestro</option>
+            </select>
+          </label>
+          <label>Fecha de nacimiento<input id="playerBirth" type="date"></label>
+        </div>
         <p class="muted small" id="playerInfoLine" hidden style="margin:0 0 12px;white-space:pre-line"></p>
         <button class="btn-primary wide" type="submit">Guardar jugador</button>
       </form>
@@ -295,6 +303,27 @@
     </div>
   </div>
 
+  <!-- MODAL: REGISTRO POSTERIOR DE PARTIDO (sin reloj) -->
+  <div class="modal-backdrop" id="retroModal" hidden>
+    <div class="modal-sheet tall" role="dialog" aria-modal="true" aria-labelledby="retroTitle">
+      <div class="modal-head">
+        <h3 id="retroTitle">📋 Registro del partido (sin hora)</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="retroModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small" style="margin-bottom:12px">Para cuando no pudiste apuntarlo en el momento: escribe los **totales que faltan** por jugador. Lo que ya hayas anotado en vivo se suma; no hace falta repetirlo.</p>
+      <div class="retro-score">
+        <label>Nosotros<input id="retroScoreFor" type="number" min="0" inputmode="numeric"></label>
+        <span class="live-vs" style="color:var(--blue-dark)">—</span>
+        <label>Rival<input id="retroScoreAgainst" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <p class="muted small" style="margin:12px 0 4px;font-weight:800">G = goles · F = fallos · P = pérdidas · 7m = forzados · Ex = exclusiones</p>
+      <div id="retroList"></div>
+      <p class="muted small" style="margin:16px 0 4px;font-weight:800">🧤 Porteros</p>
+      <div id="retroGkList"></div>
+      <button class="btn-primary wide" data-action="retro-save">Guardar registro</button>
+    </div>
+  </div>
+
   <!-- MODAL: AJUSTES -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -305,6 +334,13 @@
       <label class="set-row"><input type="checkbox" id="setLiveTimer"><span><b>Cronómetro en vivo</b><small>Muestra el botón «Entrenar ahora» con cuenta atrás por ejercicio en la sesión de hoy.</small></span></label>
       <label class="set-row"><input type="checkbox" id="setTimerVibrate"><span><b>Vibración al acabar un ejercicio</b><small>El móvil vibra cuando termina la cuenta atrás.</small></span></label>
       <label class="set-row"><input type="checkbox" id="setTimerSound"><span><b>Sonido al acabar</b><small>Un pitido corto al cambiar de ejercicio.</small></span></label>
+      <label class="set-row"><input type="checkbox" id="setBoardShapes"><span><b>Formas en los esquemas</b><small>Los rivales se dibujan como cuadrados (además de blancos), para distinguirlos sin depender del color.</small></span></label>
+      <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin:4px 0 12px">Tamaño del texto
+        <select id="setTextSize" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+          <option value="normal">Normal</option>
+          <option value="grande">Grande</option>
+        </select>
+      </label>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin:14px 0 12px">Tema de la app
         <select id="setTheme" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
           <option value="auto">Automático (día/noche)</option>
@@ -320,7 +356,10 @@
   <div id="liveView" hidden>
     <div class="live-top">
       <div class="live-session" id="liveTitle">Sesión</div>
-      <button class="live-exit" data-action="live-exit" aria-label="Salir del entrenamiento">✕ Salir</button>
+      <span style="display:flex;gap:8px">
+        <button class="live-exit" data-action="live-note" aria-label="Añadir nota rápida">📝 Nota</button>
+        <button class="live-exit" data-action="live-exit" aria-label="Salir del entrenamiento">✕ Salir</button>
+      </span>
     </div>
     <div class="live-count" id="liveCount">Ejercicio 1 de 4</div>
     <div class="live-name" id="liveName">—</div>

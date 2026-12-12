@@ -13,6 +13,7 @@ const DEF_ROLES = [
   { id: 'ultimo', label: 'De último' },
 ];
 const SHOT_TYPES = ['Apoyo', 'Suspensión', 'Rosca', 'Cadera', '7 metros', 'Rápido'];
+const CHECKLIST_ITEMS = ['Botiquín', 'Balones hinchados y contados', 'Petos', 'Agua para el equipo', 'Conos y material', 'Pizarra y rotuladores'];
 const STATUSES = ['borrador', 'lista', 'completada'];
 const STATUS_LABEL = { borrador: 'Borrador', lista: 'Lista', completada: 'Completada' };
 
@@ -236,6 +237,10 @@ function seed() {
   pById('p6').notes = 'Molestia en la rodilla izquierda. Revisar antes de forzar en los cambios de ritmo.';
   pById('p10').notes = 'Vuelve tras lesión de tobillo: minutos controlados.';
   pById('p6').returnDate = addDaysISO(today, 3);
+  pById('p2').birth = '2008-12-18';
+  pById('p11').dominant = 'Zurdo';
+  pById('p8').dominant = 'Diestro';
+  pById('p8').birth = '2010-03-02';
   pById('p2').notes = 'Capitana del equipo.';
   // Segundo equipo de ejemplo (categoría Juvenil), con su propia plantilla
   players.push(
@@ -291,12 +296,12 @@ function seed() {
     currentTeamId: 't1',
     drills, players, sessions, templates,
     fixtures: [
-      { id: 'fx1', date: addDaysISO(today, -4), rival: 'C.B. Ejemplo', home: true, result: '24-21' },
-      { id: 'fx2', date: addDaysISO(today, 5), rival: 'C.D. Rival', home: false, result: '' },
+      { id: 'fx1', date: addDaysISO(today, -4), rival: 'C.B. Ejemplo', home: true, result: '24-21', time: '12:30', place: 'Pabellón Municipal', scout: 'Defensa 6-0 muy cerrada.' },
+      { id: 'fx2', date: addDaysISO(today, 5), rival: 'C.D. Rival', home: false, result: '', time: '11:00', place: 'Pabellón del rival', scout: 'Su lateral izquierdo tira mucho desde 9 m.' },
     ],
     attendance: { 's-ayer': attYesterday, 's-ayer-juv': attJuvYesterday },
     meta: { lastBackupAt: null, hbAdded: true },
-    settings: { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto' },
+    settings: { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false },
   };
 }
 
@@ -310,7 +315,8 @@ function migrateState(st) {
     if (!s.teamId) s.teamId = st.teams[0].id;
     if (!s.kind) s.kind = 'entreno';
     if (s.match === undefined) s.match = null;
-    if (s.match && !s.match.stats) s.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} };
+    if (s.match && !s.match.stats) s.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {}, totals: {}, gk: {} };
+    if (!s.checklist) s.checklist = {};
   });
   (st.drills || []).forEach((d) => {
     if (d.fav === undefined) d.fav = false;
@@ -321,8 +327,10 @@ function migrateState(st) {
     if (!d.video) d.video = '';
   });
   st.fixtures = Array.isArray(st.fixtures) ? st.fixtures : [];
+  st.fixtures.forEach((f) => { if (!f.time) f.time = ''; if (!f.place) f.place = ''; if (!f.scout) f.scout = ''; });
+  (st.players || []).forEach((p) => { if (p.dominant === undefined) p.dominant = ''; if (p.birth === undefined) p.birth = ''; });
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
-  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto' }, st.settings || {});
+  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false }, st.settings || {});
   st.templates = Array.isArray(st.templates) ? st.templates : [];
   st.attendance = st.attendance || {};
   st.meta = st.meta || { lastBackupAt: null };
@@ -389,22 +397,18 @@ function weekLoad(teamId, refISO) {
 }
 function playerStats(pid) {
   const monthKey = currentDate.slice(0, 7);
-  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0, turnovers = 0, sevensForced = 0;
+  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0, turnovers = 0, sevensForced = 0, gkSaves = 0, gkAgainst = 0;
   state.sessions.forEach((s) => {
     const rec = getAttendance(s.id);
     if (rec[pid] === 'presente' || rec[pid] === 'tarde') {
       const m = sessionTotal(s); totalMin += m;
       if (s.date.startsWith(monthKey)) monthMin += m;
     }
-    if (s.kind === 'partido' && s.match && s.match.stats)
-      (s.match.stats.shots || []).forEach((sh) => {
-        if (sh.pid !== pid) return;
-        if (sh.outcome === 'gol') { goals++; shots++; }
-        else if (sh.outcome === 'fallo') { missed++; shots++; }
-        else if (sh.outcome === 'parada') { shots++; }
-        else if (sh.outcome === 'perdida') { turnovers++; }
-        else if (sh.outcome === 'siete') { sevensForced++; shots++; }
-      });
+    if (s.kind === 'partido' && s.match) {
+      const a = matchPlayerAgg(s, pid);
+      goals += a.g; missed += a.f; shots += a.shots; turnovers += a.pe; sevensForced += a.si;
+      gkSaves += a.gkS; gkAgainst += a.gkA;
+    }
   });
   let streak = 0;
   const marked = state.sessions.filter((s) => pid in getAttendance(s.id)).sort((a, b) => b.date.localeCompare(a.date));
@@ -412,7 +416,7 @@ function playerStats(pid) {
     const v = getAttendance(s.id)[pid];
     if (v === 'presente' || v === 'tarde') streak++; else break;
   }
-  return { totalMin, monthMin, streak, goals, missed, shots, turnovers, sevensForced, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
+  return { totalMin, monthMin, streak, goals, missed, shots, turnovers, sevensForced, gkSaves, gkAgainst, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
 }
 function playerAttendancePct(playerId) {
   let total = 0, present = 0;
@@ -420,6 +424,25 @@ function playerAttendancePct(playerId) {
     if (playerId in rec) { total++; if (rec[playerId] === 'presente' || rec[playerId] === 'tarde') present++; }
   });
   return total ? Math.round((present / total) * 100) : null;
+}
+function matchPlayerAgg(s, pid) {
+  const a = { g: 0, f: 0, p: 0, pe: 0, si: 0, excl: 0, gkS: 0, gkA: 0, shots: 0 };
+  if (!s || !s.match) return a;
+  const st = matchStats(s);
+  (st.shots || []).forEach((sh) => {
+    if (sh.pid !== pid) return;
+    if (sh.outcome === 'gol') { a.g++; a.shots++; }
+    else if (sh.outcome === 'fallo') { a.f++; a.shots++; }
+    else if (sh.outcome === 'parada') { a.p++; a.shots++; }
+    else if (sh.outcome === 'perdida') a.pe++;
+    else if (sh.outcome === 'siete') { a.si++; a.shots++; }
+  });
+  const t = (st.totals && st.totals[pid]) || {};
+  a.g += t.g || 0; a.f += t.f || 0; a.pe += t.pe || 0; a.si += t.si || 0; a.excl += t.excl || 0;
+  a.shots += (t.g || 0) + (t.f || 0) + (t.p || 0) + (t.si || 0);
+  if (st.excl) a.excl += st.excl[pid] || 0;
+  if (st.gk && st.gk[pid]) { a.gkS = st.gk[pid].saves || 0; a.gkA = st.gk[pid].against || 0; }
+  return a;
 }
 function playerPctInMonth(playerId, monthKey) {
   let total = 0, present = 0;
@@ -495,6 +518,16 @@ function getDues() {
   const wlNow = weekLoad(currentTeam().id, today);
   if (wlNow.total >= 90 && wlNow.pct >= 60)
     dues.push({ icon: '!', text: `Carga alta esta semana: ${wlNow.alta} de ${wlNow.total} min son de intensidad alta. Vigila la fatiga del equipo.`, tab: 'sesiones' });
+  teamPlayers().forEach((p) => {
+    if (!p.birth) return;
+    const b = parseISO(p.birth);
+    const now = new Date();
+    const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let next = new Date(now.getFullYear(), b.getMonth(), b.getDate());
+    if (next < todayD) next = new Date(now.getFullYear() + 1, b.getMonth(), b.getDate());
+    const days = Math.round((next - todayD) / 86400000);
+    if (days <= 7) dues.push({ icon: '🎂', text: `Cumpleaños: ${p.name} cumple ${next.getFullYear() - b.getFullYear()} años el ${fmtShort(toISODate(next))}. ¡Felicítalo!`, tab: 'equipo' });
+  });
   const nextFx = (state.fixtures || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (nextFx && nextFx.date <= addDaysISO(today, 3))
     dues.push({ icon: '⚽', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}.`, tab: 'equipo' });
@@ -506,12 +539,15 @@ function getDues() {
 function renderAlerts() {
   const box = $('#alertsBox');
   const dues = getDues();
+  const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+  const installHtml = (!standalone && !state.settings.installDismissed)
+    ? `<div class="card" style="margin-bottom:14px;border-color:var(--accent-dark)"><b>📲 Instala la app en tu móvil</b><p class="muted" style="margin:6px 0 10px;line-height:1.5">En Android: menú del navegador → «Instalar aplicación». En iPhone: Compartir → «Añadir a pantalla de inicio». Así abres Entrenador con su icono y funciona sin conexión.</p><button class="btn-ghost btn-small" data-action="dismiss-install">Entendido, no mostrar más</button></div>` : '';
   if (!dues.length) {
-    box.innerHTML = `<div class="due-card"><h3>Todo al día</h3><div class="due-all">✓ Sin pendientes: la sesión está planificada y la asistencia, completa.</div></div>`;
+    box.innerHTML = installHtml + `<div class="due-card"><h3>Todo al día</h3><div class="due-all">✓ Sin pendientes: la sesión está planificada y la asistencia, completa.</div></div>`;
     $('#badgeTeam').hidden = true; $('#badgeSessions').hidden = true;
     return;
   }
-  box.innerHTML = `<div class="due-card"><h3>Pendientes · ${dues.length}</h3>` +
+  box.innerHTML = installHtml + `<div class="due-card"><h3>Pendientes · ${dues.length}</h3>` +
     dues.map((d) => `<button class="due-row" data-action="alert-goto" data-tab-target="${d.tab}"><span class="due-dot">${d.icon}</span><span>${esc(d.text)}</span><span class="chev">›</span></button>`).join('') +
     `</div>`;
   const todaySession = sessionByDate(todayISO());
@@ -563,6 +599,7 @@ function renderSessions() {
             <span class="dur-val">${esc(it.minutes)} min</span>
             <button class="mini-btn" data-action="item-plus" data-item="${it.id}" aria-label="Añadir 5 minutos">+</button>
           </span>
+          <label class="intv-label" title="Series × descanso entre series">x<input class="intv-input" data-cycles="${it.id}" type="number" min="1" max="20" value="${it.cycles || 1}" aria-label="Series"> · <input class="intv-input" data-rest="${it.id}" type="number" min="0" max="600" step="10" value="${it.rest || 0}" aria-label="Segundos de descanso">″</label>
           <span class="tl-actions">
             <button class="mini-btn" data-action="item-up" data-item="${it.id}" ${idx === 0 ? 'disabled style="opacity:.35"' : ''} aria-label="Subir">↑</button>
             <button class="mini-btn" data-action="item-down" data-item="${it.id}" ${idx === s.items.length - 1 ? 'disabled style="opacity:.35"' : ''} aria-label="Bajar">↓</button>
@@ -586,7 +623,7 @@ function renderSessions() {
       <span class="meta-chip"><strong>${s.items.length}</strong> ejercicios</span>
       ${s.kind === 'partido' && s.match ? `<span class="meta-chip">⚽ Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
     </div>
-    ${s.kind === 'partido' ? `<div style="margin-top:10px"><button class="btn-ghost btn-small" data-action="open-squad">👥 Convocatoria (${(s.match && s.match.called || []).length} jugadores)</button></div>` : ''}
+    ${s.kind === 'partido' ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost btn-small" data-action="open-squad">👥 Convocatoria (${(s.match && s.match.called || []).length} jugadores)</button><button class="btn-ghost btn-small" data-action="open-retro">📋 Registro posterior (sin hora)</button></div>` : ''}
     <div class="status-row" role="group" aria-label="Estado de la sesión">
       ${STATUSES.map((st) => `<button class="status-btn ${s.status === st ? 'on' : ''}" data-action="session-status" data-status="${st}">${STATUS_LABEL[st]}</button>`).join('')}
     </div>
@@ -602,6 +639,10 @@ function renderSessions() {
       <textarea class="notes-input" id="sessionNotesInput" rows="3" maxlength="600" placeholder="Material, observaciones, qué corregir… (se guarda solo)">${esc(s.notes || '')}</textarea>
     </div>
 
+    <div class="notes-area">
+      <label>Checklist de la sesión</label>
+      ${CHECKLIST_ITEMS.map((c) => `<label class="check-row"><input type="checkbox" class="checklist-input" data-checklist="${esc(c)}" ${s.checklist && s.checklist[c] ? 'checked' : ''}> ${esc(c)}</label>`).join('')}
+    </div>
     <div class="session-actions">
       ${state.settings.liveTimer && s.items.length ? `<button class="btn-primary grow" data-action="start-live">▶ Entrenar ahora</button>` : ''}
       <button class="${state.settings.liveTimer && s.items.length ? 'btn-ghost grow' : 'btn-primary grow'}" data-action="open-picker">+ Añadir ejercicio</button>
@@ -781,7 +822,9 @@ function pitchLines(sport) {
 function pieceSVG(p, selected) {
   let shape = '';
   if (p.type === 'rival')
-    shape = `<circle r="3.4" class="pc-riv"/>${p.label ? `<text y="1.3" class="pc-num pc-text-riv">${esc(p.label)}</text>` : ''}`;
+    shape = (state.settings.boardShapes
+      ? `<rect x="-3.4" y="-3.4" width="6.8" height="6.8" rx="1.2" class="pc-riv"/>`
+      : `<circle r="3.4" class="pc-riv"/>`) + `${p.label ? `<text y="1.3" class="pc-num pc-text-riv">${esc(p.label)}</text>` : ''}`;
   else if (p.type === 'cono')
     shape = '<polygon points="0,-3.2 -3.1,2.5 3.1,2.5" class="pc-cono"/>';
   else if (p.type === 'balon')
@@ -931,8 +974,9 @@ function renderTeam() {
       const pp = playerAttendancePct(p.id);
       return `<div class="player-row">
         <div class="avatar">${p.number ? esc(p.number) : initials(p.name)}</div>
-        <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
+        <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${p.dominant ? ' · ' + esc(p.dominant) : ''}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
         <div class="row-actions">
+          <button class="mini-btn" data-action="print-player" data-id="${p.id}" aria-label="Imprimir informe de ${esc(p.name)}">📄</button>
           <button class="mini-btn" data-action="player-edit" data-id="${p.id}" aria-label="Editar ${esc(p.name)}">✎</button>
           <button class="mini-btn" data-action="player-delete" data-id="${p.id}" aria-label="Eliminar ${esc(p.name)}" style="color:var(--absent)">✕</button>
         </div>
@@ -980,11 +1024,34 @@ function renderTeam() {
       const d = parseISO(f.date);
       return `<div class="history-row">
         <div class="history-date"><b>${d.getDate()}</b><span>${new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(d)}</span></div>
-        <div class="player-info"><b>${f.home ? 'vs' : '@'} ${esc(f.rival)}</b><span>${f.result ? 'Resultado: ' + esc(f.result) : 'Todavía sin jugar'}</span></div>
+        <div class="player-info"><b>${f.home ? 'vs' : '@'} ${esc(f.rival)}</b><span>${f.result ? 'Resultado: ' + esc(f.result) : 'Todavía sin jugar'}${f.time ? ' · ' + esc(f.time) : ''}${f.place ? ' · ' + esc(f.place) : ''}</span>${f.scout ? `<span class="player-note">Scouting: ${esc(f.scout)}</span>` : ''}</div>
+        <button class="mini-btn" data-action="fixture-share" data-id="${f.id}" aria-label="Compartir partido">📤</button>
         <button class="mini-btn" data-action="fixture-result" data-id="${f.id}" aria-label="Poner resultado">✎</button>
         <button class="mini-btn" data-action="fixture-delete" data-id="${f.id}" aria-label="Borrar partido" style="color:var(--absent)">✕</button>
       </div>`;
     }).join('') || '<p class="muted" style="padding:10px 0">Sin partidos en el calendario. Añade el próximo rival.</p>'}
+  </div>`;
+  const aggMap = {};
+  state.sessions.filter((s) => s.teamId === currentTeam().id && s.kind === 'partido').forEach((s) => {
+    teamPlayers().forEach((p) => {
+      const a = matchPlayerAgg(s, p.id);
+      const cur = aggMap[p.id] || { p, g: 0, f: 0, pe: 0, si: 0, shots: 0, gkS: 0, gkA: 0 };
+      cur.g += a.g; cur.f += a.f; cur.pe += a.pe; cur.si += a.si; cur.shots += a.shots; cur.gkS += a.gkS; cur.gkA += a.gkA;
+      aggMap[p.id] = cur;
+    });
+  });
+  const aggList = Object.values(aggMap).filter((a) => a.g || a.shots || a.gkS || a.gkA);
+  const topGoals = [...aggList].sort((a, b) => b.g - a.g).slice(0, 5);
+  const topPrec = [...aggList].filter((a) => a.shots >= 5).sort((a, b) => (b.g / b.shots) - (a.g / a.shots)).slice(0, 5);
+  const gkList = aggList.filter((a) => a.gkS + a.gkA > 0).sort((a, b) => b.gkS - a.gkS);
+  const statLine = (a, txt) => `<div class="history-row" style="padding:8px 4px"><div class="player-info"><b>${esc(a.p.name)}</b><span>${txt}</span></div></div>`;
+  const statsHtml = `<div class="card" id="teamStatsCard"><h3>📊 Estadísticas de la temporada</h3>
+    ${aggList.length ? `
+    <p class="muted small" style="font-weight:800;margin:12px 0 2px">⚽ Máximos goleadores</p>${topGoals.map((a) => statLine(a, `${a.g} goles · ${a.shots} lanzamientos`)).join('')}
+    ${topPrec.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🎯 Mejor precisión (mín. 5 lanzamientos)</p>${topPrec.map((a) => statLine(a, `${Math.round((a.g / a.shots) * 100)}% · ${a.g}/${a.shots}`)).join('')}` : ''}
+    ${gkList.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🧤 Porteros</p>${gkList.map((a) => statLine(a, `${a.gkS} paradas · ${a.gkA} encajados · ${Math.round((a.gkS / (a.gkS + a.gkA)) * 100)}% paradas`)).join('')}` : ''}
+    ${aggList.some((a) => a.pe) ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">⚠️ A corregir</p>${[...aggList].sort((a, b) => b.pe - a.pe).slice(0, 3).filter((a) => a.pe).map((a) => statLine(a, `${a.pe} pérdidas · ${a.si} 7m forzados`)).join('')}` : ''}
+    ` : '<p class="muted" style="padding:10px 0">Todavía no hay estadísticas de partidos. Registra un partido (en vivo o posterior) y aparecerán aquí.</p>'}
   </div>`;
   const backupLine = state.meta.lastBackupAt
     ? 'Última copia: ' + new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(state.meta.lastBackupAt))
@@ -1021,7 +1088,9 @@ function renderTeam() {
     <div class="section-title" style="margin-left:2px">Por meses</div>
     ${monthlyHtml}
     <div class="section-title" style="margin-left:2px">Partidos</div>
-    ${fixturesHtml}`;
+    ${fixturesHtml}
+    <div class="section-title" style="margin-left:2px">Temporada</div>
+    ${statsHtml}`;
 }
 
 /* ---------------- Render general ---------------- */
@@ -1072,14 +1141,25 @@ function openPlayerForm(player) {
   $('#playerPosition').value = player ? (player.position || '') : '';
   $('#playerNotes').value = player ? (player.notes || '') : '';
   $('#playerReturn').value = player ? (player.returnDate || '') : '';
+  $('#playerDominant').value = player ? (player.dominant || '') : '';
+  $('#playerBirth').value = player ? (player.birth || '') : '';
   const info = $('#playerInfoLine');
   if (player) {
+    let ageTxt = '';
+    if (player.birth) {
+      const b = parseISO(player.birth);
+      const nw = parseISO(currentDate);
+      let age = nw.getFullYear() - b.getFullYear();
+      if (nw < new Date(nw.getFullYear(), b.getMonth(), b.getDate())) age--;
+      ageTxt += `\nEdad: ${age} años`;
+    }
+    if (player.dominant) ageTxt += `\nMano buena: ${player.dominant}`;
     const st = playerStats(player.id);
     info.hidden = st.totalPct === null && st.totalMin === 0;
     info.textContent = info.hidden ? '' :
       `Asistencia: ${st.totalPct === null ? '—' : st.totalPct + '%'} total · ${st.monthPct === null ? '—' : st.monthPct + '%'} este mes\nMinutos entrenados: ${st.totalMin} en total · ${st.monthMin} este mes\nRacha: ${st.streak} ${st.streak === 1 ? 'sesión' : 'sesiones'} seguidas viniendo` +
       (st.shots ? `\nGoles: ${st.goals} · Fallos: ${st.missed} · Precisión: ${Math.round((st.goals / st.shots) * 100)}%` : '') +
-      ((st.turnovers || st.sevensForced) ? `\nPérdidas: ${st.turnovers} · 7m forzados: ${st.sevensForced}` : '');
+      ((st.turnovers || st.sevensForced) ? `\nPérdidas: ${st.turnovers} · 7m forzados: ${st.sevensForced}` : '') + ageTxt;
   } else info.hidden = true;
   openModal('playerModal');
   setTimeout(() => $('#playerName').focus(), 60);
@@ -1180,10 +1260,15 @@ function applyTheme() {
   }
   document.documentElement.classList.toggle('dark', dark);
 }
+function applyTextSize() {
+  document.documentElement.classList.toggle('text-lg', state.settings.textSize === 'grande');
+}
 function openSettings() {
   $('#setLiveTimer').checked = !!state.settings.liveTimer;
   $('#setTimerSound').checked = !!state.settings.timerSound;
   $('#setTimerVibrate').checked = !!state.settings.timerVibrate;
+  $('#setBoardShapes').checked = !!state.settings.boardShapes;
+  $('#setTextSize').value = state.settings.textSize || 'normal';
   $('#setTheme').value = state.settings.theme || 'auto';
   openModal('settingsModal');
 }
@@ -1225,9 +1310,10 @@ function renderLive() {
   const it = s.items[live.index];
   if (!it) return;
   $('#liveTitle').textContent = s.title;
-  $('#liveCount').textContent = `Ejercicio ${live.index + 1} de ${s.items.length}`;
-  $('#liveName').textContent = (drillById(it.drillId) || {}).name || it.name;
-  $('#liveNote').textContent = it.note || '';
+  const cyc = it.cycles || 1;
+  $('#liveCount').textContent = `Ejercicio ${live.index + 1} de ${s.items.length}` + (cyc > 1 ? ` · Serie ${live.cycle}/${cyc}` : '') + (live.phase === 'rest' ? ' · Descanso' : '');
+  $('#liveName').textContent = live.phase === 'rest' ? 'Descanso entre series' : ((drillById(it.drillId) || {}).name || it.name);
+  $('#liveNote').textContent = live.phase === 'rest' ? 'Recupera aire: la siguiente serie empieza al acabar la cuenta.' : (it.note || '');
   $('#livePauseBtn').textContent = live.running ? '⏸ Pausa' : (live.remaining < live.totalSec ? '▶ Seguir' : '▶ Empezar');
   $('#liveList').innerHTML = s.items.map((x, i) =>
     `<button class="live-item ${i === live.index ? 'current' : ''} ${i < live.index ? 'done' : ''}" data-action="live-jump" data-idx="${i}"><span>${i < live.index ? '✓' : (i + 1) + '.'}</span><span style="flex:1">${esc((drillById(x.drillId) || {}).name || x.name)}</span><span>${esc(x.minutes)} min</span></button>`).join('');
@@ -1244,6 +1330,9 @@ function liveStepTo(i, autoplay) {
   live.index = i;
   live.remaining = (Number(s.items[i].minutes) || 1) * 60;
   live.totalSec = live.remaining;
+  live.workSec = live.remaining;
+  live.cycle = 1;
+  live.phase = 'work';
   live.running = false;
   if (autoplay || wasRunning) {
     live.running = true;
@@ -1259,6 +1348,35 @@ function liveTick() {
     if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate([180, 90, 180]);
     liveBeep();
     stopLiveTimer();
+    const sNow = sessionById(live.sessionId);
+    const itNow = sNow && sNow.items[live.index];
+    if (live.phase === 'rest') {
+      live.cycle++;
+      live.phase = 'work';
+      live.remaining = live.workSec;
+      live.totalSec = live.workSec;
+      live.running = true;
+      live.endAt = Date.now() + live.remaining * 1000;
+      live.timer = setInterval(liveTick, 200);
+      renderLive();
+      return;
+    }
+    if (itNow && (itNow.cycles || 1) > live.cycle) {
+      if (itNow.rest > 0) {
+        live.phase = 'rest';
+        live.remaining = itNow.rest;
+        live.totalSec = itNow.rest;
+      } else {
+        live.cycle++;
+        live.remaining = live.workSec;
+        live.totalSec = live.workSec;
+      }
+      live.running = true;
+      live.endAt = Date.now() + live.remaining * 1000;
+      live.timer = setInterval(liveTick, 200);
+      renderLive();
+      return;
+    }
     liveStepTo(live.index + 1, true);
     return;
   }
@@ -1279,7 +1397,7 @@ function toggleLivePause() {
 function startLive() {
   const s = sessionByDate(currentDate);
   if (!s || !s.items.length) { toast('Esta sesión no tiene ejercicios'); return; }
-  live = { sessionId: s.id, index: 0, remaining: (Number(s.items[0].minutes) || 1) * 60, totalSec: 0, running: false, timer: null, endAt: 0, pendingShot: null, lastShooter: null, shotType: 'Suspensión', exclusions: {} };
+  live = { sessionId: s.id, index: 0, remaining: (Number(s.items[0].minutes) || 1) * 60, totalSec: 0, running: false, timer: null, endAt: 0, pendingShot: null, lastShooter: null, shotType: 'Suspensión', exclusions: {}, cycle: 1, phase: 'work', workSec: (Number(s.items[0].minutes) || 1) * 60, matchClock: { period: '1', remaining: 1800, duration: 1800, running: false, timer: null, endAt: 0 } };
   live.totalSec = live.remaining;
   $('#liveView').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1289,6 +1407,7 @@ function startLive() {
 function finishLive(completed) {
   const s = live && sessionById(live.sessionId);
   stopLiveTimer();
+  stopMatchClock();
   $('#liveView').hidden = true;
   document.body.style.overflow = '';
   if (liveWakeLock) { liveWakeLock.release().catch(() => {}); liveWakeLock = null; }
@@ -1302,7 +1421,9 @@ function finishLive(completed) {
 /* ---------------- Marcador en vivo (solo partidos) ---------------- */
 function matchStats(s) {
   if (!s.match) s.match = { rival: '', result: '', called: [] };
-  if (!s.match.stats) s.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} };
+  if (!s.match.stats) s.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {}, totals: {}, gk: {} };
+  if (!s.match.stats.totals) s.match.stats.totals = {};
+  if (!s.match.stats.gk) s.match.stats.gk = {};
   return s.match.stats;
 }
 function syncMatchResult(s) {
@@ -1366,7 +1487,15 @@ function renderLiveMatch(s) {
       </div>
     </div>`;
   }).join('');
+  const mc = live.matchClock;
   panel.innerHTML = `<div class="live-match-card">
+    <div class="live-clock">
+      <div><div class="lbl" id="liveClockLabel">${periodLabel(mc.period)}</div><div class="live-clock-time" id="liveClockTime">${fmtClock(mc.remaining)}</div></div>
+      <div class="live-clock-btns">
+        <button class="live-pbtn" data-action="live-clock-toggle">${mc.running ? '⏸ Pausa reloj' : '▶ Reloj'}</button>
+        <button class="live-pbtn" data-action="live-clock-phase">${mc.period === '1' ? 'Al descanso →' : (mc.period === 'descanso' ? '2ª parte →' : 'Finalizar partido')}</button>
+      </div>
+    </div>
     <div class="live-score-row">
       <div class="live-score-team"><div class="lbl">Nosotros</div><div class="live-score-num">${st.scoreFor}</div>
         <div class="live-score-btns"><button class="live-mini-btn" data-action="live-score" data-team="home" data-delta="-1" aria-label="Quitar gol">−</button><button class="live-mini-btn" data-action="live-score" data-team="home" data-delta="1" aria-label="Sumar gol">+</button></div></div>
@@ -1382,6 +1511,18 @@ function renderLiveMatch(s) {
          <div class="live-outcome-row"><button class="live-pbtn gol" data-action="live-shot-outcome" data-outcome="gol">⚽ Gol</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="fallo">Fallo</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="parada">🧤 Parada</button></div>`
       : `<p style="margin:8px 0 0;font-size:13px;color:#a9d8bc">Lanzador: <b style="color:#fff">${esc(shooter ? shooter.name : 'ninguno — toca un jugador abajo')}</b></p>`}
     <div>${playerRows}</div>
+    ${sessionPlayers(s).filter((p) => p.position === 'Portero').map((p) => {
+      const g = (st.gk && st.gk[p.id]) || { saves: 0, against: 0 };
+      const tot = g.saves + g.against;
+      return `<div class="live-player-row">
+        <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px">${p.number ? esc(p.number) : initials(p.name)}</span>
+        <span class="pinfo"><b>🧤 ${esc(p.name)}</b><span>Paradas ${g.saves} · Encajados ${g.against}${tot ? ` · ${Math.round((g.saves / tot) * 100)}% paradas` : ''}</span></span>
+        <div class="live-player-actions">
+          <button class="live-pbtn" data-action="live-gk-against" data-id="${p.id}">Encajado +1</button>
+          <button class="live-pbtn gol" data-action="live-gk-save" data-id="${p.id}">🧤 Parada +1</button>
+        </div>
+      </div>`;
+    }).join('')}
     <button class="live-pbtn" style="margin-top:12px" data-action="live-reset-stats">Reiniciar marcador y estadísticas</button>
   </div>`;
 }
@@ -1482,6 +1623,116 @@ function shareDrills() {
   }
 }
 
+/* ---------------- Reloj de partido, registro posterior e informe ---------------- */
+function periodLabel(p) {
+  return { 1: '1ª parte', descanso: 'Descanso', 2: '2ª parte', final: 'Final del partido' }[p] || '';
+}
+function stopMatchClock() {
+  if (!live || !live.matchClock) return;
+  if (live.matchClock.timer) { clearInterval(live.matchClock.timer); live.matchClock.timer = null; }
+  live.matchClock.running = false;
+}
+function renderLiveClock() {
+  if (!live || !live.matchClock) return;
+  const t = $('#liveClockTime');
+  if (t) t.textContent = fmtClock(live.matchClock.remaining);
+  const l = $('#liveClockLabel');
+  if (l) l.textContent = periodLabel(live.matchClock.period);
+}
+function matchClockTick() {
+  if (!live || !live.matchClock) return;
+  const mc = live.matchClock;
+  mc.remaining = Math.max(0, (mc.endAt - Date.now()) / 1000);
+  if (mc.remaining <= 0) {
+    stopMatchClock();
+    if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate([200, 90, 200]);
+    liveBeep();
+    toast(mc.period === 'descanso' ? 'Descanso terminado: a la 2ª parte' : 'Fin del periodo');
+    renderLive();
+    return;
+  }
+  renderLiveClock();
+}
+function toggleMatchClock() {
+  if (!live || !live.matchClock || live.matchClock.period === 'final') return;
+  const mc = live.matchClock;
+  if (mc.running) {
+    mc.remaining = Math.max(0, (mc.endAt - Date.now()) / 1000);
+    stopMatchClock();
+  } else {
+    mc.endAt = Date.now() + mc.remaining * 1000;
+    mc.timer = setInterval(matchClockTick, 200);
+    mc.running = true;
+  }
+  renderLive();
+}
+function advanceMatchClock() {
+  if (!live || !live.matchClock) return;
+  const s = sessionById(live.sessionId);
+  const mc = live.matchClock;
+  stopMatchClock();
+  if (mc.period === '1') {
+    const st = matchStats(s);
+    st.half = `${st.scoreFor}-${st.scoreAgainst}`;
+    save();
+    mc.period = 'descanso'; mc.remaining = 600; mc.duration = 600;
+  } else if (mc.period === 'descanso') {
+    mc.period = '2'; mc.remaining = 1800; mc.duration = 1800;
+  } else if (mc.period === '2') {
+    mc.period = 'final'; mc.remaining = 0;
+    const st = matchStats(s);
+    toast(`¡Final del partido! ${st.scoreFor}-${st.scoreAgainst}`);
+  }
+  renderLive();
+}
+function openRetro() {
+  const s = sessionByDate(currentDate);
+  if (!s || s.kind !== 'partido') { toast('Este día no es un partido'); return; }
+  const st = matchStats(s);
+  $('#retroScoreFor').value = st.scoreFor || 0;
+  $('#retroScoreAgainst').value = st.scoreAgainst || 0;
+  const players = sessionPlayers(s);
+  const fld = (pid, f, label) => `<label>${label}<input class="retro-input" data-retro="${pid}" data-field="${f}" type="number" min="0" inputmode="numeric" value="${(st.totals[pid] || {})[f] || 0}"></label>`;
+  $('#retroList').innerHTML = players.map((p) =>
+    `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">${esc(p.name)}</span>${fld(p.id, 'g', 'Goles')}${fld(p.id, 'f', 'Fallos')}${fld(p.id, 'pe', 'Pérdidas')}${fld(p.id, 'si', '7m forz.')}${fld(p.id, 'excl', 'Excl.')}</div>`).join('')
+    || '<p class="muted small">Sin convocados: elige primero la convocatoria.</p>';
+  const gks = players.filter((p) => p.position === 'Portero');
+  $('#retroGkList').innerHTML = gks.length ? gks.map((p) => {
+    const g = st.gk[p.id] || {};
+    return `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">🧤 ${esc(p.name)}</span><label>Paradas<input class="retro-gk-input" data-gk="${p.id}" data-field="saves" type="number" min="0" inputmode="numeric" value="${g.saves || 0}"></label><label>Encajados<input class="retro-gk-input" data-gk="${p.id}" data-field="against" type="number" min="0" inputmode="numeric" value="${g.against || 0}"></label></div>`;
+  }).join('') : '<p class="muted small">Ningún convocado es portero.</p>';
+  openModal('retroModal');
+}
+function buildPlayerPrint(p) {
+  const st = playerStats(p.id);
+  const byMonth = {};
+  state.sessions.forEach((s) => {
+    const rec = getAttendance(s.id);
+    if (!(p.id in rec)) return;
+    const k = s.date.slice(0, 7);
+    byMonth[k] = byMonth[k] || { marked: 0, present: 0, mins: 0 };
+    byMonth[k].marked++;
+    if (rec[p.id] === 'presente' || rec[p.id] === 'tarde') { byMonth[k].present++; byMonth[k].mins += sessionTotal(s); }
+  });
+  const rows = Object.entries(byMonth).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) =>
+    `<tr><td style="text-transform:capitalize">${esc(fmtMonth(k))}</td><td>${v.present}/${v.marked}</td><td>${v.marked ? Math.round((v.present / v.marked) * 100) : 0}%</td><td>${v.mins} min</td></tr>`).join('');
+  let ageTxt = '';
+  if (p.birth) {
+    const b = parseISO(p.birth); const nw = new Date();
+    let age = nw.getFullYear() - b.getFullYear();
+    if (nw < new Date(nw.getFullYear(), b.getMonth(), b.getDate())) age--;
+    ageTxt = ` · <b>Edad:</b> ${age} años`;
+  }
+  $('#printSheet').innerHTML =
+    `<h1>${esc(p.name)}</h1>` +
+    `<p><b>Equipo:</b> ${esc(currentTeam().name)} · <b>Dorsal:</b> ${p.number ?? '—'} · <b>Posición:</b> ${esc(p.position || '—')}${p.dominant ? ` · <b>Mano buena:</b> ${esc(p.dominant)}` : ''}${ageTxt}</p>` +
+    `<p><b>Asistencia total:</b> ${st.totalPct === null ? '—' : st.totalPct + '%'} · <b>Minutos entrenados:</b> ${st.totalMin} · <b>Racha:</b> ${st.streak} sesiones</p>` +
+    `<p><b>Partidos:</b> ${st.goals} goles · ${st.missed} fallos · precisión ${st.shots ? Math.round((st.goals / st.shots) * 100) + '%' : '—'} · ${st.turnovers} pérdidas · ${st.sevensForced} 7m forzados${(st.gkSaves + st.gkAgainst) ? ` · 🧤 ${st.gkSaves} paradas (${Math.round((st.gkSaves / (st.gkSaves + st.gkAgainst)) * 100)}%)` : ''}</p>` +
+    (p.notes ? `<h2>Notas del jugador</h2><p>${esc(p.notes)}</p>` : '') +
+    (p.returnDate ? `<p><b>Vuelta prevista de lesión:</b> ${esc(fmtShort(p.returnDate))}</p>` : '') +
+    `<h2>Asistencia mes a mes</h2><table><thead><tr><th>Mes</th><th>Asistencias</th><th>%</th><th>Minutos</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Sin registros</td></tr>'}</tbody></table>`;
+}
+
 /* ---------------- Hoja imprimible ---------------- */
 function buildPrintSheet(s) {
   const total = sessionTotal(s);
@@ -1504,6 +1755,7 @@ function buildPrintSheet(s) {
     (s.kind === 'partido' && s.match ? ` · <b>Partido contra:</b> ${esc(s.match.rival || '—')}${s.match.result ? ' · <b>Resultado:</b> ' + esc(s.match.result) : ''}` : '') + `</p>` +
     `<h2>Plan de la sesión</h2><table><thead><tr><th>Hora</th><th>Ejercicio</th><th>Duración</th><th>Tipo</th><th>Nota</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Sin ejercicios</td></tr>'}</tbody></table>` +
     (s.notes ? `<h2>Notas</h2><p>${esc(s.notes)}</p>` : '') +
+    (s.checklist && Object.keys(s.checklist).length ? `<h2>Checklist</h2>${CHECKLIST_ITEMS.map((c) => `<p>${s.checklist[c] ? '☑' : '☐'} ${esc(c)}</p>`).join('')}` : '') +
     `<h2>Asistencia</h2><table><tbody>${rosterRows}</tbody></table>`;
 }
 
@@ -1856,8 +2108,11 @@ function handleAction(action, el) {
       if (!rival) break;
       const date = (prompt('Fecha del partido (AAAA-MM-DD):', addDaysISO(todayISO(), 3)) || '').trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Fecha no válida'); break; }
+      const time = (prompt('Hora (HH:MM):', '12:00') || '').trim();
+      const place = (prompt('Lugar / pabellón:') || '').trim();
       const home = confirm('¿El partido es en casa? Aceptar = en casa · Cancelar = fuera');
-      state.fixtures.push({ id: uid('fx'), date, rival, home, result: '' });
+      const scout = (prompt('Nota del rival (scouting, opcional):') || '').trim();
+      state.fixtures.push({ id: uid('fx'), date, rival, home, result: '', time, place, scout });
       save(); renderAll(); toast('Partido añadido al calendario');
       break;
     }
@@ -1881,13 +2136,92 @@ function handleAction(action, el) {
     case 'share-drills': shareDrills(); break;
     case 'import-drills': importMode = 'drills'; $('#importFile').click(); break;
 
+    case 'live-clock-toggle': toggleMatchClock(); break;
+    case 'live-clock-phase': advanceMatchClock(); break;
+    case 'live-gk-save': case 'live-gk-against': {
+      const sess = live && sessionById(live.sessionId);
+      if (!sess || sess.kind !== 'partido') break;
+      const st = matchStats(sess);
+      if (!st.gk[id]) st.gk[id] = { saves: 0, against: 0 };
+      if (action === 'live-gk-save') st.gk[id].saves++;
+      else { st.gk[id].against++; st.scoreAgainst++; syncMatchResult(sess); }
+      save(); renderLive();
+      break;
+    }
+    case 'live-note': {
+      const sess = live && sessionById(live.sessionId);
+      if (!sess) break;
+      const txt = prompt('Nota rápida para la sesión:');
+      if (!txt || !txt.trim()) break;
+      let stamp = '';
+      if (sess.kind === 'partido' && live.matchClock) {
+        const mc = live.matchClock;
+        stamp = `[${periodLabel(mc.period)} ${fmtClock(Math.max(0, (mc.duration || 1800) - mc.remaining))}]`;
+      } else {
+        const it = sess.items[live.index];
+        const elapsed = it ? Math.max(0, (Number(it.minutes) || 0) * 60 - live.remaining) : 0;
+        stamp = `[Ejercicio ${live.index + 1} · ${fmtClock(elapsed)}]`;
+      }
+      sess.notes = (sess.notes ? sess.notes.trim() + '\n' : '') + stamp + ' ' + txt.trim();
+      save();
+      toast('Nota guardada en la sesión');
+      break;
+    }
+    case 'open-retro': openRetro(); break;
+    case 'retro-save': {
+      const sess = sessionByDate(currentDate);
+      if (!sess || sess.kind !== 'partido') break;
+      const st = matchStats(sess);
+      st.scoreFor = Math.max(0, Number($('#retroScoreFor').value) || 0);
+      st.scoreAgainst = Math.max(0, Number($('#retroScoreAgainst').value) || 0);
+      const totals = {};
+      document.querySelectorAll('.retro-input').forEach((inp) => {
+        const v = Number(inp.value) || 0;
+        if (v > 0) { totals[inp.dataset.retro] = totals[inp.dataset.retro] || {}; totals[inp.dataset.retro][inp.dataset.field] = v; }
+      });
+      st.totals = totals;
+      const gk = {};
+      document.querySelectorAll('.retro-gk-input').forEach((inp) => {
+        const v = Number(inp.value) || 0;
+        if (v > 0) { gk[inp.dataset.gk] = gk[inp.dataset.gk] || { saves: 0, against: 0 }; gk[inp.dataset.gk][inp.dataset.field === 'saves' ? 'saves' : 'against'] = v; }
+      });
+      st.gk = gk;
+      syncMatchResult(sess);
+      save(); closeModal('retroModal'); renderAll();
+      toast('Registro del partido guardado');
+      break;
+    }
+    case 'print-player': {
+      const p = playerById(id);
+      if (p) { buildPlayerPrint(p); window.print(); }
+      break;
+    }
+    case 'fixture-share': {
+      const f = (state.fixtures || []).find((x) => x.id === id);
+      if (!f) break;
+      const lines = [
+        `🤾 Partido: ${currentTeam().name} ${f.home ? 'vs' : 'en casa de'} ${f.rival}`,
+        `📅 ${fmtLong(f.date)}${f.time ? ' a las ' + f.time : ''}`,
+        f.place ? `📍 ${f.place}` : null,
+        f.result ? `Resultado: ${f.result}` : '¡A por todas! 💪',
+      ].filter(Boolean);
+      shareText('Partido — ' + f.rival, lines.join('\n'));
+      break;
+    }
+    case 'dismiss-install':
+      state.settings.installDismissed = true;
+      save(); renderAlerts();
+      break;
+
     case 'open-settings': openSettings(); break;
     case 'save-settings':
       state.settings.liveTimer = $('#setLiveTimer').checked;
       state.settings.timerSound = $('#setTimerSound').checked;
       state.settings.timerVibrate = $('#setTimerVibrate').checked;
       state.settings.theme = $('#setTheme').value;
-      save(); applyTheme(); closeModal('settingsModal'); renderAll();
+      state.settings.boardShapes = $('#setBoardShapes').checked;
+      state.settings.textSize = $('#setTextSize').value;
+      save(); applyTheme(); applyTextSize(); closeModal('settingsModal'); renderAll();
       toast('Ajustes guardados');
       break;
 
@@ -1933,6 +2267,25 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.classList && e.target.classList.contains('team-select')) {
     state.currentTeamId = e.target.value; save(); renderAll(); return;
+  }
+  if (e.target.classList && e.target.classList.contains('intv-input')) {
+    const sess = sessionByDate(currentDate);
+    const it = sess && sess.items.find((x) => x.id === (e.target.dataset.cycles || e.target.dataset.rest));
+    if (it) {
+      if (e.target.dataset.cycles) it.cycles = Math.max(1, parseInt(e.target.value, 10) || 1);
+      else it.rest = Math.max(0, parseInt(e.target.value, 10) || 0);
+      save();
+    }
+    return;
+  }
+  if (e.target.classList && e.target.classList.contains('checklist-input')) {
+    const sess = sessionByDate(currentDate);
+    if (sess) {
+      if (!sess.checklist) sess.checklist = {};
+      sess.checklist[e.target.dataset.checklist] = e.target.checked;
+      save();
+    }
+    return;
   }
   if (e.target.id === 'dateInput' && e.target.value) { currentDate = e.target.value; renderAll(); }
   if (e.target.classList && e.target.classList.contains('tl-note')) {
@@ -2039,6 +2392,8 @@ $('#playerForm').addEventListener('submit', (e) => {
     position: $('#playerPosition').value.trim(),
     notes: $('#playerNotes').value.trim(),
     returnDate: $('#playerReturn').value || '',
+    dominant: $('#playerDominant').value || '',
+    birth: $('#playerBirth').value || '',
   };
   const existingId = $('#playerId').value;
   if (existingId) {
@@ -2123,6 +2478,7 @@ $('#importFile').addEventListener('change', (e) => {
 state = loadState();
 if (!sessionByDate(currentDate) && !state.sessions.length) currentDate = todayISO();
 applyTheme();
+applyTextSize();
 try {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', applyTheme);

@@ -27,6 +27,19 @@ de la propia app.
 En la parte superior de «Sesiones» verás la tarjeta verde de **Pendientes** con
 todo lo que falta por hacer hoy.
 
+## Novedades (v9, pack «día de partido pro»)
+
+- **Portero propio en vivo**: paradas y encajados por portero, con % de paradas en su ficha y en el panel de temporada.
+- **Reloj de partido por periodos**: 1ª parte / descanso / 2ª parte con cuenta atrás, pitido al acabar y resultado al descanso guardado.
+- **📋 Registro posterior sin hora**: para partidos no apuntados en el momento — marcador y totales por jugador (goles, fallos, pérdidas, 7m forzados, exclusiones, portero) sin cronología, que se suman a lo anotado en vivo.
+- **Notas rápidas con marca de tiempo** en el modo en vivo (periodo y minuto, o ejercicio y tiempo).
+- **Panel de estadísticas de la temporada**: goleadores, precisión, porteros y «a corregir» (pérdidas) por equipo.
+- **Intervalos trabajo/descanso**: series × descanso por ejercicio en el cronómetro en vivo.
+- **Checklist de sesión** (botiquín, balones, petos…) que también sale en la hoja imprimible.
+- **Partido completo**: hora, lugar y nota de scouting en el calendario, con mensaje de convocatoria para compartir; informes imprimibles por jugador.
+- **Jugador**: mano buena y fecha de nacimiento (edad en la ficha y aviso de cumpleaños).
+- **Accesibilidad**: tamaño de texto grande y formas además de colores en los esquemas (⚙ Ajustes), y aviso para instalar la app en el móvil.
+
 ## Novedades (v6)
 
 - **Marcador en vivo (partidos)** — En modo en vivo de un partido: marcador, goles y fallos por jugador, exclusiones de 2' con cuenta atrás, pérdidas de balón, 7 metros forzados, paradas del portero rival y **registro de lanzamientos**: eliges lanzador y golpe (apoyo, suspensión, rosca, cadera, 7 m) y tocas en la pista dónde se lanza; queda marcado en verde/rojo/ámbar. Las estadísticas del jugador (goles, fallos, precisión) se suman en su ficha.
