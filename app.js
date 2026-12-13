@@ -2411,8 +2411,8 @@ function renderLiveMatch(s) {
       <div class="live-player-actions">
         <button class="live-pbtn" data-action="live-player-fallo" data-id="${p.id}">Fallo</button>
         <button class="live-pbtn" data-action="live-player-perdida" data-id="${p.id}">Pérdida</button>
-        <button class="live-pbtn" data-action="live-player-robo" data-id="${p.id}">Robo</button>
-        <button class="live-pbtn" data-action="live-player-asist" data-id="${p.id}">Asist. +</button>
+        <button class="live-pbtn" data-action="live-player-robo" data-id="${p.id}">Robo</button>${rob ? `<button class="live-mini-btn" data-action="live-player-robo-minus" data-id="${p.id}" aria-label="Quitar robo a ${esc(p.name)}">−</button>` : ''}
+        <button class="live-pbtn" data-action="live-player-asist" data-id="${p.id}">Asist. +</button>${ast ? `<button class="live-mini-btn" data-action="live-player-asist-minus" data-id="${p.id}" aria-label="Quitar asistencia a ${esc(p.name)}">−</button>` : ''}
         <button class="live-pbtn" data-action="live-player-siete" data-id="${p.id}">7m +</button>
         <button class="live-pbtn" data-action="live-player-excl" data-id="${p.id}">2′ excl.</button>
         <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">🤾 Gol</button>
@@ -2452,8 +2452,8 @@ function renderLiveMatch(s) {
         <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span>
         <span class="pinfo"><b>🧤 ${esc(p.name)}</b><span>Paradas ${g.saves} · Encajados ${g.against}${tot ? ` · ${Math.round((g.saves / tot) * 100)}% paradas` : ''}</span></span>
         <div class="live-player-actions">
-          <button class="live-pbtn" data-action="live-gk-against" data-id="${p.id}">Encajado +1</button>
-          <button class="live-pbtn gol" data-action="live-gk-save" data-id="${p.id}">🧤 Parada +1</button>
+          <button class="live-pbtn" data-action="live-gk-against" data-id="${p.id}">Encajado +1</button>${g.against ? `<button class="live-mini-btn" data-action="live-gk-against-minus" data-id="${p.id}" aria-label="Quitar encajado">−</button>` : ''}
+          <button class="live-pbtn gol" data-action="live-gk-save" data-id="${p.id}">🧤 Parada +1</button>${g.saves ? `<button class="live-mini-btn" data-action="live-gk-save-minus" data-id="${p.id}" aria-label="Quitar parada">−</button>` : ''}
         </div>
       </div>`;
     }).join('')}
@@ -3153,12 +3153,14 @@ function handleAction(action, el) {
     case 'live-player-fallo': if (live) liveQuickShot(id, 'fallo'); break;
     case 'live-player-perdida': if (live) liveQuickShot(id, 'perdida'); break;
     case 'live-player-siete': if (live) liveQuickShot(id, 'siete'); break;
-    case 'live-player-asist': case 'live-player-robo': {
+    case 'live-player-asist': case 'live-player-robo':
+    case 'live-player-asist-minus': case 'live-player-robo-minus': {
       const sess = live && sessionById(live.sessionId);
       if (!sess || sess.kind !== 'partido') break;
       const st = matchStats(sess);
-      if (action === 'live-player-asist') st.assistTotals[id] = (st.assistTotals[id] || 0) + 1;
-      else st.steals[id] = (st.steals[id] || 0) + 1;
+      const delta = action.endsWith('-minus') ? -1 : 1;
+      if (action.startsWith('live-player-asist')) st.assistTotals[id] = Math.max(0, (st.assistTotals[id] || 0) + delta);
+      else st.steals[id] = Math.max(0, (st.steals[id] || 0) + delta);
       save(); renderLive();
       break;
     }
@@ -3262,13 +3264,16 @@ function handleAction(action, el) {
 
     case 'live-clock-toggle': toggleMatchClock(); break;
     case 'live-clock-phase': advanceMatchClock(); break;
-    case 'live-gk-save': case 'live-gk-against': {
+    case 'live-gk-save': case 'live-gk-against':
+    case 'live-gk-save-minus': case 'live-gk-against-minus': {
       const sess = live && sessionById(live.sessionId);
       if (!sess || sess.kind !== 'partido') break;
       const st = matchStats(sess);
       if (!st.gk[id]) st.gk[id] = { saves: 0, against: 0 };
       if (action === 'live-gk-save') st.gk[id].saves++;
-      else { st.gk[id].against++; st.scoreAgainst++; syncMatchResult(sess); }
+      else if (action === 'live-gk-save-minus') st.gk[id].saves = Math.max(0, st.gk[id].saves - 1);
+      else if (action === 'live-gk-against') { st.gk[id].against++; st.scoreAgainst++; syncMatchResult(sess); }
+      else { st.gk[id].against = Math.max(0, st.gk[id].against - 1); st.scoreAgainst = Math.max(0, st.scoreAgainst - 1); syncMatchResult(sess); }
       save(); renderLive();
       break;
     }
