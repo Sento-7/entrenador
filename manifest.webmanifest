@@ -10,11 +10,14 @@
   "theme_color": "#123e6e",
   "lang": "es",
   "shortcuts": [
-    { "name": "Nueva sesión", "short_name": "Nueva sesión", "description": "Crear la sesión de hoy", "url": "./?accion=nueva" },
-    { "name": "Marcar asistencia", "short_name": "Asistencia", "description": "Ir a la asistencia del equipo", "url": "./?accion=asistencia" },
-    { "name": "Ejercicios", "short_name": "Ejercicios", "description": "Abrir la biblioteca de ejercicios", "url": "./?accion=ejercicios" }
+    { "name": "Nueva sesión", "short_name": "Nueva sesión", "description": "Crear la sesión de hoy", "url": "./?accion=nueva", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Marcar asistencia", "short_name": "Asistencia", "description": "Ir a la asistencia del equipo", "url": "./?accion=asistencia", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Ejercicios", "short_name": "Ejercicios", "description": "Abrir la biblioteca de ejercicios", "url": "./?accion=ejercicios", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

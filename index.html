@@ -4,12 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123e6e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="description" content="Entrenador: planifica sesiones, guarda ejercicios y registra la asistencia de tu equipo. Todo en tu teléfono, sin cuenta.">
   <title>Entrenador — Sesiones, ejercicios y equipo</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
   <div class="phone">
@@ -55,9 +58,9 @@
           <button class="today-btn" data-action="go-today">Hoy</button>
         </div>
 
+        <div id="sessionBox"></div>
         <div id="loadBox"></div>
         <div id="planBox"></div>
-        <div id="sessionBox"></div>
         <div id="templatesBox"></div>
       </section>
 
@@ -73,7 +76,7 @@
 
         <div class="search-box">
           <span aria-hidden="true">⌕</span>
-          <input id="drillSearch" type="search" placeholder="Buscar ejercicio, objetivo o material…" autocomplete="off">
+          <input id="drillSearch" type="search" aria-label="Buscar ejercicios" placeholder="Buscar ejercicio, objetivo o material…" autocomplete="off">
         </div>
         <div class="search-box" style="height:42px;margin-bottom:10px">
           <span aria-hidden="true" style="font-size:16px">🧰</span>
@@ -127,7 +130,7 @@
               <option>Calentamiento</option><option>Táctico</option><option>Físico</option>
             </select>
           </label>
-          <label>Duración (min)<input id="drillDuration" type="number" min="1" max="180" value="10" required></label>
+          <label>Duración (min)<input id="drillDuration" type="number" min="1" max="180" value="10" inputmode="numeric" required></label>
         </div>
         <div class="form-row">
           <label>Intensidad
@@ -162,7 +165,7 @@
         <input type="hidden" id="playerId">
         <label>Nombre y apellidos<input id="playerName" required maxlength="60" placeholder="Ej.: Lucía García"></label>
         <div class="form-row">
-          <label>Dorsal<input id="playerNumber" type="number" min="0" max="99" placeholder="10"></label>
+          <label>Dorsal<input id="playerNumber" type="number" min="0" max="99" inputmode="numeric" placeholder="10"></label>
           <label>Posición
             <input id="playerPosition" maxlength="30" list="positions" placeholder="Mediocampista">
             <datalist id="positions">
@@ -200,7 +203,7 @@
         <label>Título<input id="sessionTitle" required maxlength="80" placeholder="Ej.: Posesión y presión"></label>
         <div class="form-row">
           <label>Hora de inicio<input id="sessionStart" type="time" value="18:00" required></label>
-          <label>Fecha<input id="sessionWhen" type="date" disabled></label>
+          <label>Fecha<input id="sessionWhen" type="date"></label>
         </div>
         <label>Tipo de sesión
           <select id="sessionKind">
@@ -241,7 +244,7 @@
       </div>
       <p class="muted small" id="copySummary" style="margin-bottom:12px"></p>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:14px">Fecha destino
-        <input type="date" id="copyDateInput" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <input type="date" id="copyDateInput" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
       </label>
       <button class="btn-primary wide" data-action="copy-to-date-confirm">Copiar sesión</button>
     </div>
@@ -301,12 +304,12 @@
         <button class="icon-btn light" data-action="close-modal" data-target="genModal" aria-label="Cerrar">✕</button>
       </div>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Duración total
-        <select id="genDuration" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <select id="genDuration" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
           <option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="75">75 minutos</option><option value="90">90 minutos</option>
         </select>
       </label>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Foco principal
-        <select id="genFocus" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <select id="genFocus" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
           <option value="general">Equilibrada</option>
           <option value="tactico">Táctico</option>
           <option value="fisico">Físico</option>
@@ -314,7 +317,7 @@
         </select>
       </label>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:14px">Material disponible (opcional, separado por comas)
-        <input id="genMaterial" maxlength="120" placeholder="ej. balones, conos" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <input id="genMaterial" maxlength="120" placeholder="ej. balones, conos" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
       </label>
       <p class="muted small" style="margin-bottom:12px">Montará calentamiento + parte principal + físico con ejercicios de tu biblioteca. Si ya hay sesión este día, te preguntará antes de sustituirla.</p>
       <button class="btn-primary wide" data-action="generate-session">Generar sesión</button>
@@ -341,7 +344,7 @@
         <button class="icon-btn light" data-action="close-modal" data-target="planModal" aria-label="Cerrar">✕</button>
       </div>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Objetivo para el próximo partido
-        <select id="planObjective" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <select id="planObjective" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
           <option value="defensa">🛡️ Defensa colectiva</option>
           <option value="contraataque">⚡ Contraataque</option>
           <option value="tiro">🎯 Tiro exterior</option>
@@ -353,7 +356,7 @@
         </select>
       </label>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:12px">Fecha del partido objetivo (opcional)
-        <input id="planMatchDate" type="date" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <input id="planMatchDate" type="date" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
       </label>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:14px">Qué queremos conseguir
         <textarea id="planNote" rows="3" maxlength="300" placeholder="Ej.: recuperar más balones con la 5-1 y salir en contraataque en los primeros 10 segundos."></textarea>
@@ -396,18 +399,19 @@
       <label class="set-row"><input type="checkbox" id="setBoardShapes"><span><b>Formas en los esquemas</b><small>Los rivales se dibujan como cuadrados (además de blancos), para distinguirlos sin depender del color.</small></span></label>
 
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin:4px 0 12px">Tamaño del texto
-        <select id="setTextSize" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <select id="setTextSize" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
           <option value="normal">Normal</option>
           <option value="grande">Grande</option>
         </select>
       </label>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin:14px 0 12px">Tema de la app
-        <select id="setTheme" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
+        <select id="setTheme" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)">
           <option value="auto">Automático (día/noche)</option>
           <option value="claro">Claro siempre</option>
           <option value="oscuro">Oscuro siempre</option>
         </select>
       </label>
+      <button class="btn-danger-ghost wide" data-action="reset-empty" style="margin-bottom:10px">Empezar de cero (sin datos)</button>
       <button class="btn-primary wide" data-action="save-settings">Guardar ajustes</button>
     </div>
   </div>
@@ -426,6 +430,7 @@
     <div class="live-time" id="liveTime">10:00</div>
     <div class="live-bar-track"><div class="live-bar-fill" id="liveBarFill"></div></div>
     <p class="live-note" id="liveNote"></p>
+    <div id="liveBoardMini" class="live-board-mini" hidden></div>
     <div class="live-btns">
       <button class="live-btn ghost" data-action="live-prev">‹ Anterior</button>
       <button class="live-btn main" id="livePauseBtn" data-action="live-pause">▶ Empezar</button>

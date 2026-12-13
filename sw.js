@@ -1,14 +1,16 @@
-/* Entrenador — service worker.
-   Estrategia: red primero para la carcasa (HTML/JS/CSS) para que las
-   actualizaciones lleguen al móvil al momento; caché solo como respaldo offline. */
-const CACHE = 'entrenador-v27';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
+/* Entrenador — service worker v28.
+   Carcasa (HTML/JS/CSS): red primero con timeout de 3 s y copia fresca
+   (no-store) para que las actualizaciones lleguen al momento; la caché
+   queda como respaldo offline. Precaché tolerante a fallos (allSettled). */
+const CACHE = 'entrenador-v28';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => Promise.all(FILES.map((f) =>
-        fetch(new Request(f, { cache: 'no-store' })).then((r) => c.put(f, r))
+      .then((c) => Promise.allSettled(FILES.map((f) =>
+        fetch(new Request(f, { cache: 'no-store' }))
+          .then((r) => { if (r.ok) return c.put(f, r); throw new Error('HTTP ' + r.status); })
       )))
       .then(() => self.skipWaiting())
   );
@@ -22,6 +24,17 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+function shellFetch(req) {
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000));
+  return Promise.race([fetch(req, { cache: 'no-store' }), timeout]).then((res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -29,11 +42,7 @@ self.addEventListener('fetch', (e) => {
     (e.request.mode === 'navigate' || /\.(html|js|css)$/.test(url.pathname));
   if (isShell) {
     e.respondWith(
-      fetch(e.request).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
-        return res;
-      }).catch(() =>
+      shellFetch(e.request).catch(() =>
         caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))
       )
     );
@@ -42,8 +51,10 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.match(e.request).then((hit) =>
       hit || fetch(e.request).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
         return res;
       }).catch(() => caches.match('index.html'))
     )
