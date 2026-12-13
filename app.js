@@ -3316,5 +3316,7 @@ try {
 } catch (e) {}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+    .then((r) => r.update())
+    .catch(() => {});
 }
