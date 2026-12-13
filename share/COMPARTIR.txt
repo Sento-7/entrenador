@@ -1,0 +1,12 @@
+🤾 ENTRENADOR — mi app de balonmano 📱
+
+Planifica entrenamientos, guarda ejercicios con esquemas y registra la asistencia y los partidos. Gratis, sin cuenta y todo queda en tu móvil.
+
+👉 Instálala aquí: https://tinyurl.com/2cafdfqw
+(Enlace directo: https://Sento-7.github.io/entrenador/)
+
+Cómo instalarla:
+• Android: abre el enlace y toca «Instalar aplicación».
+• iPhone: abre el enlace en Safari → Compartir → «Añadir a pantalla de inicio».
+
+Si el enlace no te va, escanea el QR del cartel adjunto. ¡A entrenar! 💪
