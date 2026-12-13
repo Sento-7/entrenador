@@ -396,6 +396,29 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
   .player-row{gap:9px}
   .brand h1{font-size:19px}
 }
+/* Cabecera compacta en móviles reales: que el botón Menú nunca quede fuera */
+@media (max-width:480px){
+  .app-header{padding:14px 12px 12px}
+  .logo{width:40px;height:40px;border-radius:12px}
+  .brand{gap:9px;min-width:0}
+  .brand h1{font-size:16px;letter-spacing:.09em}
+  .brand p{display:none}
+  .header-date{display:none}
+  .header-actions{gap:6px;flex:none}
+  .header-menu-btn{padding:9px 13px;font-size:14px}
+  .header-gear{width:36px;height:36px}
+}
+#boardLandBtn{order:-1}
+.brand{flex:1 1 auto;min-width:0}
+.brand>div{min-width:0}
+.brand h1,.brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-actions{flex:none}
+@media (orientation:portrait){
+  body.board-landscape #boardModal .modal-sheet{
+    position:fixed;top:50%;left:50%;width:100dvh;height:100vw;max-height:none;
+    transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center;
+  }
+}
 
 /* ---------- Equipos ---------- */
 .team-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px}
