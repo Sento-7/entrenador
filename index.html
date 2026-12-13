@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=41">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
   <div class="phone">
@@ -388,6 +388,8 @@
         <button class="icon-btn light" data-action="close-modal" data-target="retroModal" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted small" style="margin-bottom:12px">Para cuando no pudiste apuntarlo en el momento: escribe aquí **solo lo que falta** por jugador. Estos totales se suman a lo ya anotado en vivo, así que no repitas lo que ya registraste en directo.</p>
+      <div id="retroFichaBox"></div>
+      <div id="retroOcrBox"></div>
       <div class="retro-score">
         <label>Nosotros<input id="retroScoreFor" type="number" min="0" inputmode="numeric"></label>
         <span class="live-vs" style="color:var(--blue-dark)">—</span>
@@ -461,9 +463,10 @@
 
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <input type="file" id="logoFile" accept="image/*" hidden>
+  <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=41"></script>
+  <script src="app.js?v=42"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -479,7 +482,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=41' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=42' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
