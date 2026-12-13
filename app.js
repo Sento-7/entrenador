@@ -1290,7 +1290,6 @@ function drillCardHtml(d) {
     <button class="fav-btn ${d.fav ? 'on' : ''}" data-action="drill-fav" data-id="${d.id}" aria-label="${d.fav ? 'Quitar de favoritos' : 'Marcar favorito'}">${d.fav ? '★' : '☆'}</button>
    </div>
     ${open ? `<div class="drill-body">
-      <ol>${(d.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
       ${(() => {
         const demoB = demoBoard(d);
         const anim = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1299,6 +1298,7 @@ function drillCardHtml(d) {
           (hasOwn ? '' : '<p class="muted small" style="margin:2px 16px 10px">Esquema automático de ejemplo: pulsa <b>✥ Esquema</b> para dibujar el tuyo con tus piezas y material.</p>');
       })()}
       <div class="material-row"><span class="material-label">Material:</span>${equipmentTokens(d).length ? equipmentTokens(d).map((t) => `<span class="tag">${materialIcon(t)} ${esc(t)}</span>`).join('') : '<span class="tag">Sin material</span>'}</div>
+      <ol>${(d.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
       ${levelOk
         ? `<div class="adapt-box"><b>Adaptación ${esc(lvlCur.name)}:</b> ${esc(adapt.text)} <span class="tag">${adapt.minutes} min</span></div>`
         : `<div class="adapt-box">⚠️ No recomendado para <b>${esc(lvlCur.name)}</b>: mejor desde ${esc((LEVELS.find((l) => l.id === d.levels[0]) || {}).name || '')}.</div>`}
@@ -2846,7 +2846,15 @@ function handleAction(action, el) {
 
     case 'cat-chip': drillCatFilter = el.dataset.cat; renderDrills(); break;
     case 'new-drill': openDrillForm(null); break;
-    case 'drill-toggle': expandedDrill = expandedDrill === id ? null : id; renderDrills(); break;
+    case 'drill-toggle': {
+      expandedDrill = expandedDrill === id ? null : id;
+      renderDrills();
+      if (expandedDrill) {
+        const card = document.querySelector(`[data-action="drill-toggle"][data-id="${id}"]`);
+        if (card) card.scrollIntoView({ block: 'start' });
+      }
+      break;
+    }
     case 'drill-edit': { const d = drillById(id); if (d) openDrillForm(d); break; }
     case 'drill-delete': {
       const d = drillById(id);
