@@ -2,7 +2,7 @@
    Carcasa (HTML/JS/CSS): red primero con timeout de 3 s y copia fresca
    (no-store) para que las actualizaciones lleguen al momento; la caché
    queda como respaldo offline. Precaché tolerante a fallos (allSettled). */
-const CACHE = 'entrenador-v28';
+const CACHE = 'entrenador-v29';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

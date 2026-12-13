@@ -412,12 +412,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 }
 #boardLandBtn{order:-1}
 .header-actions{flex:none}
-@media (orientation:portrait){
-  body.board-landscape #boardModal .modal-sheet{
-    position:fixed;top:50%;left:50%;width:100dvh;height:100vw;max-height:none;
-    transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center;
-  }
-}
+/* Sin rotación CSS en vertical: el modo horizontal se activa solo con el móvil girado de verdad (giroscopio) o con el botón Horizontal en pantalla completa. */
 
 /* ---------- Equipos ---------- */
 .team-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px}
@@ -444,7 +439,9 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
   padding:16px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:650;background:#f2f6fb;
 }
 .board-svg{display:block;width:100%;height:auto}
-.board-stage{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#dcebf8;touch-action:none}
+.board-stage{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#dcebf8;touch-action:none;-webkit-user-select:none;user-select:none}
+.board-stage svg{touch-action:none}
+.piece-g{touch-action:none;-webkit-user-select:none;user-select:none}
 .board-stage svg{touch-action:none}
 .pitch-bg{fill:#dcebf8}
 .pl{fill:none;stroke:#1d6fb8;stroke-width:.7}
@@ -777,7 +774,7 @@ body.board-landscape{overflow:hidden}
 body.board-landscape #boardModal{align-items:stretch;padding:0}
 body.board-landscape #boardModal .modal-sheet{
   display:grid;max-width:none;height:100dvh;max-height:none;border-radius:0;animation:none;
-  grid-template-columns:198px 1fr;grid-template-rows:auto 1fr auto auto;
+  grid-template-columns:168px 1fr;grid-template-rows:auto 1fr auto auto;
   grid-template-areas:"head head" "controls stage" "presets stage" "hint save";
   gap:6px 14px;padding:14px 14px calc(12px + env(safe-area-inset-bottom));
 }
@@ -793,7 +790,7 @@ body.board-landscape #boardSaveBtn{grid-area:save;margin-top:0!important}
 body.board-landscape #boardLandBtn{order:-1}
 
 
-@media (max-width:560px){body.board-landscape #boardModal .modal-sheet{grid-template-columns:152px 1fr}}
+@media (max-width:560px){body.board-landscape #boardModal .modal-sheet{grid-template-columns:132px 1fr}}
 
 /* ---------- Diseño v18 «pista y resina»: ilustraciones de fondo ---------- */
 .phone{

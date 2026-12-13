@@ -1203,6 +1203,7 @@ function drillCardHtml(d) {
 let boardState = null;   // { drillId, sport, pieces, selected, history }
 let boardManualLockUntil = 0;
 let dragPieceId = null;
+let dragRect = null;
 
 function pitchLines(sport) {
   const base = '<rect x="2" y="2" width="96" height="64" rx="2" class="pitch-bg"/><rect x="2" y="2" width="96" height="64" rx="2" class="pl"/>';
@@ -1238,16 +1239,16 @@ function pieceSVG(p, selected) {
   let shape = '';
   if (p.type === 'rival')
     shape = (state.settings.boardShapes
-      ? `<rect x="-3.4" y="-3.4" width="6.8" height="6.8" rx="1.2" class="pc-riv"/>`
-      : `<circle r="3.4" class="pc-riv"/>`) + `${p.label ? `<text y="1.3" class="pc-num pc-text-riv">${esc(p.label)}</text>` : ''}`;
+      ? `<rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.4" class="pc-riv"/>`
+      : `<circle r="4.2" class="pc-riv"/>`) + `${p.label ? `<text y="1.5" class="pc-num pc-text-riv">${esc(p.label)}</text>` : ''}`;
   else if (p.type === 'cono')
-    shape = '<polygon points="0,-3.2 -3.1,2.5 3.1,2.5" class="pc-cono"/>';
+    shape = '<polygon points="0,-3.9 -3.8,3.1 3.8,3.1" class="pc-cono"/>';
   else if (p.type === 'balon')
-    shape = '<circle r="1.8" class="pc-balon"/><circle r="0.7" fill="#1d6fb8"/>';
+    shape = '<circle r="2.2" class="pc-balon"/><circle r="0.85" fill="#1d6fb8"/>';
   else
-    shape = `<circle r="3.4" class="pc-jug"/>${p.label ? `<text y="1.3" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
+    shape = `<circle r="4.2" class="pc-jug"/>${p.label ? `<text y="1.5" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
   const kindLabel = p.type === 'jugador' ? 'Jugador' : (p.type === 'rival' ? 'Rival' : (p.type === 'cono' ? 'Cono' : 'Balón'));
-  return `<g class="piece-g" tabindex="0" role="button" aria-label="${kindLabel}${p.label ? ' ' + esc(p.label) : ''}" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5" class="piece-sel-ring"/>' : ''}<circle r="6.5" class="piece-hit"/>${shape}</g>`;
+  return `<g class="piece-g" tabindex="0" role="button" aria-label="${kindLabel}${p.label ? ' ' + esc(p.label) : ''}" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5.8" class="piece-sel-ring"/>' : ''}<circle r="8" class="piece-hit"/>${shape}</g>`;
 }
 function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX, panY) {
   const mid = 'arr' + Math.random().toString(36).slice(2, 8);
@@ -1275,6 +1276,23 @@ function boardPushHistory() {
   boardState.redo = [];
   boardState.history.push(JSON.stringify({ sport: boardState.sport, pieces: boardState.pieces, arrows: boardState.arrows }));
   if (boardState.history.length > 40) boardState.history.shift();
+}
+function selectPieceVisual(pid) {
+  boardState.selected = pid;
+  boardState.selectedArrow = null;
+  document.querySelectorAll('.piece-sel-ring').forEach((r) => r.remove());
+  if (pid) {
+    const g = document.querySelector(`[data-piece="${pid}"]`);
+    if (g) {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('r', '5.8');
+      ring.setAttribute('class', 'piece-sel-ring');
+      g.insertBefore(ring, g.firstChild);
+    }
+  }
+  const del = $('#boardDeleteBtn'); if (del) del.disabled = !pid;
+  const dup = $('#boardDupBtn'); if (dup) dup.disabled = !pid;
+  const lab = $('#boardLabelBtn'); if (lab) lab.disabled = !pid;
 }
 function renderBoard() {
   $('#boardStage').innerHTML = boardSVG(boardState.sport, boardState.pieces, boardState.selected, boardState.arrows, boardState.zoom, boardState.selectedArrow, boardState.panX, boardState.panY);
@@ -1405,21 +1423,6 @@ function applyBoardPreset(name) {
   renderBoard();
   toast('Formación aplicada. Mueve las piezas a tu gusto.');
 }
-function syncBoardOrientation() {
-  if (!boardState || $('#boardModal').hidden) return;
-  if (Date.now() < boardManualLockUntil) return;
-  const land = window.innerWidth > window.innerHeight;
-  const has = document.body.classList.contains('board-landscape');
-  if (land && !has) {
-    document.body.classList.add('board-landscape');
-    gyroLandscapeApplied = true;
-    renderBoard();
-  } else if (!land && has && gyroLandscapeApplied) {
-    document.body.classList.remove('board-landscape');
-    gyroLandscapeApplied = false;
-    renderBoard();
-  }
-}
 function exitBoardLandscape() {
   if (!document.body.classList.contains('board-landscape')) return;
   document.body.classList.remove('board-landscape');
@@ -1433,7 +1436,7 @@ function exitBoardLandscape() {
 function boardCoords(e) {
   const svg = $('#boardStage svg');
   if (!svg) return null;
-  const rect = svg.getBoundingClientRect();
+  const rect = dragRect || svg.getBoundingClientRect();
   const vb = svg.viewBox.baseVal;
   const fx = (e.clientX - rect.left) / rect.width;
   const fy = (e.clientY - rect.top) / rect.height;
@@ -1455,6 +1458,7 @@ function onBoardUp() {
   window.removeEventListener('pointermove', onBoardMove);
   window.removeEventListener('pointerup', onBoardUp);
   dragPieceId = null;
+  dragRect = null;
   if (boardState) renderBoard();
 }
 
@@ -1881,7 +1885,7 @@ function renderPicker(mode) {
 
 /* ---------------- Ajustes y tema ---------------- */
 /* ---------------- Giroscopio: inclinación del móvil ---------------- */
-let gyroActive = false, gyroLandscapeApplied = false;
+let gyroActive = false, gyroLandscapeApplied = false, gyroLandSince = null;
 let gyroBeta = null, gyroGamma = null, gyroState = '', lastGyroUi = 0;
 let lastAccel = null, lastShakeAt = 0;
 function classifyTilt(beta, gamma) {
@@ -1901,17 +1905,27 @@ function onGyroEvent(e) {
   gyroState = classifyTilt(e.beta, e.gamma);
   const now = Date.now();
   if (now - lastGyroUi > 120) { lastGyroUi = now; /* interno: sin mostrar datos al usuario */ }
-  if (boardState && !$('#boardModal').hidden) {
-    const isLand = Math.abs(e.gamma || 0) > 60;
-    if (isLand && !document.body.classList.contains('board-landscape')) {
-      document.body.classList.add('board-landscape');
-      gyroLandscapeApplied = true;
-      renderBoard();
-      toast('Móvil en horizontal: pizarra apaisada');
-    } else if (!isLand && gyroLandscapeApplied) {
-      document.body.classList.remove('board-landscape');
-      gyroLandscapeApplied = false;
-      renderBoard();
+  if (boardState && !$('#boardModal').hidden && Date.now() >= boardManualLockUntil) {
+    /* Histéresis + confirmación sostenida: evita que el modo entre y salga
+       sin parar cuando el móvil se sujeta inclinado cerca del umbral. */
+    const ag = Math.abs(e.gamma || 0);
+    if (ag > 72) {
+      if (!gyroLandSince) gyroLandSince = now;
+      else if (now - gyroLandSince > 350 && !document.body.classList.contains('board-landscape')) {
+        document.body.classList.add('board-landscape');
+        gyroLandscapeApplied = true;
+        renderBoard();
+        toast('Móvil en horizontal: pizarra apaisada');
+      }
+    } else if (ag < 42) {
+      gyroLandSince = null;
+      if (gyroLandscapeApplied && document.body.classList.contains('board-landscape')) {
+        document.body.classList.remove('board-landscape');
+        gyroLandscapeApplied = false;
+        renderBoard();
+      }
+    } else {
+      gyroLandSince = null;
     }
   }
 }
@@ -3455,6 +3469,7 @@ $('#materialFilter').addEventListener('input', (e) => { materialFilter = e.targe
 $('#sessionKind').addEventListener('change', toggleMatchFields);
 
 /* Editor de esquemas: arrastrar piezas con dedo o ratón */
+$('#boardStage').addEventListener('touchmove', (e) => { if (boardState) e.preventDefault(); }, { passive: false });
 $('#boardStage').addEventListener('pointerdown', (e) => {
   if (!boardState) return;
   if (boardState.mode && boardState.mode !== 'mover') {
@@ -3471,12 +3486,13 @@ $('#boardStage').addEventListener('pointerdown', (e) => {
     renderBoard();
     return;
   }
-  if (boardState.mode === 'mover' && !e.target.closest('.piece-g') && !e.target.closest('.arrow-hit')) {
+  if (boardState.mode === 'mover' && (boardState.zoom || 1) > 1.01 && !e.target.closest('.piece-g') && !e.target.closest('.arrow-hit')) {
     const svgEl = $('#boardStage svg');
     if (svgEl && e.target.closest('#boardStage')) {
       e.preventDefault();
       const rect = svgEl.getBoundingClientRect();
       const vb = svgEl.viewBox.baseVal;
+      try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
       const startX = e.clientX, startY = e.clientY, spx = boardState.panX || 0, spy = boardState.panY || 0;
       const maxPanX = (100 - vb.width) / 2, maxPanY = (68 - vb.height) / 2;
       const mv = (ev) => {
@@ -3504,9 +3520,12 @@ $('#boardStage').addEventListener('pointerdown', (e) => {
   if (!g) return;
   e.preventDefault();
   const pid = g.dataset.piece;
-  if (boardState.selected !== pid) { boardState.selected = pid; renderBoard(); }
+  if (boardState.selected !== pid) selectPieceVisual(pid);
   boardState._dragMoved = false;
   dragPieceId = pid;
+  const svgNow = $('#boardStage svg');
+  dragRect = svgNow ? svgNow.getBoundingClientRect() : null;
+  try { g.setPointerCapture(e.pointerId); } catch (err) {}
   window.addEventListener('pointermove', onBoardMove);
   window.addEventListener('pointerup', onBoardUp);
 });
@@ -3580,8 +3599,6 @@ document.addEventListener('visibilitychange', () => {
     if (live) requestWakeLock();
   }
 });
-window.addEventListener('orientationchange', () => setTimeout(syncBoardOrientation, 80));
-try { if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', syncBoardOrientation); } catch (e) {}
 function ensureGyroPermission() {
   if (gyroActive) return;
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
