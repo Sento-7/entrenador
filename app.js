@@ -2324,7 +2324,7 @@ function startLive() {
   const s = sessionByDate(currentDate);
   if (!s || !s.items.length) { toast('Esta sesión no tiene ejercicios'); return; }
   const perSecs = matchPeriodSecs(currentTeam().level);
-  live = { sessionId: s.id, index: 0, remaining: (Number(s.items[0].minutes) || 1) * 60, totalSec: 0, running: false, timer: null, endAt: 0, pendingShot: null, lastShooter: null, shotType: 'Suspensión', shotSituation: 'Posicional', exclusions: {}, cycle: 1, phase: 'work', workSec: (Number(s.items[0].minutes) || 1) * 60, matchClock: { period: '1', remaining: perSecs, duration: perSecs, running: false, timer: null, endAt: 0 } };
+  live = { sessionId: s.id, index: 0, remaining: (Number(s.items[0].minutes) || 1) * 60, totalSec: 0, running: false, timer: null, endAt: 0, pendingShot: null, pendingAction: null, lastShooter: null, shotType: 'Suspensión', shotSituation: 'Posicional', exclusions: {}, cycle: 1, phase: 'work', workSec: (Number(s.items[0].minutes) || 1) * 60, matchClock: { period: '1', remaining: perSecs, duration: perSecs, running: false, timer: null, endAt: 0 } };
   live.totalSec = live.remaining;
   $('#liveView').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -2405,22 +2405,17 @@ function renderLiveMatch(s) {
     const rob = (st.steals && st.steals[p.id]) || 0;
     const excl = live.exclusions && live.exclusions[p.id];
     const exclCount = (st.excl && st.excl[p.id]) || 0;
-    return `<div class="live-player-row">
+    return `<div class="live-player-row live-player-tap ${live.lastShooter === p.id ? 'shooter' : ''}" data-action="live-player-tap" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}${live.pendingAction ? ': apuntar la acción elegida' : ': marcar como lanzador'}">
       <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span>
       <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}${ast ? ` · Asist. ${ast}` : ''}${rob ? ` · Robos ${rob}` : ''}${exclCount >= 2 ? ` · <span style="color:#fbbf24;font-weight:900">⚠️ Excl. ${exclCount}</span>` : (exclCount ? ` · Excl. ${exclCount}` : '')}</span></span>
       ${excl ? `<span class="live-excl-chip" data-excl="${p.id}">⏱ ${fmtClock(excl)}</span>` : ''}
-      <div class="live-player-actions">
-        <button class="live-pbtn" data-action="live-player-fallo" data-id="${p.id}">Fallo</button>
-        <button class="live-pbtn" data-action="live-player-perdida" data-id="${p.id}">Pérdida</button>
-        <button class="live-pbtn" data-action="live-player-robo" data-id="${p.id}">Robo</button>${rob ? `<button class="live-mini-btn" data-action="live-player-robo-minus" data-id="${p.id}" aria-label="Quitar robo a ${esc(p.name)}">−</button>` : ''}
-        <button class="live-pbtn" data-action="live-player-asist" data-id="${p.id}">Asist. +</button>${ast ? `<button class="live-mini-btn" data-action="live-player-asist-minus" data-id="${p.id}" aria-label="Quitar asistencia a ${esc(p.name)}">−</button>` : ''}
-        <button class="live-pbtn" data-action="live-player-siete" data-id="${p.id}">7m +</button>
-        <button class="live-pbtn" data-action="live-player-excl" data-id="${p.id}">2′ excl.</button>
-        <button class="live-pbtn gol" data-action="live-player-gol" data-id="${p.id}">🤾 Gol</button>
-      </div>
+      ${rob ? `<button class="live-pbtn" data-action="live-player-robo-minus" data-id="${p.id}" aria-label="Quitar robo a ${esc(p.name)}">− Robo</button>` : ''}
+      ${ast ? `<button class="live-pbtn" data-action="live-player-asist-minus" data-id="${p.id}" aria-label="Quitar asistencia a ${esc(p.name)}">− Asist.</button>` : ''}
     </div>`;
   }).join('');
   const mc = live.matchClock;
+  const PICK_ACTIONS = [['gol', '🤾 Gol', 'el gol'], ['fallo', 'Fallo', 'el fallo'], ['perdida', 'Pérdida', 'la pérdida'], ['robo', 'Robo', 'el robo'], ['asist', 'Asist. +', 'la asistencia'], ['siete', '7m +', 'el 7m forzado'], ['excl', '2′ excl.', 'la exclusión de 2′']];
+  const picked = PICK_ACTIONS.find((a) => a[0] === live.pendingAction);
   panel.innerHTML = `<div class="live-match-card">
     <div class="live-clock">
       <div><div class="lbl" id="liveClockLabel">${periodLabel(mc.period)}</div><div class="live-clock-time" id="liveClockTime">${fmtClock(mc.remaining)}</div></div>
@@ -2437,7 +2432,7 @@ function renderLiveMatch(s) {
         <div class="live-score-btns"><button class="live-mini-btn" data-action="live-score" data-team="away" data-delta="-1" aria-label="Quitar gol rival">−</button><button class="live-mini-btn" data-action="live-score" data-team="away" data-delta="1" aria-label="Sumar gol rival">+</button></div></div>
     </div>
     ${st.shots.length ? `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button class="live-pbtn" data-action="live-shot-undo">↩ Quitar último lanzamiento</button><span style="font-size:12.5px;color:#a9d8bc">${st.shots.length} registrado${st.shots.length === 1 ? '' : 's'}</span></div>` : ''}
-    <p style="margin:14px 0 0;font-size:13.5px;color:#cdeeda;line-height:1.5">🎯 Lanzamientos: toca un jugador (queda como lanzador), elige el golpe y toca en la pista dónde lanza. Luego marca si fue gol, fallo o parada.</p>
+    <p style="margin:14px 0 0;font-size:13.5px;color:#cdeeda;line-height:1.5">🎯 Lanzamientos: toca un jugador (queda como lanzador), elige el golpe y toca en la pista dónde lanza. Luego marca si fue gol, fallo o parada. ¿Un gol rápido sin pasar por la pista? Elige «🤾 Gol» abajo y toca al jugador.</p>
     <div class="live-type-chips">${SHOT_TYPES.filter((t) => t !== 'Rápido').map((t) => `<button class="live-type-chip ${live.shotType === t ? 'on' : ''}" data-action="live-shot-type" data-type="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="live-type-chips" style="margin-top:2px">${SHOT_SITUATIONS.map((st2) => `<button class="live-type-chip ${live.shotSituation === st2 ? 'on' : ''}" data-action="live-shot-situation" data-situation="${esc(st2)}">${esc(st2)}</button>`).join('')}</div>
     <div id="liveShotStage">${liveShotSVG(s)}</div>
@@ -2445,6 +2440,11 @@ function renderLiveMatch(s) {
       ? `<p style="margin:10px 0 0;font-weight:800">Lanzamiento de ${esc(shooter ? shooter.name : '')} (${esc(live.pendingShot.type)}): ¿qué pasó?</p>
          <div class="live-outcome-row"><button class="live-pbtn gol" data-action="live-shot-outcome" data-outcome="gol">🤾 Gol</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="fallo">Fallo</button><button class="live-pbtn" data-action="live-shot-outcome" data-outcome="parada">🧤 Parada</button></div>`
       : `<p style="margin:8px 0 0;font-size:13px;color:#a9d8bc">Lanzador: <b style="color:#fff">${esc(shooter ? shooter.name : 'ninguno — toca un jugador abajo')}</b></p>`}
+    <div class="live-pickbar" role="group" aria-label="Elige qué ha pasado">
+      <span class="live-pick-title">${picked ? 'Ahora toca al jugador: ' + picked[2] : '¿Qué ha pasado? Elige y toca al jugador'}</span>
+      <div class="live-pick-btns">${PICK_ACTIONS.map(([k, label]) => `<button class="live-pbtn ${k === 'gol' ? 'gol' : ''} ${live.pendingAction === k ? 'on' : ''}" data-action="live-pick-action" data-pick="${k}" aria-pressed="${live.pendingAction === k}">${label}</button>`).join('')}</div>
+      <span class="live-pick-hint">${picked ? 'Toca un jugador para apuntar ' + picked[2] + '. Toca la acción elegida otra vez para cancelar.' : 'Sin elegir acción, tocar un jugador lo marca como lanzador para lanzar desde la pista.'}</span>
+    </div>
     <div>${playerRows}</div>
     ${sessionPlayers(s).filter((p) => p.position === 'Portero').map((p) => {
       const g = (st.gk && st.gk[p.id]) || { saves: 0, against: 0 };
@@ -2481,6 +2481,27 @@ function liveRegisterOutcome(outcome) {
   syncMatchResult(s);
   live.pendingShot = null;
   save(); renderLive();
+}
+function liveExcludePlayer(pid) {
+  if (!live) return;
+  if (live.exclusions[pid]) { toast(((playerById(pid) || {}).name || 'Ese jugador') + ' ya está excluido'); return; }
+  const sess = sessionById(live.sessionId);
+  let disqualified = false;
+  if (sess && sess.kind === 'partido') {
+    const st = matchStats(sess);
+    st.excl[pid] = (st.excl[pid] || 0) + 1;
+    save();
+    if (st.excl[pid] >= 3) {
+      disqualified = true;
+      toast('⚠️ Tercera exclusión de ' + ((playerById(pid) || {}).name || '') + ': descalificación (no vuelve)');
+      if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate([220, 80, 220]);
+    }
+  }
+  if (disqualified) { renderLive(); return; }
+  live.exclusions[pid] = 120;
+  live.lastShooter = pid;
+  renderLive();
+  toast('Exclusión 2:00 para ' + ((playerById(pid) || {}).name || ''));
 }
 
 /* ---------------- Generador de sesiones y compartir texto ---------------- */
@@ -3150,41 +3171,37 @@ function handleAction(action, el) {
       toast('Lanzamiento retirado' + (nm ? ': ' + lbl + ' de ' + nm : ''));
       break;
     }
-    case 'live-player-gol': if (live) liveQuickShot(id, 'gol'); break;
-    case 'live-player-fallo': if (live) liveQuickShot(id, 'fallo'); break;
-    case 'live-player-perdida': if (live) liveQuickShot(id, 'perdida'); break;
-    case 'live-player-siete': if (live) liveQuickShot(id, 'siete'); break;
-    case 'live-player-asist': case 'live-player-robo':
+    case 'live-pick-action': {
+      if (!live) break;
+      const pick = el.dataset.pick;
+      live.pendingAction = (live.pendingAction === pick ? null : pick);
+      renderLive();
+      break;
+    }
+    case 'live-player-tap': {
+      if (!live) break;
+      const sess = sessionById(live.sessionId);
+      if (!sess || sess.kind !== 'partido') break;
+      live.lastShooter = id;
+      const act = live.pendingAction;
+      if (!act) { renderLive(); break; }
+      live.pendingAction = null;
+      if (act === 'gol' || act === 'fallo' || act === 'perdida' || act === 'siete') liveQuickShot(id, act);
+      else if (act === 'robo' || act === 'asist') {
+        const st = matchStats(sess);
+        if (act === 'asist') st.assistTotals[id] = (st.assistTotals[id] || 0) + 1;
+        else st.steals[id] = (st.steals[id] || 0) + 1;
+        save(); renderLive();
+      } else if (act === 'excl') liveExcludePlayer(id);
+      break;
+    }
     case 'live-player-asist-minus': case 'live-player-robo-minus': {
       const sess = live && sessionById(live.sessionId);
       if (!sess || sess.kind !== 'partido') break;
       const st = matchStats(sess);
-      const delta = action.endsWith('-minus') ? -1 : 1;
-      if (action.startsWith('live-player-asist')) st.assistTotals[id] = Math.max(0, (st.assistTotals[id] || 0) + delta);
-      else st.steals[id] = Math.max(0, (st.steals[id] || 0) + delta);
+      if (action === 'live-player-asist-minus') st.assistTotals[id] = Math.max(0, (st.assistTotals[id] || 0) - 1);
+      else st.steals[id] = Math.max(0, (st.steals[id] || 0) - 1);
       save(); renderLive();
-      break;
-    }
-    case 'live-player-excl': {
-      if (!live) break;
-      if (live.exclusions[id]) { toast(((playerById(id) || {}).name || 'Ese jugador') + ' ya está excluido'); break; }
-      const sess = sessionById(live.sessionId);
-      let disqualified = false;
-      if (sess && sess.kind === 'partido') {
-        const st = matchStats(sess);
-        st.excl[id] = (st.excl[id] || 0) + 1;
-        save();
-        if (st.excl[id] >= 3) {
-          disqualified = true;
-          toast('⚠️ Tercera exclusión de ' + ((playerById(id) || {}).name || '') + ': descalificación (no vuelve)');
-          if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate([220, 80, 220]);
-        }
-      }
-      if (disqualified) break;
-      live.exclusions[id] = 120;
-      live.lastShooter = id;
-      renderLive();
-      toast('Exclusión 2:00 para ' + ((playerById(id) || {}).name || ''));
       break;
     }
     case 'live-shot-type': if (live) { live.shotType = el.dataset.type; renderLive(); } break;
@@ -3195,7 +3212,7 @@ function handleAction(action, el) {
       if (sess && confirm('¿Reiniciar marcador y estadísticas de este partido?')) {
         sess.match.stats = { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {} };
         sess.match.result = '';
-        live.exclusions = {}; live.pendingShot = null;
+        live.exclusions = {}; live.pendingShot = null; live.pendingAction = null;
         save(); renderLive();
       }
       break;
@@ -3576,6 +3593,12 @@ document.addEventListener('click', (e) => {
   if (nav) { switchTab(nav.dataset.tab); return; }
   const actEl = e.target.closest('[data-action]');
   if (actEl) handleAction(actEl.dataset.action, actEl);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const t = e.target.closest && e.target.closest('[data-action="live-player-tap"]');
+  if (t && e.target === t) { e.preventDefault(); handleAction('live-player-tap', t); }
 });
 
 document.addEventListener('change', (e) => {
