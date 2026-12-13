@@ -863,6 +863,94 @@ function jerseyStyle(p) {
   }
   return `background:${bg};color:${textOn(c1)}`;
 }
+/* Selector de color arrastrable para las camisetas */
+let kitPickerState = null;
+function hexToHsv(hex) {
+  const h = String(hex || '#000000').replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let hue = 0;
+  if (d) {
+    if (max === r) hue = ((g - b) / d) % 6;
+    else if (max === g) hue = (b - r) / d + 2;
+    else hue = (r - g) / d + 4;
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+  return { h: Math.round(hue), s: max ? Math.round((d / max) * 100) : 0, v: Math.round(max * 100) };
+}
+function hsvToHex(h, s, v) {
+  s /= 100; v /= 100;
+  const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+  const to = (n) => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+  return '#' + to(r) + to(g) + to(b);
+}
+function renderKitMarkers() {
+  if (!kitPickerState) return;
+  const { h, s, v } = kitPickerState;
+  const sv = $('#kpSv');
+  if (sv) sv.style.background = `linear-gradient(to top,#000,transparent),linear-gradient(90deg,#fff,hsl(${h},100%,50%))`;
+  const m1 = $('#kpSvMarker');
+  if (m1) { m1.style.left = s + '%'; m1.style.top = (100 - v) + '%'; }
+  const m2 = $('#kpHueMarker');
+  if (m2) { m2.style.left = '50%'; m2.style.top = (h / 360 * 100) + '%'; }
+}
+function kitApplyLive() {
+  if (!kitPickerState) return;
+  const hex = hsvToHex(kitPickerState.h, kitPickerState.s, kitPickerState.v);
+  currentTeam()[kitPickerState.field] = hex;
+  document.querySelectorAll('.kit-swatch').forEach((b) => {
+    const col = currentTeam()[b.dataset.field] || '#000000';
+    b.style.background = col;
+    b.style.color = textOn(col);
+    b.textContent = col.toUpperCase();
+  });
+  document.querySelectorAll('[data-kit-preview]').forEach((el) => {
+    const fake = el.dataset.kitPreview === 'gk'
+      ? { position: 'Portero', teamId: currentTeam().id }
+      : { position: 'Central', teamId: currentTeam().id };
+    el.style.cssText = `width:52px;height:52px;border-radius:16px;font-size:19px;${jerseyStyle(fake)}`;
+  });
+  const kpHex = $('#kpHex');
+  if (kpHex) kpHex.textContent = hex.toUpperCase();
+  renderKitMarkers();
+}
+function openKitPicker(field, title, hex) {
+  const hsv = hexToHsv(hex || currentTeam()[field]);
+  kitPickerState = { field, h: hsv.h, s: hsv.s, v: hsv.v };
+  $('#kpTitle').textContent = title || 'Color';
+  $('#kitPicker').hidden = false;
+  kitApplyLive();
+}
+function initKitPickerDrag() {
+  const sv = $('#kpSv'), hue = $('#kpHue');
+  if (!sv || !hue) return;
+  const drag = (el, move) => {
+    let down = false;
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} move(e); });
+    el.addEventListener('pointermove', (e) => { if (down) move(e); });
+    const stop = () => { if (down) { down = false; save(); } };
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+  };
+  drag(sv, (e) => {
+    if (!kitPickerState) return;
+    const r = sv.getBoundingClientRect();
+    kitPickerState.s = Math.round(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
+    kitPickerState.v = Math.round(100 - Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100)));
+    kitApplyLive();
+  });
+  drag(hue, (e) => {
+    if (!kitPickerState) return;
+    const r = hue.getBoundingClientRect();
+    kitPickerState.h = Math.round(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)) * 360) % 360;
+    kitApplyLive();
+  });
+}
 function applyTeamColors() {
   const t = currentTeam();
   document.documentElement.style.setProperty('--jersey', t.playerColor || '#0B845F');
@@ -1372,9 +1460,20 @@ function renderTeam() {
         </div>
       </div>
       <div class="kit-row">
-        <label>Camiseta jugadores<input type="color" class="team-color-input" data-field="playerColor" value="${esc(currentTeam().playerColor || '#0B845F')}"></label>
-        <label>Franja / detalle<input type="color" class="team-color-input" data-field="playerColor2" value="${esc(currentTeam().playerColor2 || '#B7E733')}"></label>
-        <label>Camiseta portero<input type="color" class="team-color-input" data-field="gkColor" value="${esc(currentTeam().gkColor || '#F59E0B')}"></label>
+        <label>Camiseta jugadores<button type="button" class="kit-swatch" data-action="kit-open" data-field="playerColor" data-title="Camiseta jugadores" style="background:${esc(currentTeam().playerColor || '#0B845F')};color:${textOn(currentTeam().playerColor || '#0B845F')}">${esc((currentTeam().playerColor || '#0B845F').toUpperCase())}</button></label>
+        <label>Franja / detalle<button type="button" class="kit-swatch" data-action="kit-open" data-field="playerColor2" data-title="Franja / detalle" style="background:${esc(currentTeam().playerColor2 || '#B7E733')};color:${textOn(currentTeam().playerColor2 || '#B7E733')}">${esc((currentTeam().playerColor2 || '#B7E733').toUpperCase())}</button></label>
+        <label>Camiseta portero<button type="button" class="kit-swatch" data-action="kit-open" data-field="gkColor" data-title="Camiseta portero" style="background:${esc(currentTeam().gkColor || '#F59E0B')};color:${textOn(currentTeam().gkColor || '#F59E0B')}">${esc((currentTeam().gkColor || '#F59E0B').toUpperCase())}</button></label>
+      </div>
+      <div id="kitPicker" class="kit-picker" hidden>
+        <div class="kp-head"><b id="kpTitle">Color</b><span class="kp-hex" id="kpHex">#000000</span></div>
+        <div class="kp-body">
+          <div class="kp-sv" id="kpSv"><div class="kp-sv-marker" id="kpSvMarker"></div></div>
+          <div class="kp-hue" id="kpHue"><div class="kp-hue-marker" id="kpHueMarker"></div></div>
+        </div>
+        <div class="kp-swatches">
+          ${['#0B2447', '#1D6FB8', '#0B845F', '#DC2626', '#FF8A3D', '#FACC15', '#FFFFFF', '#111827', '#7C3AED', '#EC4899'].map((c) => `<button type="button" class="kp-preset" data-action="kit-preset" data-color="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}
+        </div>
+        <button type="button" class="btn-primary wide" data-action="kit-picker-done">Listo</button>
       </div>
       <label style="display:block;font-size:12px;font-weight:800;color:var(--blue-dark);margin-top:12px">Estilo de la camiseta de jugadores
         <select id="teamPattern" class="team-pattern-select" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:11px 8px;font-size:15px;font-family:inherit;background:#f4faf4;color:var(--ink);font-weight:700">
@@ -1387,8 +1486,8 @@ function renderTeam() {
         </select>
       </label>
       <div class="kit-preview">
-        <span class="avatar" style="${jerseyStyle({ position: 'Central', teamId: currentTeam().id })}">10</span>
-        <span class="avatar" style="${jerseyStyle({ position: 'Portero', teamId: currentTeam().id })}">1</span>
+        <span class="avatar" data-kit-preview="player" style="${jerseyStyle({ position: 'Central', teamId: currentTeam().id })}">10</span>
+        <span class="avatar" data-kit-preview="gk" style="${jerseyStyle({ position: 'Portero', teamId: currentTeam().id })}">1</span>
         <span>Así se verán los dorsales de jugadores y porteros en la plantilla, la asistencia, el marcador en vivo y las piezas de los esquemas.</span>
       </div>
     </div>
@@ -2855,6 +2954,19 @@ function handleAction(action, el) {
     case 'quick-export': closeModal('menuModal'); downloadBackup(); toast('Copia guardada en tu teléfono'); break;
     case 'quick-settings': closeModal('menuModal'); openSettings(); break;
 
+    case 'kit-open':
+      openKitPicker(el.dataset.field, el.dataset.title, currentTeam()[el.dataset.field]);
+      break;
+    case 'kit-preset':
+      if (kitPickerState) { Object.assign(kitPickerState, hexToHsv(el.dataset.color)); kitApplyLive(); save(); }
+      break;
+    case 'kit-picker-done':
+      save();
+      $('#kitPicker').hidden = true;
+      renderAll();
+      toast('Color guardado');
+      break;
+
     case 'open-settings': openSettings(); break;
     case 'save-settings':
       state.settings.liveTimer = $('#setLiveTimer').checked;
@@ -3185,6 +3297,7 @@ state = loadState();
 if (!sessionByDate(currentDate) && !state.sessions.length) currentDate = todayISO();
 applyTheme();
 applyTextSize();
+initKitPickerDrag();
 if (!(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')) attachGyro();
 try {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');

@@ -1,7 +1,7 @@
 /* Entrenador — service worker.
    Estrategia: red primero para la carcasa (HTML/JS/CSS) para que las
    actualizaciones lleguen al móvil al momento; caché solo como respaldo offline. */
-const CACHE = 'entrenador-v24';
+const CACHE = 'entrenador-v25';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {

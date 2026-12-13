@@ -852,6 +852,20 @@ html.dark .menu-item{background:#0e2238;border-color:#213e5e;color:var(--ink)}
 html.dark .menu-link{background:#0e2238;border-color:#213e5e;color:#b9d9f7}
 .menu-link:active{background:var(--blue-light)}
 html.dark .kit-preview{background:#0a1b2e}
+
+/* ---------- Selector de color arrastrable (camisetas) ---------- */
+.kit-swatch{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line);font-weight:900;font-size:13px;letter-spacing:.03em;cursor:pointer}
+.kit-picker{margin-top:12px;border:1.5px solid var(--blue-mid);border-radius:16px;padding:13px;background:#fff}
+html.dark .kit-picker{background:#0e2238;border-color:#2c5a88}
+.kp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kp-hex{font-weight:900;color:var(--blue-dark);letter-spacing:.04em}
+html.dark .kp-hex{color:#b9d9f7}
+.kp-body{display:flex;gap:12px}
+.kp-sv{flex:1;height:150px;border-radius:12px;position:relative;touch-action:none;cursor:pointer;border:1px solid var(--line)}
+.kp-hue{width:27px;height:150px;border-radius:99px;position:relative;touch-action:none;cursor:pointer;flex:none;background:linear-gradient(180deg,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%)}
+.kp-sv-marker,.kp-hue-marker{position:absolute;width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);pointer-events:none}
+.kp-swatches{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+.kp-preset{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.18);flex:none}
 @media (max-width:430px){.kit-row{grid-template-columns:1fr 1fr}}
 html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark .retro-score input{background:#0a1b2e!important;color:var(--ink);border-color:#2c5a88}
 
