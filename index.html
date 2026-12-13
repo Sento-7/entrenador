@@ -393,6 +393,14 @@
       <label class="set-row"><input type="checkbox" id="setTimerVibrate"><span><b>Vibración al acabar un ejercicio</b><small>El móvil vibra cuando termina la cuenta atrás.</small></span></label>
       <label class="set-row"><input type="checkbox" id="setTimerSound"><span><b>Sonido al acabar</b><small>Un pitido corto al cambiar de ejercicio.</small></span></label>
       <label class="set-row"><input type="checkbox" id="setBoardShapes"><span><b>Formas en los esquemas</b><small>Los rivales se dibujan como cuadrados (además de blancos), para distinguirlos sin depender del color.</small></span></label>
+      <label class="set-row"><input type="checkbox" id="setGyro"><span><b>Giroscopio: ¿móvil inclinado?</b><small>Detecta si el móvil está en vertical, horizontal, inclinado o plano. En la pizarra, girar pone el modo horizontal y sacudir deshace el último movimiento.</small></span></label>
+      <div class="gyro-panel" id="gyroPanel" hidden>
+        <div class="gyro-bubble-box"><span class="gyro-cross"></span><div class="gyro-bubble" id="gyroBubble"></div></div>
+        <div style="min-width:0">
+          <b id="gyroState">Sin datos</b>
+          <p class="muted small" id="gyroAngles" style="margin:4px 0 0">Mueve el móvil para ver la inclinación.</p>
+        </div>
+      </div>
       <label style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin:4px 0 12px">Tamaño del texto
         <select id="setTextSize" style="display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;font-family:inherit;background:#f4faf4;color:var(--ink)">
           <option value="normal">Normal</option>

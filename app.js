@@ -346,7 +346,7 @@ function seed() {
     ],
     attendance: { 's-ayer': attYesterday, 's-ayer-juv': attJuvYesterday },
     meta: { lastBackupAt: null, hbAdded: true },
-    settings: { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false },
+    settings: { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false },
   };
 }
 
@@ -385,7 +385,7 @@ function migrateState(st) {
   st.fixtures.forEach((f) => { if (!f.time) f.time = ''; if (!f.place) f.place = ''; if (!f.scout) f.scout = ''; });
   (st.players || []).forEach((p) => { if (p.dominant === undefined) p.dominant = ''; if (p.birth === undefined) p.birth = ''; });
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
-  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false }, st.settings || {});
+  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false }, st.settings || {});
   st.templates = Array.isArray(st.templates) ? st.templates : [];
   st.attendance = st.attendance || {};
   st.meta = st.meta || { lastBackupAt: null };
@@ -1065,7 +1065,8 @@ function renderBoard() {
     desplazamiento: 'Modo desplazamiento: toca el origen y luego el destino (línea discontinua).',
     tiro: 'Modo tiro: toca desde dónde se lanza y hacia dónde va el balón.',
   };
-  $('#boardHint').textContent = (boardState.arrowStart ? 'Origen marcado: ahora toca el destino. ' : '') + (hints[boardState.mode] || hints.mover);
+  $('#boardHint').textContent = (boardState.arrowStart ? 'Origen marcado: ahora toca el destino. ' : '') + (hints[boardState.mode] || hints.mover) +
+    (state.settings.gyro && gyroState ? ` · Móvil: ${gyroState}` : '');
 }
 function openBoardEditor(drill) {
   exitBoardLandscape();
@@ -1558,6 +1559,98 @@ function renderPicker(mode) {
 }
 
 /* ---------------- Ajustes y tema ---------------- */
+/* ---------------- Giroscopio: inclinación del móvil ---------------- */
+let gyroActive = false, gyroLandscapeApplied = false;
+let gyroBeta = null, gyroGamma = null, gyroState = '', lastGyroUi = 0;
+let lastAccel = null, lastShakeAt = 0;
+function classifyTilt(beta, gamma) {
+  if (beta == null || gamma == null) return '';
+  const ab = Math.abs(beta), ag = Math.abs(gamma);
+  if (ab < 12 && ag < 12) return 'Plano (sobre la mesa)';
+  if (ag > 60) return gamma > 0 ? 'Horizontal' : 'Horizontal (al revés)';
+  if (ag > 30) return gamma > 0 ? 'Inclinado a la derecha' : 'Inclinado a la izquierda';
+  if (beta > 100) return 'Inclinado hacia atrás';
+  if (beta < 70 && beta >= 45) return 'Inclinado hacia adelante';
+  if (ab <= 45) return 'Casi plano';
+  return 'En vertical';
+}
+function updateGyroReadout() {
+  const stEl = $('#gyroState'), anEl = $('#gyroAngles'), bub = $('#gyroBubble');
+  if (!stEl) return;
+  stEl.textContent = gyroState || 'Sin datos';
+  if (anEl) anEl.textContent = gyroBeta == null
+    ? 'Mueve el móvil para ver la inclinación.'
+    : `Adelante/atrás: ${Math.round(gyroBeta)}° · Izquierda/derecha: ${Math.round(gyroGamma)}°`;
+  if (bub) {
+    const x = Math.max(-28, Math.min(28, (gyroGamma || 0) / 45 * 28));
+    const y = Math.max(-28, Math.min(28, (gyroBeta || 0) / 45 * 28));
+    bub.style.transform = `translate(${x}px,${y}px)`;
+  }
+}
+function onGyroEvent(e) {
+  if (e.beta == null && e.gamma == null) return;
+  gyroBeta = e.beta; gyroGamma = e.gamma;
+  gyroState = classifyTilt(e.beta, e.gamma);
+  const now = Date.now();
+  if (now - lastGyroUi > 120) { lastGyroUi = now; updateGyroReadout(); }
+  if (boardState && !$('#boardModal').hidden) {
+    const isLand = Math.abs(e.gamma || 0) > 60;
+    if (isLand && !document.body.classList.contains('board-landscape')) {
+      document.body.classList.add('board-landscape');
+      gyroLandscapeApplied = true;
+      renderBoard();
+      toast('Móvil en horizontal: pizarra apaisada');
+    } else if (!isLand && gyroLandscapeApplied) {
+      document.body.classList.remove('board-landscape');
+      gyroLandscapeApplied = false;
+      renderBoard();
+    }
+  }
+}
+function onMotionEvent(e) {
+  const acc = e.accelerationIncludingGravity;
+  if (!acc) return;
+  const now = Date.now();
+  if (lastAccel && now - lastShakeAt > 1200 && boardState && !$('#boardModal').hidden) {
+    const delta = Math.abs(acc.x - lastAccel.x) + Math.abs(acc.y - lastAccel.y) + Math.abs(acc.z - lastAccel.z);
+    if (delta > 28) {
+      lastShakeAt = now;
+      boardUndo();
+      toast('Sacudida: último movimiento deshecho');
+    }
+  }
+  lastAccel = { x: acc.x || 0, y: acc.y || 0, z: acc.z || 0 };
+}
+function attachGyro() {
+  if (gyroActive) return;
+  window.addEventListener('deviceorientation', onGyroEvent);
+  window.addEventListener('devicemotion', onMotionEvent);
+  gyroActive = true;
+}
+function setGyroEnabled(on) {
+  if (!on) {
+    window.removeEventListener('deviceorientation', onGyroEvent);
+    window.removeEventListener('devicemotion', onMotionEvent);
+    gyroActive = false;
+    gyroLandscapeApplied = false;
+    return;
+  }
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().then((res) => {
+      if (res === 'granted') { attachGyro(); toast('Giroscopio activado'); }
+      else {
+        state.settings.gyro = false; save();
+        const cb = $('#setGyro'); if (cb) cb.checked = false;
+        toast('Permiso de giroscopio denegado');
+      }
+    }).catch(() => {
+      state.settings.gyro = false; save();
+      const cb = $('#setGyro'); if (cb) cb.checked = false;
+    });
+  } else {
+    attachGyro();
+  }
+}
 function applyTheme() {
   const t = state.settings.theme;
   let dark = false;
@@ -1653,6 +1746,9 @@ function openSettings() {
   $('#setTimerVibrate').checked = !!state.settings.timerVibrate;
   $('#setBoardShapes').checked = !!state.settings.boardShapes;
   $('#setTextSize').value = state.settings.textSize || 'normal';
+  $('#setGyro').checked = !!state.settings.gyro;
+  $('#gyroPanel').hidden = !state.settings.gyro;
+  updateGyroReadout();
   $('#setTheme').value = state.settings.theme || 'auto';
   openModal('settingsModal');
 }
@@ -2419,6 +2515,7 @@ function handleAction(action, el) {
       break;
     }
     case 'board-landscape': {
+      gyroLandscapeApplied = false;
       if (document.body.classList.contains('board-landscape')) {
         exitBoardLandscape();
       } else {
@@ -2788,7 +2885,11 @@ function handleAction(action, el) {
       state.settings.theme = $('#setTheme').value;
       state.settings.boardShapes = $('#setBoardShapes').checked;
       state.settings.textSize = $('#setTextSize').value;
+      const wantsGyro = $('#setGyro').checked;
+      const gyroChanged = wantsGyro !== !!state.settings.gyro;
+      state.settings.gyro = wantsGyro;
       save(); applyTheme(); applyTextSize(); closeModal('settingsModal'); renderAll();
+      if (gyroChanged) setGyroEnabled(wantsGyro);
       toast('Ajustes guardados');
       break;
 
@@ -2951,6 +3052,10 @@ $('#boardSport').addEventListener('change', (e) => {
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('board-landscape')) exitBoardLandscape();
 });
+$('#setGyro').addEventListener('change', (e) => {
+  $('#gyroPanel').hidden = !e.target.checked;
+  if (e.target.checked) updateGyroReadout();
+});
 
 /* Marcador en vivo: tocar la pista registra dónde va el lanzamiento */
 $('#liveMatchPanel').addEventListener('click', (e) => {
@@ -3100,6 +3205,7 @@ state = loadState();
 if (!sessionByDate(currentDate) && !state.sessions.length) currentDate = todayISO();
 applyTheme();
 applyTextSize();
+if (state.settings.gyro) attachGyro();
 try {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', applyTheme);

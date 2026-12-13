@@ -30,6 +30,7 @@ todo lo que falta por hacer hoy.
 ## Pizarra mejorada y modo horizontal (v20)
 
 - **Modo horizontal** en el editor de esquemas: pantalla completa con controles en columna lateral (intenta bloquear la orientación apaisada en Android); en el resto de navegadores basta girar el móvil.
+- **Giroscopio** (⚙ Ajustes): con permiso del usuario, la app detecta la inclinación (vertical, horizontal, inclinada o plana, con burbuja de nivel en ajustes). En la pizarra, girar el móvil a horizontal activa solo el modo apaisado, y **sacudir** deshace el último movimiento.
 - **Zoom** de la pista (🔍− / 🔍+ / ⤢) con el arrastre ajustado a la vista ampliada, y piezas con zona de agarre mayor.
 - **Deshacer/rehacer**, **duplicar** pieza, **editar su dorsal** (Nº) y **borrar flechas** tocándolas (se iluminan en rojo al seleccionarlas).
 - **Formaciones rápidas de balonmano** (solo en pista de balonmano): Ataque 6, Defensa 6-0, Defensa 5-1 y Contraataque aplican la disposición base para moverla después.
