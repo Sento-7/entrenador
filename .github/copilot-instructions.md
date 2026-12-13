@@ -46,6 +46,27 @@ Sin cuenta, sin backend, sin pagos: **todo vive en el teléfono**.
   horizontal a pantalla completa (`body.board-landscape`, salir con `exitBoardLandscape()`).
 - El cronómetro en vivo respeta `settings.liveTimer` (⚙ en la cabecera).
 
+## Protocolo QA: 10 revisores IA + Copilot (obligatorio en cada release)
+
+Cada actualización pasa por este protocolo antes de publicar:
+1. `python scripts/check.py` debe dar **TODO OK** (equilibrio de símbolos, todo
+   `$('#id')` existe en HTML/plantillas, toda `data-action` tiene su `case`,
+   manifest válido, sin recursos externos). En GitHub lo ejecuta además
+   `.github/workflows/qa.yml` (con `node --check app.js`): no publicar con el
+   chequeo en rojo.
+2. **Copilot actúa como cazador de bugs**: busca errores de lógica, estados
+   vacíos, rutas sin handler, problemas de migración con datos antiguos y
+   regresiones visuales en claro/oscuro. Lista los fallos por severidad.
+3. **10 revisores IA** (sesiones separadas, un rol por revisor) dan su opinión:
+   lógica JS y migraciones · UX en iOS · UX en Android · accesibilidad ·
+   navegación y menú · dominio de balonmano · datos locales y copias ·
+   rendimiento/offline y service worker · formularios y edición ·
+   producto (qué falta y qué sobra). Cada revisor entrega: bugs, falta, sobra
+   y mejoras rápidas. Solo se aplica lo que coincida en el consenso o sea un
+   bug confirmado; se deja constancia en el mensaje de commit.
+4. Capturas en navegador de las vistas tocadas (Sesiones/Ejercicios/Equipo,
+   pizarra, en vivo, menú) y prueba con datos antiguos migrados.
+
 ## Publicar (cada release)
 1. Sube `CACHE` en `sw.js` (entrenador-vN) — si no, los móviles instalados
    seguirán viendo la versión antigua desde el caché.

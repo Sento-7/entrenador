@@ -1,0 +1,23 @@
+name: QA Entrenador
+
+# Cada subida pasa el chequeo estatico y la sintaxis JS.
+# Copilot y los revisores IA deben mirar este chequeo en verde antes de publicar.
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Chequeo estatico (ids, acciones, manifest, sin externos)
+        run: python scripts/check.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sintaxis JavaScript
+        run: node --check app.js
