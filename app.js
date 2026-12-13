@@ -927,28 +927,36 @@ function openKitPicker(field, title, hex) {
   kitApplyLive();
 }
 function initKitPickerDrag() {
-  const sv = $('#kpSv'), hue = $('#kpHue');
-  if (!sv || !hue) return;
-  const drag = (el, move) => {
-    let down = false;
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} move(e); });
-    el.addEventListener('pointermove', (e) => { if (down) move(e); });
-    const stop = () => { if (down) { down = false; save(); } };
-    el.addEventListener('pointerup', stop);
-    el.addEventListener('pointercancel', stop);
-  };
-  drag(sv, (e) => {
-    if (!kitPickerState) return;
-    const r = sv.getBoundingClientRect();
-    kitPickerState.s = Math.round(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
-    kitPickerState.v = Math.round(100 - Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100)));
-    kitApplyLive();
-  });
-  drag(hue, (e) => {
-    if (!kitPickerState) return;
-    const r = hue.getBoundingClientRect();
-    kitPickerState.h = Math.round(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)) * 360) % 360;
-    kitApplyLive();
+  /* Delegación: el selector se crea al renderizar Equipo, así que no se
+     enlaza directamente a los elementos (no existían al arrancar). */
+  document.addEventListener('pointerdown', (e) => {
+    const sv = e.target.closest ? e.target.closest('#kpSv') : null;
+    const hue = e.target.closest ? e.target.closest('#kpHue') : null;
+    const el = sv || hue;
+    if (!el || !kitPickerState) return;
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    const move = (ev) => {
+      if (!kitPickerState) return;
+      const r = el.getBoundingClientRect();
+      if (sv) {
+        kitPickerState.s = Math.round(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)));
+        kitPickerState.v = Math.round(100 - Math.max(0, Math.min(100, ((ev.clientY - r.top) / r.height) * 100)));
+      } else {
+        kitPickerState.h = Math.round(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)) * 360) % 360;
+      }
+      kitApplyLive();
+    };
+    const up = () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      save();
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    move(e);
   });
 }
 function applyTeamColors() {
