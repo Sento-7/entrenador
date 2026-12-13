@@ -29,7 +29,7 @@ todo lo que falta por hacer hoy.
 
 ## Menú principal (v15)
 
-- Botón **☰** en la cabecera: hoja con el equipo y nivel actuales, accesos a las tres pestañas, **acciones rápidas** (nueva sesión, generar sesión, pizarra rápida, registro de partido, exportar copia, ajustes) y **saltos directos** a cada sección de *Sesiones* y *Equipo* (carga, plan, plantillas, asistencia, plantilla, meses, partidos, estadísticas, copia), para navegar la app sin hacer scroll infinito. Desde la v17 es una **pantalla completa que se abre al instante (sin deslizar)** con palabras cortas —*Hoy, Ejercicios, Equipo, Asistencia, Nueva, Generar, Pizarra, Partido, Copia, Ajustes, Semana, Objetivo, Plantillas, Jugadores, Mes, Datos*— y todo visible sin hacer scroll en el menú.
+- Botón **☰** en la cabecera: hoja con el equipo y nivel actuales, accesos a las tres pestañas, **acciones rápidas** (nueva sesión, generar sesión, pizarra rápida, registro de partido, exportar copia, ajustes) y **saltos directos** a cada sección de *Sesiones* y *Equipo* (carga, plan, plantillas, asistencia, plantilla, meses, partidos, estadísticas, copia), para navegar la app sin hacer scroll infinito. Desde la v17 es una **pantalla completa que se abre al instante (sin deslizar)** con palabras cortas —*Hoy, Ejercicios, Equipo, Asistencia, Nueva, Generar, Pizarra, Partido, Copia, Ajustes, Semana, Objetivo, Plantillas, Jugadores, Mes, Datos*— y todo visible sin hacer scroll en el menú. Desde la v19 el menú es **de dos niveles**: al pulsar *Hoy*, *Ejercicios* o *Equipo* se abre su submenú (con botón «‹ Volver») con las secciones y filtros de esa parte —pulsar una cosa te mete en otra—; las acciones rápidas se mantienen en la raíz.
 
 ## Objetivos por partido y niveles (v14)
 

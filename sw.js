@@ -1,5 +1,5 @@
 /* Entrenador — caché offline de la app (sin datos: los datos viven en localStorage). */
-const CACHE = 'entrenador-v18';
+const CACHE = 'entrenador-v19';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {

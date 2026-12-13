@@ -1255,7 +1255,7 @@ function renderTeam() {
       </div>
       <p class="muted small" style="margin:10px 0 0">Plantilla, sesiones y asistencia de <b>${esc(currentTeam().name)}</b>, separadas por categoría.</p>
     </div>
-    <div class="card" style="margin-bottom:14px">
+    <div class="card" id="customCard" style="margin-bottom:14px">
       <h3>🎨 Personalizar equipo</h3>
       <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
         ${currentTeam().logo ? `<img src="${currentTeam().logo}" class="team-logo-preview" alt="Logo de ${esc(currentTeam().name)}">` : `<div class="team-logo-placeholder" aria-hidden="true">${esc(initials(currentTeam().name))}</div>`}
@@ -1481,11 +1481,80 @@ function applyTheme() {
   }
   document.documentElement.classList.toggle('dark', dark);
 }
+const MENU_SUBS = {
+  sesiones: {
+    title: '📅 Sesiones',
+    items: [
+      { icon: '▶️', label: 'Hoy', tab: 'sesiones' },
+      { icon: '📅', label: 'Sesión', tab: 'sesiones', target: '#sessionBox' },
+      { icon: '📊', label: 'Semana', tab: 'sesiones', target: '#loadBox' },
+      { icon: '🎯', label: 'Objetivo', tab: 'sesiones', target: '#planBox' },
+      { icon: '▦', label: 'Plantillas', tab: 'sesiones', target: '#templatesBox' },
+    ],
+  },
+  ejercicios: {
+    title: '🏋️ Ejercicios',
+    items: [
+      { icon: '📋', label: 'Todos', tab: 'ejercicios', cat: 'Todos' },
+      { icon: '★', label: 'Favoritos', tab: 'ejercicios', cat: '★ Favoritos' },
+      { icon: '☀️', label: 'Calentamiento', tab: 'ejercicios', cat: 'Calentamiento' },
+      { icon: '🎯', label: 'Táctico', tab: 'ejercicios', cat: 'Táctico' },
+      { icon: '💪', label: 'Físico', tab: 'ejercicios', cat: 'Físico' },
+      { icon: '📤', label: 'Compartir', do: 'share-drills' },
+      { icon: '📥', label: 'Importar', do: 'import-drills' },
+    ],
+  },
+  equipo: {
+    title: '👥 Equipo',
+    items: [
+      { icon: '✅', label: 'Asistencia', tab: 'equipo', target: '#attendanceCard' },
+      { icon: '👥', label: 'Jugadores', tab: 'equipo', target: '#rosterCard' },
+      { icon: '🎨', label: 'Personalizar', tab: 'equipo', target: '#customCard' },
+      { icon: '🗓', label: 'Mes', tab: 'equipo', target: '#teamMonthlyCard' },
+      { icon: '🤾', label: 'Partidos', tab: 'equipo', target: '#fixturesCard' },
+      { icon: '📊', label: 'Datos', tab: 'equipo', target: '#teamStatsCard' },
+      { icon: '⭳', label: 'Copia', tab: 'equipo', target: '#backupCard' },
+    ],
+  },
+};
+function renderMenuRoot() {
+  const box = $('#menuContent');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="menu-section">Ir a</div>
+    <div class="menu-main-grid" style="grid-template-columns:1fr">
+      <button class="menu-btn" data-action="menu-open-sub" data-sub="sesiones"><span class="menu-ico">📅</span><span>Hoy</span><span class="menu-big-chev">›</span></button>
+      <button class="menu-btn" data-action="menu-open-sub" data-sub="ejercicios"><span class="menu-ico">🏋️</span><span>Ejercicios</span><span class="menu-big-chev">›</span></button>
+      <button class="menu-btn" data-action="menu-open-sub" data-sub="equipo"><span class="menu-ico">👥</span><span>Equipo</span><span class="menu-big-chev">›</span></button>
+    </div>
+    <div class="menu-section">Acciones</div>
+    <div class="menu-actions-grid">
+      <button class="menu-act" data-action="quick-new-session"><span class="menu-ico">➕</span><span>Nueva</span></button>
+      <button class="menu-act" data-action="quick-generator"><span class="menu-ico">✨</span><span>Generar</span></button>
+      <button class="menu-act" data-action="quick-board"><span class="menu-ico">✏️</span><span>Pizarra</span></button>
+      <button class="menu-act" data-action="quick-retro"><span class="menu-ico">📋</span><span>Partido</span></button>
+      <button class="menu-act" data-action="quick-export"><span class="menu-ico">⭳</span><span>Copia</span></button>
+      <button class="menu-act" data-action="quick-settings"><span class="menu-ico">⚙️</span><span>Ajustes</span></button>
+    </div>`;
+}
+function renderMenuSub(name) {
+  const box = $('#menuContent');
+  const sub = MENU_SUBS[name];
+  if (!box || !sub) return;
+  box.innerHTML = `<button class="menu-back" data-action="menu-back">‹ Volver</button>
+    <div class="menu-sub-title">${esc(sub.title)}</div>` +
+    sub.items.map((it) => {
+      if (it.cat) return `<button class="menu-sub-item" data-action="menu-goto-filter" data-tab="${it.tab}" data-cat="${esc(it.cat)}"><span class="menu-ico">${it.icon}</span><span>${esc(it.label)}</span><span class="menu-chev">›</span></button>`;
+      if (it.do) return `<button class="menu-sub-item" data-action="menu-sub-action" data-do="${esc(it.do)}"><span class="menu-ico">${it.icon}</span><span>${esc(it.label)}</span><span class="menu-chev">›</span></button>`;
+      return `<button class="menu-sub-item" data-action="menu-goto" data-tab="${esc(it.tab)}" ${it.target ? `data-target="${esc(it.target)}"` : ''}><span class="menu-ico">${it.icon}</span><span>${esc(it.label)}</span><span class="menu-chev">›</span></button>`;
+    }).join('');
+}
 function openMenu() {
   const t = currentTeam();
   const lvl = (LEVELS.find((l) => l.id === t.level) || {}).name || '';
   const info = $('#menuTeamInfo');
   if (info) info.textContent = `${t.name}${lvl ? ' · Nivel ' + lvl : ''} · ${state.drills.length} ejercicios · ${teamPlayers().length} jugadores`;
+  renderMenuRoot();
   openModal('menuModal');
 }
 function applyTextSize() {
@@ -2525,6 +2594,18 @@ function handleAction(action, el) {
       break;
     }
 
+    case 'menu-open-sub': renderMenuSub(el.dataset.sub); break;
+    case 'menu-back': renderMenuRoot(); break;
+    case 'menu-goto-filter':
+      drillCatFilter = el.dataset.cat;
+      closeModal('menuModal');
+      switchTab(el.dataset.tab || 'ejercicios');
+      renderDrills();
+      break;
+    case 'menu-sub-action':
+      closeModal('menuModal');
+      handleAction(el.dataset.do, el);
+      break;
     case 'open-menu': openMenu(); break;
     case 'menu-goto': {
       closeModal('menuModal');

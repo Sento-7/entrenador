@@ -710,6 +710,24 @@ html.dark .team-level-select{background:#0a1b2e!important;color:var(--ink)!impor
 }
 .menu-link2:active{background:var(--blue-light)}
 
+/* Menú de dos niveles: submenús sin deslizar */
+.menu-back{
+  border:1.5px solid var(--line);background:#f4faf4;color:var(--blue-dark);border-radius:999px;
+  padding:9px 15px;font-weight:900;font-size:14.5px;margin-bottom:12px;
+}
+.menu-sub-title{font-size:21px;font-weight:900;margin:2px 0 12px}
+.menu-sub-item{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:#f4faf4;border:1.5px solid var(--line);border-radius:13px;
+  padding:13px 13px;font-size:16px;font-weight:850;color:var(--ink);margin-bottom:9px;
+}
+.menu-sub-item:active{border-color:var(--blue);background:var(--blue-light)}
+.menu-sub-item .menu-ico{font-size:20px;flex:none}
+.menu-sub-item .menu-chev{margin-left:auto;color:var(--muted);font-size:21px;font-weight:900}
+.menu-big-chev{margin-left:auto;color:var(--muted);font-size:20px;font-weight:900}
+html.dark .menu-back{background:#132e4d;border-color:#2c5a88;color:#b9d9f7}
+html.dark .menu-sub-item{background:#0e2238;border-color:#213e5e;color:var(--ink)}
+
 /* ---------- Diseño v18 «pista y resina»: ilustraciones de fondo ---------- */
 .phone{
   background-image:
