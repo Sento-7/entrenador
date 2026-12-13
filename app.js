@@ -1886,6 +1886,7 @@ function renderPicker(mode) {
 /* ---------------- Ajustes y tema ---------------- */
 /* ---------------- Giroscopio: inclinación del móvil ---------------- */
 let gyroActive = false, gyroLandscapeApplied = false, gyroLandSince = null;
+let appLandSince = null, appPortSince = null, lastGyroAt = 0;
 let gyroBeta = null, gyroGamma = null, gyroState = '', lastGyroUi = 0;
 let lastAccel = null, lastShakeAt = 0;
 function classifyTilt(beta, gamma) {
@@ -1899,11 +1900,34 @@ function classifyTilt(beta, gamma) {
   if (ab <= 45) return 'Casi plano';
   return 'En vertical';
 }
+function setAppLandscape(on) {
+  const has = document.body.classList.contains('app-landscape');
+  if (on === has) return;
+  document.body.classList.toggle('app-landscape', on);
+  if (on && boardState && !$('#boardModal').hidden) {
+    document.body.classList.add('board-landscape');
+    gyroLandscapeApplied = true;
+    renderBoard();
+  }
+}
 function onGyroEvent(e) {
   if (e.beta == null && e.gamma == null) return;
   gyroBeta = e.beta; gyroGamma = e.gamma;
   gyroState = classifyTilt(e.beta, e.gamma);
   const now = Date.now();
+  lastGyroAt = now;
+  const agAbs = Math.abs(e.gamma || 0);
+  if (agAbs > 72) {
+    appPortSince = null;
+    if (!appLandSince) appLandSince = now;
+    else if (now - appLandSince > 400) setAppLandscape(true);
+  } else if (agAbs < 42) {
+    appLandSince = null;
+    if (!appPortSince) appPortSince = now;
+    else if (now - appPortSince > 400) setAppLandscape(false);
+  } else {
+    appLandSince = null; appPortSince = null;
+  }
   if (now - lastGyroUi > 120) { lastGyroUi = now; /* interno: sin mostrar datos al usuario */ }
   if (boardState && !$('#boardModal').hidden && Date.now() >= boardManualLockUntil) {
     /* Histéresis + confirmación sostenida: evita que el modo entre y salga
@@ -3565,6 +3589,10 @@ $('#boardSport').addEventListener('change', (e) => {
 });
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('board-landscape')) exitBoardLandscape();
+});
+window.addEventListener('orientationchange', () => {
+  /* Respaldo si el sensor no da datos (permiso denegado / sin giroscopio): */
+  setTimeout(() => { if (Date.now() - lastGyroAt > 1500) setAppLandscape(window.innerWidth > window.innerHeight); }, 120);
 });
 document.addEventListener('keydown', (e) => {
   const open = [...document.querySelectorAll('.modal-backdrop:not([hidden])')];
