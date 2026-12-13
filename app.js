@@ -1065,11 +1065,11 @@ function renderBoard() {
     desplazamiento: 'Modo desplazamiento: toca el origen y luego el destino (línea discontinua).',
     tiro: 'Modo tiro: toca desde dónde se lanza y hacia dónde va el balón.',
   };
-  $('#boardHint').textContent = (boardState.arrowStart ? 'Origen marcado: ahora toca el destino. ' : '') + (hints[boardState.mode] || hints.mover) +
-    (state.settings.gyro && gyroState ? ` · Móvil: ${gyroState}` : '');
+  $('#boardHint').textContent = (boardState.arrowStart ? 'Origen marcado: ahora toca el destino. ' : '') + (hints[boardState.mode] || hints.mover);
 }
 function openBoardEditor(drill) {
   exitBoardLandscape();
+  ensureGyroPermission();
   boardState = {
     drillId: drill ? drill.id : null,
     sport: (drill && drill.board && drill.board.sport) || 'Fútbol',
@@ -1574,25 +1574,12 @@ function classifyTilt(beta, gamma) {
   if (ab <= 45) return 'Casi plano';
   return 'En vertical';
 }
-function updateGyroReadout() {
-  const stEl = $('#gyroState'), anEl = $('#gyroAngles'), bub = $('#gyroBubble');
-  if (!stEl) return;
-  stEl.textContent = gyroState || 'Sin datos';
-  if (anEl) anEl.textContent = gyroBeta == null
-    ? 'Mueve el móvil para ver la inclinación.'
-    : `Adelante/atrás: ${Math.round(gyroBeta)}° · Izquierda/derecha: ${Math.round(gyroGamma)}°`;
-  if (bub) {
-    const x = Math.max(-28, Math.min(28, (gyroGamma || 0) / 45 * 28));
-    const y = Math.max(-28, Math.min(28, (gyroBeta || 0) / 45 * 28));
-    bub.style.transform = `translate(${x}px,${y}px)`;
-  }
-}
 function onGyroEvent(e) {
   if (e.beta == null && e.gamma == null) return;
   gyroBeta = e.beta; gyroGamma = e.gamma;
   gyroState = classifyTilt(e.beta, e.gamma);
   const now = Date.now();
-  if (now - lastGyroUi > 120) { lastGyroUi = now; updateGyroReadout(); }
+  if (now - lastGyroUi > 120) { lastGyroUi = now; /* interno: sin mostrar datos al usuario */ }
   if (boardState && !$('#boardModal').hidden) {
     const isLand = Math.abs(e.gamma || 0) > 60;
     if (isLand && !document.body.classList.contains('board-landscape')) {
@@ -1626,30 +1613,6 @@ function attachGyro() {
   window.addEventListener('deviceorientation', onGyroEvent);
   window.addEventListener('devicemotion', onMotionEvent);
   gyroActive = true;
-}
-function setGyroEnabled(on) {
-  if (!on) {
-    window.removeEventListener('deviceorientation', onGyroEvent);
-    window.removeEventListener('devicemotion', onMotionEvent);
-    gyroActive = false;
-    gyroLandscapeApplied = false;
-    return;
-  }
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then((res) => {
-      if (res === 'granted') { attachGyro(); toast('Giroscopio activado'); }
-      else {
-        state.settings.gyro = false; save();
-        const cb = $('#setGyro'); if (cb) cb.checked = false;
-        toast('Permiso de giroscopio denegado');
-      }
-    }).catch(() => {
-      state.settings.gyro = false; save();
-      const cb = $('#setGyro'); if (cb) cb.checked = false;
-    });
-  } else {
-    attachGyro();
-  }
 }
 function applyTheme() {
   const t = state.settings.theme;
@@ -1746,9 +1709,6 @@ function openSettings() {
   $('#setTimerVibrate').checked = !!state.settings.timerVibrate;
   $('#setBoardShapes').checked = !!state.settings.boardShapes;
   $('#setTextSize').value = state.settings.textSize || 'normal';
-  $('#setGyro').checked = !!state.settings.gyro;
-  $('#gyroPanel').hidden = !state.settings.gyro;
-  updateGyroReadout();
   $('#setTheme').value = state.settings.theme || 'auto';
   openModal('settingsModal');
 }
@@ -2885,11 +2845,7 @@ function handleAction(action, el) {
       state.settings.theme = $('#setTheme').value;
       state.settings.boardShapes = $('#setBoardShapes').checked;
       state.settings.textSize = $('#setTextSize').value;
-      const wantsGyro = $('#setGyro').checked;
-      const gyroChanged = wantsGyro !== !!state.settings.gyro;
-      state.settings.gyro = wantsGyro;
       save(); applyTheme(); applyTextSize(); closeModal('settingsModal'); renderAll();
-      if (gyroChanged) setGyroEnabled(wantsGyro);
       toast('Ajustes guardados');
       break;
 
@@ -3052,10 +3008,14 @@ $('#boardSport').addEventListener('change', (e) => {
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('board-landscape')) exitBoardLandscape();
 });
-$('#setGyro').addEventListener('change', (e) => {
-  $('#gyroPanel').hidden = !e.target.checked;
-  if (e.target.checked) updateGyroReadout();
-});
+function ensureGyroPermission() {
+  if (gyroActive) return;
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().then((res) => { if (res === 'granted') attachGyro(); }).catch(() => {});
+  } else {
+    attachGyro();
+  }
+}
 
 /* Marcador en vivo: tocar la pista registra dónde va el lanzamiento */
 $('#liveMatchPanel').addEventListener('click', (e) => {
@@ -3205,7 +3165,7 @@ state = loadState();
 if (!sessionByDate(currentDate) && !state.sessions.length) currentDate = todayISO();
 applyTheme();
 applyTextSize();
-if (state.settings.gyro) attachGyro();
+if (!(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')) attachGyro();
 try {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', applyTheme);

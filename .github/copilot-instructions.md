@@ -23,7 +23,7 @@ Sin cuenta, sin backend, sin pagos: **todo vive en el teléfono**.
   `players[]` (`teamId`, `notes`, `returnDate`), `sessions[]` (`teamId`, `kind`
   entreno/partido, `match{rival,result,called}`, items con minutos/nota),
   `templates[]`, `attendance{sessionId:{playerId:'presente'|'tarde'|'ausente'}}`,
-  `meta{lastBackupAt,hbAdded}`, `settings{liveTimer,timerSound,timerVibrate,theme,textSize,boardShapes,installDismissed,gyro}`.
+  `meta{lastBackupAt,hbAdded}`, `settings{liveTimer,timerSound,timerVibrate,theme,textSize,boardShapes,installDismissed}`. El giroscopio es interno (sin UI): detecta orientación para el modo horizontal automático de la pizarra y sacudida para deshacer; permiso iOS al abrir la pizarra (`ensureGyroPermission()`).
 - **Migraciones obligatorias:** cualquier campo nuevo se añade en
   `migrateState()` con valores por defecto. Nunca rompas datos ya guardados
   en teléfonos reales. Las adiciones únicas a la biblioteca se protegen con
