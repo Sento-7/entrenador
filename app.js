@@ -2404,9 +2404,10 @@ function renderLiveMatch(s) {
     const ast = (st.assistTotals && st.assistTotals[p.id]) || 0;
     const rob = (st.steals && st.steals[p.id]) || 0;
     const excl = live.exclusions && live.exclusions[p.id];
+    const exclCount = (st.excl && st.excl[p.id]) || 0;
     return `<div class="live-player-row">
       <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span>
-      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}${ast ? ` · Asist. ${ast}` : ''}${rob ? ` · Robos ${rob}` : ''}</span></span>
+      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}${ast ? ` · Asist. ${ast}` : ''}${rob ? ` · Robos ${rob}` : ''}${exclCount >= 2 ? ` · <span style="color:#fbbf24;font-weight:900">⚠️ Excl. ${exclCount}</span>` : (exclCount ? ` · Excl. ${exclCount}` : '')}</span></span>
       ${excl ? `<span class="live-excl-chip" data-excl="${p.id}">⏱ ${fmtClock(excl)}</span>` : ''}
       <div class="live-player-actions">
         <button class="live-pbtn" data-action="live-player-fallo" data-id="${p.id}">Fallo</button>
