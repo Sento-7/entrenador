@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
   <div class="phone">
@@ -28,14 +28,17 @@
       </div>
       <div class="header-actions">
         <div class="header-date" id="headerDate">Hoy</div>
-        <button class="header-menu-btn" data-action="open-menu" aria-label="Abrir menú">☰ Menú</button>
-        <button class="header-gear" data-action="open-settings" aria-label="Ajustes">⚙</button>
       </div>
     </header>
 
     <main>
+      <!-- INICIO (página principal / menú) -->
+      <section id="tab-inicio" class="tab-panel active" aria-label="Inicio">
+        <div id="homeBox"></div>
+      </section>
+
       <!-- SESIONES -->
-      <section id="tab-sesiones" class="tab-panel active" aria-label="Sesiones">
+      <section id="tab-sesiones" class="tab-panel" aria-label="Sesiones">
         <div id="alertsBox"></div>
 
         <div class="team-bar card">
@@ -43,6 +46,7 @@
           <select id="teamSelectSessions" class="team-select" aria-label="Equipo actual"></select>
           <button class="btn-ghost" data-action="new-team">+ Equipo</button>
           <button class="btn-ghost btn-small" data-action="open-quickboard" aria-label="Pizarra rápida">✏️ Pizarra</button>
+          <button class="btn-ghost btn-small" data-action="goto-asistencia">✅ Asistencia</button>
         </div>
 
         <div class="date-nav card">
@@ -99,7 +103,11 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-btn active" data-tab="sesiones">
+      <button class="nav-btn active" data-tab="inicio" aria-current="page">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-btn" data-tab="sesiones">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
         <span>Sesiones</span><span class="nav-badge" id="badgeSessions" hidden></span>
       </button>
@@ -324,18 +332,6 @@
     </div>
   </div>
 
-  <!-- MODAL: MENÚ PRINCIPAL -->
-  <div class="modal-backdrop menu-backdrop" id="menuModal" hidden>
-    <div class="modal-sheet menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-      <div class="menu-head">
-        <h3 id="menuTitle">☰ Menú</h3>
-        <button class="icon-btn light" data-action="close-modal" data-target="menuModal" aria-label="Cerrar menú">✕</button>
-      </div>
-      <p class="muted small" id="menuTeamInfo"></p>
-      <div id="menuContent"></div>
-    </div>
-  </div>
-
   <!-- MODAL: PLAN DE OBJETIVOS -->
   <div class="modal-backdrop" id="planModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="planTitle">
@@ -365,6 +361,18 @@
     </div>
   </div>
 
+  <!-- MODAL: BIENVENIDA (solo primera vez) -->
+  <div class="modal-backdrop" id="welcomeModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="modal-head"><h3 id="welcomeTitle">👋 Bienvenido a Entrenador</h3></div>
+      <p class="muted" style="margin:0 0 14px;line-height:1.5">Elige cómo empezar. Todo se guarda solo en este teléfono, sin cuenta.</p>
+      <div style="display:grid;gap:10px">
+        <button class="menu-btn" data-action="welcome-example"><span class="menu-ico">👀</span><span>Ver el ejemplo<small>Datos de muestra para explorar (puedes borrarlos luego)</small></span></button>
+        <button class="menu-btn" data-action="welcome-empty"><span class="menu-ico">🧹</span><span>Empezar vacío<small>Sin jugadores ni sesiones (la biblioteca de ejercicios se queda)</small></span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: REGISTRO POSTERIOR DE PARTIDO (sin reloj) -->
   <div class="modal-backdrop" id="retroModal" hidden>
     <div class="modal-sheet tall" role="dialog" aria-modal="true" aria-labelledby="retroTitle">
@@ -372,7 +380,7 @@
         <h3 id="retroTitle">📋 Registro del partido (sin hora)</h3>
         <button class="icon-btn light" data-action="close-modal" data-target="retroModal" aria-label="Cerrar">✕</button>
       </div>
-      <p class="muted small" style="margin-bottom:12px">Para cuando no pudiste apuntarlo en el momento: escribe los **totales que faltan** por jugador. Lo que ya hayas anotado en vivo se suma; no hace falta repetirlo.</p>
+      <p class="muted small" style="margin-bottom:12px">Para cuando no pudiste apuntarlo en el momento: escribe aquí **solo lo que falta** por jugador. Estos totales se suman a lo ya anotado en vivo, así que no repitas lo que ya registraste en directo.</p>
       <div class="retro-score">
         <label>Nosotros<input id="retroScoreFor" type="number" min="0" inputmode="numeric"></label>
         <span class="live-vs" style="color:var(--blue-dark)">—</span>
@@ -425,12 +433,14 @@
         <button class="live-exit" data-action="live-exit" aria-label="Salir del entrenamiento">✕ Salir</button>
       </span>
     </div>
+    <span class="sr-only" id="liveAnnouncer" aria-live="polite"></span>
     <div class="live-count" id="liveCount">Ejercicio 1 de 4</div>
     <div class="live-name" id="liveName">—</div>
     <div class="live-time" id="liveTime">10:00</div>
     <div class="live-bar-track"><div class="live-bar-fill" id="liveBarFill"></div></div>
     <p class="live-note" id="liveNote"></p>
     <div id="liveBoardMini" class="live-board-mini" hidden></div>
+    <ol class="live-steps" id="liveSteps" hidden></ol>
     <div class="live-btns">
       <button class="live-btn ghost" data-action="live-prev">‹ Anterior</button>
       <button class="live-btn main" id="livePauseBtn" data-action="live-pause">▶ Empezar</button>
@@ -446,7 +456,7 @@
   <input type="file" id="logoFile" accept="image/*" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=33"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -459,10 +469,10 @@
         }
         return;
       }
-      if (sessionStorage.getItem('entrenador_rescue_v24')) return;
-      sessionStorage.setItem('entrenador_rescue_v24', '1');
+      if (sessionStorage.getItem('entrenador_rescue')) return;
+      sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=24' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=33' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

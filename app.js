@@ -5,7 +5,7 @@
 const LS_KEY = 'entrenador_local_v1';
 const CATS = ['Calentamiento', 'Táctico', 'Físico'];
 const SPORTS = ['Fútbol', 'Fútbol sala', 'Baloncesto', 'Balonmano', 'Voleibol'];
-const POSITIONS = ['Portero', 'Extremo', 'Lateral', 'Central', 'Pivote'];
+const POSITIONS = ['Portero', 'Extremo', 'Extremo izq.', 'Extremo der.', 'Lateral', 'Lateral izq.', 'Lateral der.', 'Central', 'Pivote'];
 const DEF_ROLES = [
   { id: 'avanzado', label: 'Avanzado' },
   { id: 'dos', label: 'De dos' },
@@ -31,7 +31,7 @@ const OBJECTIVES = [
   { id: 'tiro', name: 'Tiro exterior', icon: '🎯', focus: 'tactico', drills: ['h18', 'h3', 'h17', 'h16'], tip: 'Concurso de tiro por equipos desde 9 m tras finta: cuenta aciertos y premia el tiro en suspensión.' },
   { id: 'portero', name: 'Portero', icon: '🧤', focus: 'porteros', drills: ['h4', 'h13', 'h3'], tip: 'Series específicas desde extremo y 6 m apuntando el % de paradas del portero.' },
   { id: 'posesion', name: 'Posesión sin pérdidas', icon: '🔁', focus: 'tactico', drills: ['h14', 'h2', 'h15', 'h7'], tip: 'Partido con máximo 3 botes y objetivo de 8 pases seguidos antes de tirar.' },
-  { id: 'pivote', name: 'Juego con pivote', icon: '🔒', focus: 'tactico', drills: ['h12', 'h9', 'h15'], tip: 'Bloqueos y continuaciones: el pivote toca balón en cada ataque o se repite la jugada.' },
+  { id: 'pivote', name: 'Juego con pivote', icon: '🔒', focus: 'tactico', drills: ['h12', 'h9', 'h15'], tip: 'Bloqueos con el tronco firme y continuaciones: el pivote toca balón en cada ataque o se repite la jugada.' },
   { id: 'extremo', name: 'Extremos', icon: '↗️', focus: 'tactico', drills: ['h13', 'h11', 'h17'], tip: 'Finalización desde el ángulo: en el partido condicionado, el gol de extremo vale doble.' },
   { id: 'fisico', name: 'Forma física', icon: '💪', focus: 'fisico', drills: ['h16', 'h22', 'h19', 'h8'], tip: 'Partido continuo 3×3 minutos con superioridad para forzar ritmo alto sostenido.' },
 ];
@@ -179,14 +179,14 @@ function handballExtraSeed() {
     D('h23', 'Defensa 4-2: dos avanzados y ayudas', 'Táctico', 15, 'Alta', 'Petos, balones y portería', 'Presionar a dos con el balón y cerrar las líneas de pase al pivote', ['defensa 4-2', 'presión'],
       ['Dos defensores avanzados salen a los laterales con balón.', 'Los intermedios cierran la línea de pase al pivote sin perder al extremo.', 'Al recibir el pivote entre líneas, cae el compañero más cercano a ayudar.', 'Tras robo, primer pase largo y contraataque; si no, repliegue ordenado.'],
       [['jugador', 95, 34, 'P'], ['jugador', 38, 16, 1], ['jugador', 38, 52, 2], ['jugador', 58, 24, 3], ['jugador', 58, 44, 4], ['jugador', 74, 24, 5], ['jugador', 74, 44, 6], ['rival', 20, 16, 1], ['rival', 22, 52, 2], ['rival', 34, 34, 3], ['balon', 28, 30]]),
-    D('h24', 'Defensa 3-3: tres líneas de presión', 'Táctico', 15, 'Alta', 'Petos, balones y portería', 'Presionar en tres líneas con ayudas escalonadas y saltos coordinados', ['defensa 3-3', 'presión'],
-      ['Tres defensores avanzados presionan a los tres primeros pases.', 'La segunda línea no salta a la vez: uno sale y otro cubre.', 'El último hombre protege el centro y habla con el portero.', 'Cambiar quién salta en cada repetición para no ser previsibles.'],
-      [['jugador', 95, 34, 'P'], ['jugador', 36, 14, 1], ['jugador', 36, 34, 2], ['jugador', 36, 54, 3], ['jugador', 56, 24, 4], ['jugador', 56, 44, 5], ['jugador', 74, 34, 6], ['rival', 20, 16, 1], ['rival', 22, 34, 2], ['rival', 20, 52, 3], ['balon', 27, 28]]),
+    D('h24', 'Defensa 3-3: dos líneas y ayudas', 'Táctico', 15, 'Alta', 'Petos, balones y portería', 'Tres avanzados presionan y tres de atrás cubren con ayudas escalonadas', ['defensa 3-3', 'presión'],
+      ['Tres defensores avanzados presionan a los tres primeros pases.', 'Los tres de atrás no saltan a la vez: uno sale y los otros cubren.', 'El último hombre protege el centro y habla con el portero.', 'Cambiar quién salta en cada repetición para no ser previsibles.'],
+      [['jugador', 95, 34, 'P'], ['jugador', 36, 14, 1], ['jugador', 36, 34, 2], ['jugador', 36, 54, 3], ['jugador', 64, 20, 4], ['jugador', 64, 48, 5], ['jugador', 74, 34, 6], ['rival', 20, 16, 1], ['rival', 22, 34, 2], ['rival', 20, 52, 3], ['balon', 27, 28]]),
   ];
 }
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
-  const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'infantil', h24: 'infantil' };
+  const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
   (list || []).forEach((d) => { if (minMap[d.id]) d.levels = from(minMap[d.id]); });
 }
 function applyHandballPositions(list) {
@@ -370,18 +370,24 @@ function seed() {
       { id: 'fx2', date: addDaysISO(today, 5), rival: 'C.D. Rival', home: false, result: '', time: '11:00', place: 'Pabellón del rival', scout: 'Su lateral izquierdo tira mucho desde 9 m.' },
     ],
     attendance: { 's-ayer': attYesterday, 's-ayer-juv': attJuvYesterday },
-    meta: { lastBackupAt: null, hbAdded: true },
+    meta: { lastBackupAt: null, hbAdded: true, onboarded: false },
     settings: { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false },
   };
 }
 
 /* ---------------- Persistencia local ---------------- */
 /* Migración suave: añade campos nuevos sin borrar los datos guardados. */
-function validDateStr(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+function validDateStr(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
 function sanitizeItems(arr) {
   if (!Array.isArray(arr)) return [];
   return arr.filter((it) => it && typeof it === 'object').map((it) => ({
     ...it,
+    id: it.id || uid('i'),
     drillId: String(it.drillId || ''),
     name: String(it.name || 'Ejercicio'),
     cat: CATS.includes(it.cat) ? it.cat : 'Táctico',
@@ -392,10 +398,13 @@ function sanitizeItems(arr) {
   }));
 }
 function migrateState(st) {
+  ['teams', 'drills', 'players', 'sessions', 'templates', 'fixtures'].forEach((c) => {
+    if (Array.isArray(st[c])) st[c] = st[c].filter((x) => x && typeof x === 'object');
+  });
   st.teams = (Array.isArray(st.teams) && st.teams.length) ? st.teams : [{ id: 't1', name: 'Primer equipo', logo: null, playerColor: '#0B845F', playerColor2: '#B7E733', gkColor: '#F59E0B', pattern: 'lisa' }];
   st.teams.forEach((t) => {
     if (t.logo === undefined) t.logo = null;
-    if (t.logo && !/^data:image\/(png|jpe?g|webp);base64,/i.test(t.logo)) t.logo = null;
+    if (t.logo && (t.logo.length > 400000 || !/^data:image\/(png|jpe?g|webp);base64,/i.test(t.logo))) t.logo = null;
     if (!t.playerColor) t.playerColor = '#0B845F';
     if (!t.playerColor2) t.playerColor2 = '#B7E733';
     if (!t.gkColor) t.gkColor = '#F59E0B';
@@ -404,6 +413,18 @@ function migrateState(st) {
     if (t.plan === undefined) t.plan = null;
   });
   if (!st.teams.some((t) => t.id === st.currentTeamId)) st.currentTeamId = st.teams[0].id;
+  /* IDs únicos ANTES de sanear referencias, remapeando claves de asistencia si una sesión cambia de id */
+  ['teams', 'drills', 'players', 'sessions', 'templates', 'fixtures'].forEach((coll) => {
+    const seen = new Set();
+    (st[coll] || []).forEach((x) => {
+      if (!x.id || seen.has(x.id)) {
+        const oldId = x.id;
+        x.id = uid(coll[0]);
+        if (coll === 'sessions' && oldId && st.attendance && st.attendance[oldId] && !st.attendance[x.id]) st.attendance[x.id] = st.attendance[oldId];
+      }
+      seen.add(x.id);
+    });
+  });
   (st.players || []).forEach((p) => { if (!p.teamId) p.teamId = st.teams[0].id; if (p.notes === undefined) p.notes = ''; });
   (st.sessions || []).forEach((s) => {
     if (!s.teamId) s.teamId = st.teams[0].id;
@@ -448,7 +469,7 @@ function migrateState(st) {
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
   st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false }, st.settings || {});
   st.templates = Array.isArray(st.templates) ? st.templates : [];
-  st.attendance = st.attendance || {};
+  if (!st.attendance || typeof st.attendance !== 'object' || Array.isArray(st.attendance)) st.attendance = {};
   st.meta = st.meta || { lastBackupAt: null };
   if (!st.meta.hbAdded) {
     const have = new Set((st.drills || []).map((d) => d.id));
@@ -471,6 +492,7 @@ function migrateState(st) {
     st.meta.hb2Added = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
+  if (st.meta.onboarded === undefined) st.meta.onboarded = true;
   st.templates.forEach((t) => { t.items = sanitizeItems(t.items); if (!t.name) t.name = 'Plantilla'; });
   ['teams', 'drills', 'players', 'sessions', 'templates', 'fixtures'].forEach((coll) => {
     const seen = new Set();
@@ -480,12 +502,28 @@ function migrateState(st) {
       seen.add(x.id);
     });
   });
+  const teamIds = new Set(st.teams.map((t) => t.id));
+  st.players.forEach((p) => { if (p.teamId && !teamIds.has(p.teamId)) p.teamId = st.teams[0].id; });
+  st.sessions.forEach((s) => { if (s.teamId && !teamIds.has(s.teamId)) s.teamId = st.teams[0].id; });
+  st.templates.forEach((t) => { if (t.teamId && !teamIds.has(t.teamId)) t.teamId = st.teams[0].id; });
   const sessSeen = new Set();
   st.sessions = (st.sessions || []).filter((s) => {
     const k = s.date + '|' + s.teamId;
-    if (sessSeen.has(k)) { delete st.attendance[s.id]; return false; }
+    if (sessSeen.has(k)) {
+      delete st.attendance[s.id];
+      st.meta.droppedSessions = st.meta.droppedSessions || [];
+      st.meta.droppedSessions.push(s);
+      if (st.meta.droppedSessions.length > 5) st.meta.droppedSessions = st.meta.droppedSessions.slice(-5);
+      return false;
+    }
     sessSeen.add(k);
     return true;
+  });
+  const playerIds = new Set(st.players.map((p) => p.id));
+  const sessionIds = new Set(st.sessions.map((s) => s.id));
+  Object.keys(st.attendance).forEach((sid) => {
+    if (!sessionIds.has(sid)) { delete st.attendance[sid]; return; }
+    Object.keys(st.attendance[sid]).forEach((pid) => { if (!playerIds.has(pid)) delete st.attendance[sid][pid]; });
   });
   Object.keys(st.attendance).forEach((sid) => {
     const rec = st.attendance[sid];
@@ -500,7 +538,7 @@ function emptyState(keepSettings) {
     currentTeamId: 't1',
     drills: [], players: [], sessions: [], templates: [], fixtures: [],
     attendance: {},
-    meta: { lastBackupAt: null, hbAdded: true, posAdded: true, levelsAdded: true, hb2Added: true, shapesV2: true },
+    meta: { lastBackupAt: null, hbAdded: true, posAdded: true, levelsAdded: true, hb2Added: true, shapesV2: true, onboarded: true },
     settings: keepSettings || { liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: true, installDismissed: false, gyro: false },
   };
 }
@@ -515,7 +553,11 @@ function loadState() {
   } catch (_) {
     try {
       const rawBad = localStorage.getItem(LS_KEY);
-      if (rawBad) localStorage.setItem(LS_KEY + '_corrupto_' + Date.now(), rawBad);
+      if (rawBad) {
+        localStorage.setItem(LS_KEY + '_corrupto_' + Date.now(), rawBad);
+        const corruptKeys = Object.keys(localStorage).filter((k) => k.startsWith(LS_KEY + '_corrupto_')).sort();
+        while (corruptKeys.length > 2) localStorage.removeItem(corruptKeys.shift());
+      }
     } catch (e) {}
     const s = migrateState(seed());
     try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch (e) {}
@@ -599,14 +641,14 @@ function matchPlayerAgg(s, pid) {
     else if (sh.outcome === 'fallo') { a.f++; a.shots++; }
     else if (sh.outcome === 'parada') { a.p++; a.shots++; }
     else if (sh.outcome === 'perdida') a.pe++;
-    else if (sh.outcome === 'siete') { a.si++; a.shots++; }
+    else if (sh.outcome === 'siete') { a.si++; }
   });
   const t = (st.totals && st.totals[pid]) || {};
   a.g += t.g || 0; a.f += t.f || 0; a.pe += t.pe || 0; a.si += t.si || 0; a.excl += t.excl || 0;
   a.ast += t.ast || 0; a.rob += t.rob || 0;
   if (st.assistTotals) a.ast += st.assistTotals[pid] || 0;
   if (st.steals) a.rob += st.steals[pid] || 0;
-  a.shots += (t.g || 0) + (t.f || 0) + (t.p || 0) + (t.si || 0);
+  a.shots += (t.g || 0) + (t.f || 0) + (t.p || 0);
   if (st.excl) a.excl += st.excl[pid] || 0;
   if (st.gk && st.gk[pid]) { a.gkS = st.gk[pid].saves || 0; a.gkA = st.gk[pid].against || 0; }
   return a;
@@ -673,7 +715,7 @@ function getDues() {
   if (!state.meta.lastBackupAt)
     dues.push({ icon: '⭳', text: 'Aún no has hecho copia de seguridad. Tus datos solo viven en este teléfono.', tab: 'equipo' });
   else if (Date.now() - new Date(state.meta.lastBackupAt).getTime() > 45 * 24 * 60 * 60 * 1000)
-    dues.push({ icon: '⭳', text: 'Hace más de un mes que no haces copia de seguridad.', tab: 'equipo' });
+    dues.push({ icon: '⭳', text: 'Hace más de 45 días que no haces copia de seguridad.', tab: 'equipo' });
   teamPlayers().forEach((p) => {
     const pct = playerAttendancePct(p.id);
     if (pct !== null && pct < 70) dues.push({ icon: '!', text: `${p.name} lleva solo ${pct}% de asistencia. Habla con él/ella.`, tab: 'equipo' });
@@ -797,6 +839,7 @@ function renderSessions() {
       ${s.kind === 'partido' && s.match ? `<span class="meta-chip">🤾 Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
       ${currentTeam().level ? `<span class="meta-chip">Nivel <strong>${esc((LEVELS.find((l) => l.id === currentTeam().level) || {}).name || '')}</strong></span>` : ''}
     </div>
+    ${state.settings.liveTimer && s.items.length ? `<div style="margin-top:10px"><button class="btn-primary" data-action="start-live">▶ Entrenar ahora</button></div>` : ''}
     ${s.kind === 'partido' ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost btn-small" data-action="open-squad">👥 Convocatoria (${(s.match && s.match.called || []).length} jugadores)</button><button class="btn-ghost btn-small" data-action="open-retro">📋 Registro posterior (sin hora)</button></div>` : ''}
     <div class="status-row" role="group" aria-label="Estado de la sesión">
       ${STATUSES.map((st) => `<button class="status-btn ${s.status === st ? 'on' : ''}" data-action="session-status" data-status="${st}" aria-pressed="${s.status === st}">${STATUS_LABEL[st]}</button>`).join('')}
@@ -825,6 +868,7 @@ function renderSessions() {
     <div class="session-actions">
       <button class="btn-ghost grow" data-action="open-copy">Copiar de otro día / plantilla</button>
       <button class="btn-ghost grow" data-action="save-template">Guardar como plantilla</button>
+      <button class="btn-ghost" data-action="share-session">📤 Compartir</button>
       <button class="btn-ghost" data-action="print-session">🖨 Imprimir</button>
     </div>
     <div class="session-actions">
@@ -936,6 +980,69 @@ function renderPlan() {
   </div>`;
 }
 
+/* ---------------- Página de inicio (menú principal) ---------------- */
+function renderHome() {
+  const box = $('#homeBox');
+  if (!box) return;
+  const t = currentTeam();
+  const lvl = (LEVELS.find((l) => l.id === t.level) || {}).name || '';
+  const s = sessionByDate(currentDate);
+  const dues = getDues();
+  const obj = t.plan && OBJECTIVES.find((o) => o.id === t.plan.objectiveId);
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Buenos días' : (h < 20 ? 'Buenas tardes' : 'Buenas noches');
+  box.innerHTML = `
+    <div class="card home-hero" style="margin-bottom:14px">
+      <div class="home-greet">${greet} 👋</div>
+      <p class="muted small" style="color:#dceBFF;margin:5px 0 0">${esc(t.name)}${lvl ? ' · Nivel ' + esc(lvl) : ''} · ${esc(fmtLong(currentDate))}</p>
+      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')} · ${s.items.length} ejercicios · ${sessionTotal(s)} min</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          ${state.settings.liveTimer && s.items.length ? '<button class="btn-primary btn-small" data-action="start-live">▶ Entrenar ahora</button>' : ''}
+          <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="sesiones">Ver sesión</button>
+          <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard">✅ Asistencia</button>
+        </div>`
+      : `<div class="home-today"><b>Hoy aún no hay sesión</b><span>Crea el entreno o genera uno en un toque.</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn-primary btn-small" data-action="quick-new-session">➕ Nueva sesión</button>
+          <button class="btn-ghost btn-small" data-action="quick-generator">✨ Generar</button>
+        </div>`}
+    </div>
+    ${dues.length ? `<div class="card" style="margin-bottom:14px"><b>📌 Pendientes (${dues.length})</b>${dues.slice(0, 3).map((d) => `<button class="home-due" data-action="menu-goto" data-tab="${esc(d.tab)}"><span>${esc(d.icon)}</span><span>${esc(d.text)}</span><span class="chev">›</span></button>`).join('')}</div>` : ''}
+    ${obj ? `<div class="card" style="margin-bottom:14px;border-top:5px solid var(--accent-dark)"><b>🎯 Objetivo: ${esc(obj.name)}</b><p class="muted small" style="margin:6px 0 0;line-height:1.5">${esc(obj.tip)}</p></div>` : ''}
+    <div class="menu-section" style="margin-top:2px">Ir a</div>
+    <div class="menu-main-grid">
+      <button class="menu-btn" data-action="menu-goto" data-tab="sesiones"><span class="menu-ico">📅</span><span>Hoy</span></button>
+      <button class="menu-btn" data-action="menu-goto" data-tab="ejercicios"><span class="menu-ico">🏋️</span><span>Ejercicios</span></button>
+      <button class="menu-btn" data-action="menu-goto" data-tab="equipo"><span class="menu-ico">👥</span><span>Equipo</span></button>
+      <button class="menu-btn" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard"><span class="menu-ico">✅</span><span>Asistencia</span></button>
+    </div>
+    <div class="menu-section">Acciones</div>
+    <div class="menu-actions-grid">
+      <button class="menu-act" data-action="quick-new-session"><span class="menu-ico">➕</span><span>Nueva</span></button>
+      <button class="menu-act" data-action="quick-generator"><span class="menu-ico">✨</span><span>Generar</span></button>
+      <button class="menu-act" data-action="quick-board"><span class="menu-ico">✏️</span><span>Pizarra</span></button>
+      <button class="menu-act" data-action="quick-retro"><span class="menu-ico">📋</span><span>Partido</span></button>
+      <button class="menu-act" data-action="quick-export"><span class="menu-ico">⭳</span><span>Copia</span></button>
+      <button class="menu-act" data-action="quick-settings"><span class="menu-ico">⚙️</span><span>Ajustes</span></button>
+    </div>
+    <div class="menu-section">Sesiones</div>
+    <div class="menu-links2">
+      <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#loadBox">📊 Semana</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#planBox">🎯 Objetivo</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#templatesBox">▦ Plantillas</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#sessionBox">📅 Sesión</button>
+    </div>
+    <div class="menu-section">Equipo</div>
+    <div class="menu-links2">
+      <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#rosterCard">👥 Jugadores</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#teamMonthlyCard">🗓 Mes</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#fixturesCard">🤾 Partidos</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#teamStatsCard">📊 Datos</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#backupCard">⭳ Copia</button>
+      <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard">✅ Asistencia</button>
+    </div>`;
+}
+
 /* ---------------- Plantillas ---------------- */
 function renderTemplates() {
   const box = $('#templatesBox');
@@ -1005,6 +1112,8 @@ function renderKitMarkers() {
   if (m1) { m1.style.left = s + '%'; m1.style.top = (100 - v) + '%'; }
   const m2 = $('#kpHueMarker');
   if (m2) { m2.style.left = '50%'; m2.style.top = (h / 360 * 100) + '%'; }
+  const hueEl = $('#kpHue');
+  if (hueEl) hueEl.setAttribute('aria-valuenow', String(Math.round(h)));
 }
 function kitApplyLive() {
   if (!kitPickerState) return;
@@ -1269,7 +1378,7 @@ function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX
     return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" class="arrow-hit" data-arrow="${a.id}"/>` +
       `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${sel ? '#DC2626' : c[1]}" stroke-width="${sel ? 1.6 : (a.kind === 'tiro' ? 1.1 : 0.8)}" ${sel ? '' : c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
   }).join('');
-  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="img" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
+  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="group" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
 }
 function boardPushHistory() {
   boardState.dirty = true;
@@ -1630,8 +1739,8 @@ function renderTeam() {
       <div id="kitPicker" class="kit-picker" hidden>
         <div class="kp-head"><b id="kpTitle">Color</b><input class="kp-hex" id="kpHex" value="#000000" maxlength="7" aria-label="Código hexadecimal del color"></div>
         <div class="kp-body">
-          <div class="kp-sv" id="kpSv" tabindex="0" role="slider" aria-label="Saturación y brillo del color"><div class="kp-sv-marker" id="kpSvMarker"></div></div>
-          <div class="kp-hue" id="kpHue" tabindex="0" role="slider" aria-label="Tono del color"><div class="kp-hue-marker" id="kpHueMarker"></div></div>
+          <div class="kp-sv" id="kpSv" tabindex="0" role="group" aria-label="Saturación y brillo del color. Flechas para ajustar."><div class="kp-sv-marker" id="kpSvMarker"></div></div>
+          <div class="kp-hue" id="kpHue" tabindex="0" role="slider" aria-label="Tono del color" aria-valuemin="0" aria-valuemax="360" aria-valuenow="220" aria-orientation="vertical"><div class="kp-hue-marker" id="kpHueMarker"></div></div>
         </div>
         <div class="kp-swatches">
           ${['#0B2447', '#1D6FB8', '#0B845F', '#DC2626', '#FF8A3D', '#FACC15', '#FFFFFF', '#111827', '#7C3AED', '#EC4899'].map((c) => `<button type="button" class="kp-preset" data-action="kit-preset" data-color="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}
@@ -1680,7 +1789,7 @@ function renderTeam() {
 }
 
 /* ---------------- Render general ---------------- */
-function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderSessions(); renderTemplates(); renderDrills(); renderTeam(); renderTeamSelectors(); }
+function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderDrills(); renderTeam(); renderTeamSelectors(); }
 
 function switchTab(tab) {
   if (recognition && dictating) { try { recognition.stop(); } catch (e) {} dictating = false; }
@@ -1721,6 +1830,8 @@ function openModal(id) {
   const el = document.getElementById(id);
   if (el.hidden) lastFocusedEl = document.activeElement;
   el.hidden = false;
+  const f = el.querySelector('button,input,select,textarea,[tabindex="0"]');
+  if (f) setTimeout(() => { try { f.focus(); } catch (e) {} }, 30);
 }
 function closeModal(id) {
   if (shouldBlockClose(id)) return false;
@@ -1978,82 +2089,6 @@ function applyTheme() {
   }
   document.documentElement.classList.toggle('dark', dark);
 }
-const MENU_SUBS = {
-  sesiones: {
-    title: '📅 Sesiones',
-    items: [
-      { icon: '▶️', label: 'Hoy', tab: 'sesiones' },
-      { icon: '📅', label: 'Sesión', tab: 'sesiones', target: '#sessionBox' },
-      { icon: '📊', label: 'Semana', tab: 'sesiones', target: '#loadBox' },
-      { icon: '🎯', label: 'Objetivo', tab: 'sesiones', target: '#planBox' },
-      { icon: '▦', label: 'Plantillas', tab: 'sesiones', target: '#templatesBox' },
-    ],
-  },
-  ejercicios: {
-    title: '🏋️ Ejercicios',
-    items: [
-      { icon: '📋', label: 'Todos', tab: 'ejercicios', cat: 'Todos' },
-      { icon: '★', label: 'Favoritos', tab: 'ejercicios', cat: '★ Favoritos' },
-      { icon: '☀️', label: 'Calentamiento', tab: 'ejercicios', cat: 'Calentamiento' },
-      { icon: '🎯', label: 'Táctico', tab: 'ejercicios', cat: 'Táctico' },
-      { icon: '💪', label: 'Físico', tab: 'ejercicios', cat: 'Físico' },
-      { icon: '📤', label: 'Compartir', do: 'share-drills' },
-      { icon: '📥', label: 'Importar', do: 'import-drills' },
-    ],
-  },
-  equipo: {
-    title: '👥 Equipo',
-    items: [
-      { icon: '✅', label: 'Asistencia', tab: 'equipo', target: '#attendanceCard' },
-      { icon: '👥', label: 'Jugadores', tab: 'equipo', target: '#rosterCard' },
-      { icon: '🎨', label: 'Personalizar', tab: 'equipo', target: '#customCard' },
-      { icon: '🗓', label: 'Mes', tab: 'equipo', target: '#teamMonthlyCard' },
-      { icon: '🤾', label: 'Partidos', tab: 'equipo', target: '#fixturesCard' },
-      { icon: '📊', label: 'Datos', tab: 'equipo', target: '#teamStatsCard' },
-      { icon: '⭳', label: 'Copia', tab: 'equipo', target: '#backupCard' },
-    ],
-  },
-};
-function renderMenuRoot() {
-  const box = $('#menuContent');
-  if (!box) return;
-  box.innerHTML = `
-    <div class="menu-section">Ir a</div>
-    <div class="menu-main-grid" style="grid-template-columns:1fr">
-      <button class="menu-btn" data-action="menu-open-sub" data-sub="sesiones"><span class="menu-ico">📅</span><span>Hoy</span><span class="menu-big-chev">›</span></button>
-      <button class="menu-btn" data-action="menu-open-sub" data-sub="ejercicios"><span class="menu-ico">🏋️</span><span>Ejercicios</span><span class="menu-big-chev">›</span></button>
-      <button class="menu-btn" data-action="menu-open-sub" data-sub="equipo"><span class="menu-ico">👥</span><span>Equipo</span><span class="menu-big-chev">›</span></button>
-    </div>
-    <div class="menu-section">Acciones</div>
-    <div class="menu-actions-grid">
-      <button class="menu-act" data-action="quick-new-session"><span class="menu-ico">➕</span><span>Nueva</span></button>
-      <button class="menu-act" data-action="quick-generator"><span class="menu-ico">✨</span><span>Generar</span></button>
-      <button class="menu-act" data-action="quick-board"><span class="menu-ico">✏️</span><span>Pizarra</span></button>
-      <button class="menu-act" data-action="quick-retro"><span class="menu-ico">📋</span><span>Partido</span></button>
-      <button class="menu-act" data-action="quick-export"><span class="menu-ico">⭳</span><span>Copia</span></button>
-      <button class="menu-act" data-action="quick-settings"><span class="menu-ico">⚙️</span><span>Ajustes</span></button>
-    </div>`;
-}
-function renderMenuSub(name) {
-  const box = $('#menuContent');
-  const sub = MENU_SUBS[name];
-  if (!box || !sub) return;
-  box.innerHTML = `<button class="menu-back" data-action="menu-back">‹ Volver</button>
-    <div class="menu-sub-title">${esc(sub.title)}</div>` +
-    sub.items.map((it) => {
-      if (it.cat) return `<button class="menu-sub-item" data-action="menu-goto-filter" data-tab="${it.tab}" data-cat="${esc(it.cat)}"><span class="menu-ico">${it.icon}</span><span>${esc(it.label)}</span><span class="menu-chev">›</span></button>`;
-      if (it.do) return `<button class="menu-sub-item" data-action="menu-sub-action" data-do="${esc(it.do)}"><span class="menu-ico">${it.icon}</span><span>${esc(it.label)}</span><span class="menu-chev">›</span></button>`;
-      return `<button class="menu-sub-item" data-action="menu-goto" data-tab="${esc(it.tab)}" ${it.target ? `data-target="${esc(it.target)}"` : ''}><span class="menu-ico">${it.icon}</span><span>${esc(it.label)}</span><span class="menu-chev">›</span></button>`;
-    }).join('');
-}
-function openMenu() {
-  const t = currentTeam();
-  const lvl = (LEVELS.find((l) => l.id === t.level) || {}).name || '';
-  const info = $('#menuTeamInfo');
-  if (info) info.textContent = `${t.name}${lvl ? ' · Nivel ' + lvl : ''} · ${state.drills.length} ejercicios · ${teamPlayers().length} jugadores`;
-  renderMenuRoot();
-  openModal('menuModal');
-}
 function applyTextSize() {
   document.documentElement.classList.toggle('text-lg', state.settings.textSize === 'grande');
 }
@@ -2124,6 +2159,14 @@ function renderLive() {
     mini.innerHTML = hasBoard ? boardSVG(bd.sport, bd.pieces, null, bd.arrows) : '';
     mini.hidden = !hasBoard;
   }
+  const stepsEl = $('#liveSteps');
+  if (stepsEl) {
+    const st = (drillById(it.drillId) || {}).steps || [];
+    stepsEl.innerHTML = st.map((x) => `<li>${esc(x)}</li>`).join('');
+    stepsEl.hidden = !st.length;
+  }
+  const ann = $('#liveAnnouncer');
+  if (ann) ann.textContent = `Ejercicio ${live.index + 1} de ${s.items.length}: ${(drillById(it.drillId) || {}).name || it.name}`;
   $('#livePauseBtn').textContent = live.running ? '⏸ Pausa' : (live.remaining < live.totalSec ? '▶ Seguir' : '▶ Empezar');
   $('#liveList').innerHTML = s.items.map((x, i) =>
     `<button class="live-item ${i === live.index ? 'current' : ''} ${i < live.index ? 'done' : ''}" data-action="live-jump" data-idx="${i}"><span>${i < live.index ? '✓' : (i + 1) + '.'}</span><span style="flex:1">${esc((drillById(x.drillId) || {}).name || x.name)}</span><span>${esc(x.minutes)} min</span></button>`).join('');
@@ -2206,8 +2249,11 @@ function toggleLivePause() {
   renderLive();
 }
 function requestWakeLock() {
-  if (!('wakeLock' in navigator)) return;
-  navigator.wakeLock.request('screen').then((w) => { liveWakeLock = w; }).catch(() => {});
+  if (!('wakeLock' in navigator) || (liveWakeLock && !liveWakeLock.released)) return;
+  navigator.wakeLock.request('screen').then((w) => {
+    liveWakeLock = w;
+    if (w.addEventListener) w.addEventListener('release', () => { if (liveWakeLock === w) liveWakeLock = null; });
+  }).catch(() => {});
 }
 function startLive() {
   resumeAudio();
@@ -2232,7 +2278,15 @@ function finishLive(completed) {
   live = null;
   if (wasCompleted && s) { s.status = 'completada'; save(); }
   renderAll();
-  if (wasCompleted) toast('¡Sesión completada! 🎉');
+  if (wasCompleted) {
+    const cierre = prompt('Cierre de la sesión (qué funcionó, incidencias, carga percibida 1-5):');
+    if (cierre && cierre.trim() && s) {
+      s.notes = (s.notes ? s.notes.trim() + '\n' : '') + '✓ Cierre: ' + cierre.trim();
+      save();
+      renderSessions();
+    }
+    toast('¡Sesión completada! 🎉');
+  }
 }
 
 /* ---------------- Marcador en vivo (solo partidos) ---------------- */
@@ -2356,7 +2410,7 @@ function liveRegisterOutcome(outcome) {
   const s = sessionById(live.sessionId);
   if (!s) return;
   const st = matchStats(s);
-  st.shots.push({ pid: live.pendingShot.pid, type: live.pendingShot.type, situation: live.shotSituation || 'Posicional', x: live.pendingShot.x, y: live.pendingShot.y, outcome });
+  st.shots.push({ pid: live.pendingShot.pid, type: live.pendingShot.type, situation: live.pendingShot.situation || 'Posicional', x: live.pendingShot.x, y: live.pendingShot.y, outcome });
   if (outcome === 'gol') st.scoreFor++;
   syncMatchResult(s);
   live.pendingShot = null;
@@ -2484,7 +2538,7 @@ function matchClockTick() {
   if (!live || !live.matchClock) return;
   const mc = live.matchClock;
   mc.remaining = Math.max(0, (mc.endAt - Date.now()) / 1000);
-  if (live.exclusions) {
+  if (live.exclusions && (mc.period === '1' || mc.period === '2')) {
     let expiredAny = false;
     Object.entries(live.exclusions).forEach(([pid, rem]) => {
       const nr = rem - 0.2;
@@ -2550,7 +2604,7 @@ function openRetro() {
   const fld = (pid, f, label) => `<label>${label}<input class="retro-input" data-retro="${pid}" data-field="${f}" type="number" min="0" inputmode="numeric" value="${(st.totals[pid] || {})[f] || 0}"></label>`;
   // (retro inputs ya llevan inputmode numeric)
   $('#retroList').innerHTML = players.map((p) =>
-    `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">${esc(p.name)}</span>${fld(p.id, 'g', 'Goles')}${fld(p.id, 'f', 'Fallos')}${fld(p.id, 'pe', 'Pérdidas')}${fld(p.id, 'si', '7m forz.')}${fld(p.id, 'excl', 'Excl.')}${fld(p.id, 'ast', 'Asist.')}${fld(p.id, 'rob', 'Robos')}</div>`).join('')
+    `<div class="retro-row"><span class="avatar" style="width:36px;height:36px;border-radius:11px;font-size:13px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="retro-name">${esc(p.name)}</span>${fld(p.id, 'g', 'Goles')}${fld(p.id, 'f', 'Fallos')}${fld(p.id, 'p', 'Paradas')}${fld(p.id, 'pe', 'Pérdidas')}${fld(p.id, 'si', '7m forz.')}${fld(p.id, 'excl', 'Excl.')}${fld(p.id, 'ast', 'Asist.')}${fld(p.id, 'rob', 'Robos')}</div>`).join('')
     || '<p class="muted small">Sin convocados: elige primero la convocatoria.</p>';
   const gks = players.filter((p) => p.position === 'Portero');
   $('#retroGkList').innerHTML = gks.length ? gks.map((p) => {
@@ -2617,7 +2671,8 @@ function buildPrintSheet(s) {
 
 /* ---------------- Copia de seguridad (descargar / compartir) ---------------- */
 function backupBlobString() {
-  return JSON.stringify(state, null, 2);
+  const copy = { ...state, meta: { ...state.meta, lastBackupAt: new Date().toISOString() } };
+  return JSON.stringify(copy, null, 2);
 }
 function markBackupDone() {
   state.meta.lastBackupAt = new Date().toISOString();
@@ -2803,7 +2858,10 @@ function handleAction(action, el) {
     case 'import-data': importMode = 'full'; $('#importFile').click(); break;
     case 'reset-data':
       if (confirm('¿Restablecer los datos de ejemplo? Se perderá todo lo que hayas guardado.')) {
-        state = seed(); save(); currentDate = todayISO(); expandedDrill = null;
+        const prevState = state;
+        state = migrateState(seed());
+        if (!save()) { state = prevState; save(); toast('Sin espacio para restablecer'); return; }
+        currentDate = todayISO(); expandedDrill = null;
         renderAll(); toast('Datos de ejemplo restablecidos');
       } break;
 
@@ -2912,7 +2970,7 @@ function handleAction(action, el) {
     case 'board-zoom': {
       if (!boardState) break;
       const dir = Number(el.dataset.dir);
-      if (dir === 0) boardState.zoom = 1;
+      if (dir === 0) { boardState.zoom = 1; boardState.panX = 0; boardState.panY = 0; }
       else boardState.zoom = Math.min(2.6, Math.max(1, boardState.zoom + dir * 0.35));
       renderBoard();
       break;
@@ -2957,7 +3015,10 @@ function handleAction(action, el) {
     }
     case 'board-preset': if (boardState) applyBoardPreset(el.dataset.preset); break;
     case 'board-mode':
-      if (boardState) { boardState.mode = el.dataset.mode; boardState.arrowStart = null; renderBoard(); }
+      if (boardState) {
+        if (boardState.arrowStart) boardState.history.pop();
+        boardState.mode = el.dataset.mode; boardState.arrowStart = null; renderBoard();
+      }
       break;
     case 'board-delete':
       if (boardState && boardState.arrowStart) { boardState.arrowStart = null; renderBoard(); }
@@ -3017,16 +3078,20 @@ function handleAction(action, el) {
     }
     case 'live-player-excl': {
       if (!live) break;
+      if (live.exclusions[id]) { toast(((playerById(id) || {}).name || 'Ese jugador') + ' ya está excluido'); break; }
       const sess = sessionById(live.sessionId);
+      let disqualified = false;
       if (sess && sess.kind === 'partido') {
         const st = matchStats(sess);
         st.excl[id] = (st.excl[id] || 0) + 1;
         save();
-        if (st.excl[id] === 3) {
-          toast('⚠️ Tercera exclusión de ' + ((playerById(id) || {}).name || '') + ': descalificación');
+        if (st.excl[id] >= 3) {
+          disqualified = true;
+          toast('⚠️ Tercera exclusión de ' + ((playerById(id) || {}).name || '') + ': descalificación (no vuelve)');
           if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate([220, 80, 220]);
         }
       }
+      if (disqualified) break;
       live.exclusions[id] = 120;
       live.lastShooter = id;
       renderLive();
@@ -3269,7 +3334,6 @@ function handleAction(action, el) {
       closeModal('menuModal');
       handleAction(el.dataset.do, el);
       break;
-    case 'open-menu': openMenu(); break;
     case 'menu-goto': {
       closeModal('menuModal');
       switchTab(el.dataset.tab || 'sesiones');
@@ -3320,9 +3384,46 @@ function handleAction(action, el) {
       toast('Color guardado');
       break;
 
+    case 'welcome-example':
+      state.meta.onboarded = true;
+      save();
+      closeModal('welcomeModal');
+      break;
+    case 'welcome-empty': {
+      const lib = state.drills;
+      const keep = state.settings;
+      state = emptyState(keep);
+      state.drills = lib;
+      state.meta.onboarded = true;
+      save();
+      closeModal('welcomeModal');
+      renderAll();
+      toast('Empezado vacío: añade tu primer jugador en Equipo');
+      break;
+    }
+    case 'goto-asistencia':
+      switchTab('equipo');
+      setTimeout(() => { const n = document.querySelector('#attendanceCard'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      break;
+    case 'share-session': {
+      if (!s) break;
+      const tot = sessionTotal(s);
+      let cur = timeToMins(s.start);
+      const lines = [
+        `📅 ${s.title} — ${fmtLong(s.date)} ${s.start || ''} (${tot} min)`,
+        `Equipo: ${currentTeam().name}`,
+        '',
+        ...s.items.map((it) => { const from = minsToTime(cur); cur += Number(it.minutes || 0); return `${from} · ${(drillById(it.drillId) || {}).name || it.name} (${it.minutes} min)${it.note ? ' — ' + it.note : ''}`; }),
+        s.notes ? `\n📝 ${s.notes}` : null,
+      ].filter((x) => x !== null);
+      shareText('Sesión: ' + s.title, lines.join('\n'));
+      break;
+    }
     case 'reset-empty': {
       if (!confirm('¿Empezar de cero? Se borrarán ejercicios, jugadores, sesiones, equipos y asistencia de este teléfono.\n\nConsejo: exporta antes una copia (Equipo → Exportar copia) por si la necesitas.')) break;
+      const libKeep = state.drills;
       state = emptyState(state.settings);
+      state.drills = libKeep;
       save();
       currentDate = todayISO();
       expandedDrill = null;
@@ -3612,15 +3713,21 @@ document.addEventListener('visibilitychange', () => {
   } else {
     if (!gyroActive) attachGyro();
     if (live) requestWakeLock();
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.getRegistration().then((r) => { if (r) r.update(); }).catch(() => {});
+    }
+    if (typeof handleAccionParam === 'function') handleAccionParam();
   }
 });
 function ensureGyroPermission() {
   if (gyroActive) return;
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then((res) => { if (res === 'granted') attachGyro(); }).catch(() => {});
-  } else {
-    attachGyro();
-  }
+  const reqs = [];
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
+    reqs.push(DeviceOrientationEvent.requestPermission().then((r) => r === 'granted').catch(() => false));
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function')
+    reqs.push(DeviceMotionEvent.requestPermission().then((r) => r === 'granted').catch(() => false));
+  if (!reqs.length) { attachGyro(); return; }
+  Promise.all(reqs).then((res) => { if (res.some(Boolean)) attachGyro(); });
 }
 
 /* Marcador en vivo: tocar la pista registra dónde va el lanzamiento */
@@ -3633,7 +3740,7 @@ $('#liveMatchPanel').addEventListener('click', (e) => {
   const rect = svg.getBoundingClientRect();
   const x = Math.min(97, Math.max(3, ((e.clientX - rect.left) / rect.width) * 100));
   const y = Math.min(64, Math.max(4, ((e.clientY - rect.top) / rect.height) * 68));
-  live.pendingShot = { pid: live.lastShooter, type: live.shotType || 'Suspensión', x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  live.pendingShot = { pid: live.lastShooter, type: live.shotType || 'Suspensión', situation: live.shotSituation || 'Posicional', x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
   renderLive();
 });
 
@@ -3730,6 +3837,10 @@ $('#sessionForm').addEventListener('submit', (e) => {
     s.match = s.kind === 'partido'
       ? { ...(s.match || {}), rival: $('#sessionRival').value.trim(), result: $('#sessionResult').value.trim(), called: (s.match && s.match.called) || [] }
       : null;
+    if (s.match && s.match.stats) {
+      const mm = /^(\d+)\s*-\s*(\d+)$/.exec(s.match.result || '');
+      if (mm) { s.match.stats.scoreFor = Number(mm[1]); s.match.stats.scoreAgainst = Number(mm[2]); }
+    }
     currentDate = sessDate;
     toast('Sesión actualizada');
   } else {
@@ -3746,7 +3857,9 @@ $('#sessionForm').addEventListener('submit', (e) => {
 $('#importFile').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { toast('El archivo es demasiado grande (máx. 3 MB)'); e.target.value = ''; return; }
   const reader = new FileReader();
+  reader.onerror = () => { toast('No se ha podido leer el archivo'); e.target.value = ''; };
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
@@ -3755,7 +3868,7 @@ $('#importFile').addEventListener('change', (e) => {
         if (!Array.isArray(list) || !list.length) throw new Error('sin ejercicios');
         const valid = list.filter((d) => d && typeof d.name === 'string' && Array.isArray(d.steps));
         if (!valid.length) throw new Error('sin ejercicios válidos');
-        if (!confirm(`Se importarán ${valid.length} ejercicios a tu biblioteca (los que ya existan se guardarán como nuevos). ¿Continuar?`)) return;
+        if (!confirm(`Se importarán ${valid.length} ejercicios a tu biblioteca (los que ya existan se guardarán como nuevos). ¿Continuar?`)) { e.target.value = ''; return; }
         valid.forEach((d) => {
           const copy = JSON.parse(JSON.stringify(d));
           if (!copy.id || state.drills.some((x) => x.id === copy.id)) copy.id = uid('d');
@@ -3775,8 +3888,11 @@ $('#importFile').addEventListener('change', (e) => {
       parsed.attendance = parsed.attendance || {};
       migrateState(parsed);
       const summary = `${parsed.drills.length} ejercicios, ${parsed.players.length} jugadores, ${parsed.sessions.length} sesiones y ${(parsed.teams || []).length} equipos`;
-      if (!confirm(`Este archivo contiene: ${summary}.\nSe sustituirán TODOS los datos actuales de la app. ¿Continuar?`)) return;
-      state = parsed; save(); expandedDrill = null; currentDate = todayISO(); renderAll();
+      if (!confirm(`Este archivo contiene: ${summary}.\nSe sustituirán TODOS los datos actuales de la app. ¿Continuar?`)) { e.target.value = ''; return; }
+      const prevState = state;
+      state = parsed;
+      if (!save()) { state = prevState; save(); toast('Sin espacio para restaurar la copia'); e.target.value = ''; return; }
+      expandedDrill = null; currentDate = todayISO(); renderAll();
       toast('Copia restaurada correctamente');
     } catch (_) { toast('Ese archivo no es una copia válida de la app'); }
     e.target.value = '';
@@ -3797,21 +3913,27 @@ try {
   else if (mq.addListener) mq.addListener(applyTheme);
 } catch (e) {}
 renderAll();
-try {
-  const accion = new URLSearchParams(location.search).get('accion');
-  if (accion === 'nueva') {
-    const s0 = sessionByDate(currentDate);
-    if (!s0) setTimeout(() => openSessionForm(null), 250);
-    else toast('Hoy ya hay sesión: ' + s0.title);
-  } else if (accion === 'asistencia') switchTab('equipo');
-  else if (accion === 'ejercicios') switchTab('ejercicios');
-} catch (e) {}
+function handleAccionParam() {
+  try {
+    const accion = new URLSearchParams(location.search).get('accion');
+    if (accion === 'nueva') {
+      const s0 = sessionByDate(currentDate);
+      if (!s0) setTimeout(() => openSessionForm(null), 250);
+      else toast('Hoy ya hay sesión: ' + s0.title);
+    } else if (accion === 'asistencia') switchTab('equipo');
+    else if (accion === 'ejercicios') switchTab('ejercicios');
+  } catch (e) {}
+}
+handleAccionParam();
+if (!state.meta.onboarded) openModal('welcomeModal');
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadController && !sessionStorage.getItem('entrenador_updated_v28')) {
-      sessionStorage.setItem('entrenador_updated_v28', '1');
+    const busy = live || document.querySelector('.modal-backdrop:not([hidden])');
+    if (busy) { toast('Nueva versión lista: recarga la app cuando termines'); return; }
+    if (hadController && !sessionStorage.getItem('entrenador_updated')) {
+      sessionStorage.setItem('entrenador_updated', '1');
       location.reload();
     }
   });

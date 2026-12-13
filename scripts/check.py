@@ -70,6 +70,12 @@ check("entrenador_local_v1" in js, "localStorage: clave de datos presente")
 check('name="viewport"' in html, "index.html: meta viewport")
 check('name="theme-color"' in html, "index.html: meta theme-color")
 
+# 8) Versiones sincronizadas: caché del SW, activos con ?v= y rescate
+sw_ver = re.search(r"entrenador-v(\d+)", sw)
+asset_vers = set(re.findall(r"\?v=(\d+)", html))
+check(bool(sw_ver) and asset_vers == {sw_ver.group(1)},
+      f"versiones sincronizadas (sw={sw_ver.group(1) if sw_ver else '?'} activos={sorted(asset_vers)})")
+
 print()
 if FAIL:
     print(f"RESULTADO: {len(FAIL)} FALLOS")

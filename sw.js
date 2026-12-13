@@ -1,9 +1,8 @@
-/* Entrenador — service worker v28.
-   Carcasa (HTML/JS/CSS): red primero con timeout de 3 s y copia fresca
-   (no-store) para que las actualizaciones lleguen al momento; la caché
-   queda como respaldo offline. Precaché tolerante a fallos (allSettled). */
-const CACHE = 'entrenador-v31';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+/* Entrenador — service worker v32.
+   Carcasa (HTML/JS/CSS): red primero con no-store, timeout con abort de 3 s
+   y respaldo en caché; la caché queda como respaldo offline. */
+const CACHE = 'entrenador-v33';
+const FILES = ['index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -24,15 +23,23 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-function shellFetch(req) {
-  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000));
-  return Promise.race([fetch(req, { cache: 'no-store' }), timeout]).then((res) => {
-    if (res && res.ok) {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
-    }
-    return res;
-  });
+function shellFetch(req, event) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  return fetch(req, { cache: 'no-store', signal: controller.signal })
+    .then((res) => {
+      clearTimeout(timer);
+      if (res && res.ok) {
+        const copy = res.clone();
+        event.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)));
+        return res;
+      }
+      throw new Error('HTTP ' + (res && res.status));
+    })
+    .catch((err) => {
+      clearTimeout(timer);
+      throw err;
+    });
 }
 
 self.addEventListener('fetch', (e) => {
@@ -42,7 +49,7 @@ self.addEventListener('fetch', (e) => {
     (e.request.mode === 'navigate' || /\.(html|js|css)$/.test(url.pathname));
   if (isShell) {
     e.respondWith(
-      shellFetch(e.request).catch(() =>
+      shellFetch(e.request, e).catch(() =>
         caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))
       )
     );
@@ -53,7 +60,7 @@ self.addEventListener('fetch', (e) => {
       hit || fetch(e.request).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)));
         }
         return res;
       }).catch(() => caches.match('index.html'))
