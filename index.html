@@ -441,5 +441,37 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script>
+  /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
+     (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
+  (function () {
+    try {
+      var ok = (typeof renderMenuRoot === 'function') && document.getElementById('menuContent');
+      if (ok) {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+        }
+        return;
+      }
+      if (sessionStorage.getItem('entrenador_rescue_v24')) return;
+      sessionStorage.setItem('entrenador_rescue_v24', '1');
+      var fired = false;
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=24' + location.hash); } };
+      var tasks = [];
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+        tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }).catch(function () {}));
+      }
+      if (window.caches) {
+        tasks.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }).catch(function () {}));
+      }
+      Promise.all(tasks).then(done).catch(done);
+      setTimeout(done, 2500);
+    } catch (e) {}
+  })();
+  </script>
 </body>
 </html>

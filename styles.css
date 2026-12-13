@@ -37,6 +37,7 @@ body{
     #e3eaf3;
 }
 .phone{
+  container-type:inline-size;
   max-width:520px;
   margin:0 auto;
   min-height:100dvh;
@@ -730,6 +731,20 @@ html.dark .team-level-select{background:#0a1b2e!important;color:var(--ink)!impor
   padding:9px 11px;font-size:14px;font-weight:750;color:var(--blue-dark);
 }
 .menu-link2:active{background:var(--blue-light)}
+.nav-badge[hidden]{display:none!important}
+/* Cabecera compacta según el ancho real del contenedor (móvil), en cualquier viewport */
+@container (max-width:560px){
+  .app-header{padding:14px 12px 12px}
+  .logo{width:40px;height:40px;border-radius:12px}
+  .brand{gap:9px;flex:1 1 auto;min-width:0}
+  .brand>div{min-width:0}
+  .brand h1{font-size:16px;letter-spacing:.09em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{display:none}
+  .header-date{display:none}
+  .header-actions{gap:6px}
+  .header-menu-btn{padding:9px 13px;font-size:14px}
+  .header-gear{width:36px;height:36px}
+}
 
 /* Menú de dos niveles: submenús sin deslizar */
 .menu-back{

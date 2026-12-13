@@ -969,6 +969,7 @@ function drillCardHtml(d) {
 
 /* ---------------- Esquemas visuales (editor con piezas) ---------------- */
 let boardState = null;   // { drillId, sport, pieces, selected, history }
+let boardManualLockUntil = 0;
 let dragPieceId = null;
 
 function pitchLines(sport) {
@@ -1153,6 +1154,21 @@ function applyBoardPreset(name) {
   boardState.arrowStart = null;
   renderBoard();
   toast('Formación aplicada. Mueve las piezas a tu gusto.');
+}
+function syncBoardOrientation() {
+  if (!boardState || $('#boardModal').hidden) return;
+  if (Date.now() < boardManualLockUntil) return;
+  const land = window.innerWidth > window.innerHeight;
+  const has = document.body.classList.contains('board-landscape');
+  if (land && !has) {
+    document.body.classList.add('board-landscape');
+    gyroLandscapeApplied = true;
+    renderBoard();
+  } else if (!land && has && gyroLandscapeApplied) {
+    document.body.classList.remove('board-landscape');
+    gyroLandscapeApplied = false;
+    renderBoard();
+  }
 }
 function exitBoardLandscape() {
   if (!document.body.classList.contains('board-landscape')) return;
@@ -2476,6 +2492,8 @@ function handleAction(action, el) {
     }
     case 'board-landscape': {
       gyroLandscapeApplied = false;
+      boardManualLockUntil = Date.now() + 8000;
+      ensureGyroPermission();
       if (document.body.classList.contains('board-landscape')) {
         exitBoardLandscape();
       } else {
@@ -3008,6 +3026,8 @@ $('#boardSport').addEventListener('change', (e) => {
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('board-landscape')) exitBoardLandscape();
 });
+window.addEventListener('orientationchange', () => setTimeout(syncBoardOrientation, 80));
+try { if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', syncBoardOrientation); } catch (e) {}
 function ensureGyroPermission() {
   if (gyroActive) return;
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -3183,5 +3203,5 @@ try {
 } catch (e) {}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
