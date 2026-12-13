@@ -34,6 +34,7 @@ todo lo que falta por hacer hoy.
 - **Zoom** de la pista (🔍− / 🔍+ / ⤢) con el arrastre ajustado a la vista ampliada, y piezas con zona de agarre mayor.
 - **Deshacer/rehacer**, **duplicar** pieza, **editar su dorsal** (Nº) y **borrar flechas** tocándolas (se iluminan en rojo al seleccionarlas).
 - **Formaciones rápidas de balonmano** (solo en pista de balonmano): Ataque 6, Defensa 6-0, Defensa 5-1 y Contraataque aplican la disposición base para moverla después. **La pista es siempre de balonmano** (40×20, área de 6 m y línea de 9 m): los esquemas guardados de otros deportes se muestran sobre ella. El modo horizontal ya no usa pantalla completa ni bloqueo de orientación del sistema (que giraba de forma rara): es solo la clase interna `board-landscape`, que activa el giroscopio al girar de verdad o el botón manual, con un layout en vertical sensato mientras no giras.
+- **Animación de ejecución por ejercicio**: al expandir un ejercicio, su esquema se convierte en una mini-demostración —el balón recorre los pases/tiros (flechas), los jugadores se desplazan por las flechas discontinuas con un fantasma naranja y botecito en las piezas—, con el **material del ejercicio en pastillas con icono** (balones, conos, petos, portería…). Los ejercicios sin esquema guardado reciben uno automático de ejemplo según su categoría. Se desactiva con `prefers-reduced-motion` del sistema.
 
 ## Menú principal (v15)
 

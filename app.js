@@ -1291,9 +1291,14 @@ function drillCardHtml(d) {
    </div>
     ${open ? `<div class="drill-body">
       <ol>${(d.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
-      ${d.board && d.board.pieces && d.board.pieces.length
-        ? `<div class="board-preview">${boardSVG(d.board.sport, d.board.pieces, null, d.board.arrows)}</div>`
-        : `<div class="board-empty">Sin esquema todavía. Crea el dibujo del ejercicio con piezas (jugadores, conos y balón) y muévelas con el dedo.</div>`}
+      ${(() => {
+        const demoB = demoBoard(d);
+        const anim = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const hasOwn = d.board && d.board.pieces && d.board.pieces.length;
+        return `<div class="board-preview board-demo">${boardSVG(demoB.sport, demoB.pieces, null, demoB.arrows, 1, null, 0, 0, anim)}${anim ? '<div class="demo-caption">▶ Así se ejecuta</div>' : ''}</div>` +
+          (hasOwn ? '' : '<p class="muted small" style="margin:2px 16px 10px">Esquema automático de ejemplo: pulsa <b>✥ Esquema</b> para dibujar el tuyo con tus piezas y material.</p>');
+      })()}
+      <div class="material-row"><span class="material-label">Material:</span>${equipmentTokens(d).length ? equipmentTokens(d).map((t) => `<span class="tag">${materialIcon(t)} ${esc(t)}</span>`).join('') : '<span class="tag">Sin material</span>'}</div>
       ${levelOk
         ? `<div class="adapt-box"><b>Adaptación ${esc(lvlCur.name)}:</b> ${esc(adapt.text)} <span class="tag">${adapt.minutes} min</span></div>`
         : `<div class="adapt-box">⚠️ No recomendado para <b>${esc(lvlCur.name)}</b>: mejor desde ${esc((LEVELS.find((l) => l.id === d.levels[0]) || {}).name || '')}.</div>`}
@@ -1344,7 +1349,7 @@ function pitchLines(sport) {
     '<path d="M2 18h14v32H2" class="pl"/><path d="M2 27h6v14H2" class="pl"/><circle cx="11" cy="34" r="0.8" fill="#1d6fb8"/>' +
     '<path d="M98 18H84v32h14" class="pl"/><path d="M98 27H92v14h6" class="pl"/><circle cx="89" cy="34" r="0.8" fill="#1d6fb8"/>';
 }
-function pieceSVG(p, selected) {
+function pieceSVG(p, selected, animated, idx) {
   let shape = '';
   if (p.type === 'rival')
     shape = (state.settings.boardShapes
@@ -1357,9 +1362,56 @@ function pieceSVG(p, selected) {
   else
     shape = `<circle r="4.2" class="pc-jug"/>${p.label ? `<text y="1.5" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
   const kindLabel = p.type === 'jugador' ? 'Jugador' : (p.type === 'rival' ? 'Rival' : (p.type === 'cono' ? 'Cono' : 'Balón'));
-  return `<g class="piece-g" tabindex="0" role="button" aria-label="${kindLabel}${p.label ? ' ' + esc(p.label) : ''}" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5.8" class="piece-sel-ring"/>' : ''}<circle r="8" class="piece-hit"/>${shape}</g>`;
+  const inner = animated && (p.type === 'jugador' || p.type === 'rival')
+    ? `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.1;0 0" dur="2.6s" begin="${((idx || 0) % 4) * 0.35}s" repeatCount="indefinite"/>${shape}</g>`
+    : shape;
+  return `<g class="piece-g" tabindex="0" role="button" aria-label="${kindLabel}${p.label ? ' ' + esc(p.label) : ''}" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5.8" class="piece-sel-ring"/>' : ''}<circle r="8" class="piece-hit"/>${inner}</g>`;
 }
-function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX, panY) {
+function demoPathPoints(pieces, arrows) {
+  const flow = (arrows || []).filter((a) => a.kind === 'paso' || a.kind === 'tiro');
+  let pts = [];
+  if (flow.length) {
+    flow.forEach((a) => { if (!pts.length) pts.push([a.x1, a.y1]); pts.push([a.x2, a.y2]); });
+  } else {
+    pts = (pieces || []).filter((p) => p.type === 'jugador' || p.type === 'rival').map((p) => [p.x, p.y]);
+  }
+  return pts.length >= 2 ? 'M' + pts.map((p) => `${p[0]} ${p[1]}`).join('L') : null;
+}
+function demoBoard(d) {
+  if (d.board && d.board.pieces && d.board.pieces.length) {
+    const base = { sport: 'Balonmano', pieces: JSON.parse(JSON.stringify(d.board.pieces)), arrows: JSON.parse(JSON.stringify(d.board.arrows || [])) };
+    if (/cono/i.test(d.equipment || '') && !base.pieces.some((p) => p.type === 'cono')) {
+      base.pieces.push({ id: 'demo-cono1', type: 'cono', x: 88, y: 12, label: null }, { id: 'demo-cono2', type: 'cono', x: 88, y: 56, label: null });
+    }
+    return base;
+  }
+  const J = (x, y, l) => ({ id: 'demoJ' + x + '-' + y, type: 'jugador', x, y, label: l });
+  const R = (x, y, l) => ({ id: 'demoR' + x + '-' + y, type: 'rival', x, y, label: l });
+  const B = { id: 'demo-bal', type: 'balon', x: 50, y: 34, label: null };
+  if (d.cat === 'Calentamiento')
+    return { sport: 'Balonmano', pieces: [J(18, 16, 1), J(18, 52, 2), J(50, 16, 3), J(50, 52, 4), B],
+      arrows: [{ id: 'da1', x1: 18, y1: 16, x2: 50, y2: 16, kind: 'paso' }, { id: 'da2', x1: 50, y1: 52, x2: 18, y2: 52, kind: 'paso' }] };
+  if (d.cat === 'Físico')
+    return { sport: 'Balonmano', pieces: [J(20, 16, 1), J(20, 52, 2), J(50, 34, 3), { id: 'demo-c1', type: 'cono', x: 80, y: 16, label: null }, { id: 'demo-c2', type: 'cono', x: 80, y: 52, label: null }, B],
+      arrows: [{ id: 'da1', x1: 20, y1: 16, x2: 50, y2: 34, kind: 'desplazamiento' }] };
+  return { sport: 'Balonmano', pieces: [J(24, 16, 1), J(28, 34, 2), J(24, 52, 3), R(62, 22, 1), R(62, 44, 2), R(94, 34, 'P'), B],
+    arrows: [{ id: 'da1', x1: 28, y1: 34, x2: 62, y2: 44, kind: 'paso' }, { id: 'da2', x1: 62, y1: 44, x2: 86, y2: 38, kind: 'tiro' }] };
+}
+function equipmentTokens(d) {
+  return String(d.equipment || '').split(/,\s*|\s+y\s+/).map((t) => t.trim()).filter(Boolean);
+}
+function materialIcon(t) {
+  const s = String(t).toLowerCase();
+  if (s.includes('balón') || s.includes('balon')) return '🤾';
+  if (s.includes('cono')) return '🔺';
+  if (s.includes('peto')) return '🦺';
+  if (s.includes('portería') || s.includes('porteria')) return '🥅';
+  if (s.includes('colchoneta')) return '🟦';
+  if (s.includes('medicinal')) return '🏋️';
+  if (s.includes('goma')) return '〰️';
+  return '🧱';
+}
+function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX, panY, animated) {
   const mid = 'arr' + Math.random().toString(36).slice(2, 8);
   const conf = {
     paso: ['p', '#1d6fb8', ''],
@@ -1378,7 +1430,16 @@ function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX
     return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" class="arrow-hit" data-arrow="${a.id}"/>` +
       `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${sel ? '#DC2626' : c[1]}" stroke-width="${sel ? 1.6 : (a.kind === 'tiro' ? 1.1 : 0.8)}" ${sel ? '' : c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
   }).join('');
-  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="group" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
+  const demoPieces = animated ? (pieces || []).filter((p) => p.type !== 'balon') : (pieces || []);
+  let demoEls = '';
+  if (animated) {
+    const pathD = demoPathPoints(pieces, arrows);
+    if (pathD) demoEls += `<circle r="2" class="pc-balon"><animateMotion dur="4s" repeatCount="indefinite" path="${pathD}"/></circle>`;
+    (arrows || []).filter((a) => a.kind === 'desplazamiento').forEach((a, i) => {
+      demoEls += `<circle r="1.4" fill="#ff8a3d" opacity="0.65"><animateMotion dur="2.4s" begin="${i * 0.8}s" repeatCount="indefinite" path="M${a.x1} ${a.y1}L${a.x2} ${a.y2}"/></circle>`;
+    });
+  }
+  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="group" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${demoPieces.map((p, i) => pieceSVG(p, p.id === selectedId, animated, i)).join('')}${demoEls}</svg>`;
 }
 function boardPushHistory() {
   boardState.dirty = true;

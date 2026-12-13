@@ -539,6 +539,13 @@ a.btn-ghost{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .live-steps{margin:12px 0 0;padding-left:22px;text-align:left;color:#cdeeda;font-size:14px;line-height:1.55;max-width:440px}
 .live-steps li{margin-bottom:4px}
 .live-steps[hidden]{display:none}
+.board-demo{position:relative}
+.demo-caption{
+  position:absolute;left:10px;bottom:8px;background:rgba(8,28,54,.82);color:#fff;
+  font-size:11.5px;font-weight:900;letter-spacing:.05em;padding:5px 10px;border-radius:999px;
+}
+.material-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 16px 12px}
+.material-label{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- Página de inicio (menú principal) ---------- */
 .home-hero{
