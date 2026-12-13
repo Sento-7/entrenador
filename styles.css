@@ -667,6 +667,12 @@ html.dark .plan-kicker{color:#a9eac6}
 html.dark .adapt-box{background:#173a2b;border-color:#2a5a45;color:var(--ink)}
 html.dark .adapt-box b{color:#a9eac6}
 html.dark .team-level-select{background:#0e1e17!important;color:var(--ink)!important}
+.header-menu-btn{
+  background:var(--accent);color:var(--blue-deep);border:none;border-radius:999px;
+  padding:10px 16px;font-weight:900;font-size:15px;flex:none;position:relative;z-index:1;
+  box-shadow:0 6px 16px rgba(3,41,31,.35);
+}
+.header-menu-btn:active{transform:scale(.96)}
 
 /* ---------- Menú principal ---------- */
 .menu-section{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-dark);margin:18px 0 10px}
