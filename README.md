@@ -121,6 +121,16 @@ También puedes abrir `index.html` directamente en el navegador del ordenador
 para probar. Para guardarla en tu propio alojamiento, basta subir esta carpeta
 tal cual: son archivos estáticos, sin build ni dependencias.
 
+## Novedades (v41)
+
+- **🔁 Repetir cada semana** (en la sesión): crea la misma sesión las próximas semanas (te pregunta cuántas, máx. 12), saltando las que ya tengan sesión. Las copias de partido (repetir, duplicar mañana o copiar a un día) nacen limpias: rival y convocados sí, marcador y estadísticas a cero, y checklist sin marcar.
+- **🔁 Cambios en vivo**: acción «Cambio» en la barra del partido — tocar a un jugador lo manda al banquillo (fila atenuada con pastilla «Banquillo») y volver a tocarlo lo devuelve a pista. Cada fila suma sus **minutos jugados** según el reloj del partido, y los cambios quedan guardados en el partido (`stats.subs` con el minuto de cada movimiento). Al marcar gol en vivo suena el pitido y vibra si lo tienes activado en Ajustes.
+- **Duplicar ejercicio** con un toque (botón junto a Editar; la copia se abre expandida).
+- **Historial reciente** al final de Sesiones: las últimas 6 sesiones de tu equipo, un toque salta a ese día.
+- **Chips rápidas de material** en Ejercicios (🔺 Conos, 🤾 Balones, 🦺 Petos, 🥅 Porterías): filtran al instante y se quitan con un segundo toque.
+- **Inicio de un vistazo**: la sesión de hoy muestra la asistencia (`👥 X/Y`) y los minutos de la semana.
+- **Convocatoria**: botones «✓ Convocar a todos» y «Vaciar» en el selector, y botón «📋 Convocatoria» en la sesión para compartirla por WhatsApp con dorsal y puesto de cada jugador.
+
 ## Privacidad
 
 - Sin registro, sin contraseñas, sin rastreadores ni analítica.

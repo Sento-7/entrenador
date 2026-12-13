@@ -580,6 +580,17 @@ const sessionByDate = (date, teamId) =>
   state.sessions.find((s) => s.date === date && s.teamId === (teamId || currentTeam().id));
 const sessionById = (id) => state.sessions.find((s) => s.id === id);
 function sessionTotal(s) { return (s.items || []).reduce((a, it) => a + (Number(it.minutes) || 0), 0); }
+function cloneSessionForDate(src, date) {
+  const c = { ...JSON.parse(JSON.stringify(src)), id: uid('s'), date, status: 'borrador',
+    items: (src.items || []).map((it) => ({ ...it, id: uid('i') })) };
+  if (c.kind === 'partido') {
+    const rival = (src.match && src.match.rival) || '';
+    const called = (src.match && Array.isArray(src.match.called)) ? [...src.match.called] : [];
+    c.match = { rival, result: '', called };
+  }
+  delete c.checklist;
+  return c;
+}
 function getAttendance(sessionId) { return state.attendance[sessionId] || {}; }
 function markedCount(sessionId) { return Object.keys(getAttendance(sessionId)).length; }
 function sessionPlayers(s) {
@@ -870,9 +881,11 @@ function renderSessions() {
       <button class="btn-ghost grow" data-action="save-template">Guardar como plantilla</button>
       <button class="btn-ghost" data-action="share-session">📤 Compartir</button>
       <button class="btn-ghost" data-action="print-session">🖨 Imprimir</button>
+      ${s.kind === 'partido' ? '<button class="btn-ghost" data-action="share-squad">📋 Convocatoria</button>' : ''}
     </div>
     <div class="session-actions">
       <button class="btn-ghost grow" data-action="duplicate-tomorrow">Duplicar mañana</button>
+      <button class="btn-ghost grow" data-action="session-repeat">🔁 Repetir cada semana</button>
       <button class="btn-ghost grow" data-action="open-copy-date">Copiar a un día…</button>
       <button class="btn-danger-ghost" data-action="delete-session">Eliminar</button>
     </div>
@@ -988,6 +1001,10 @@ function renderHome() {
   const lvl = (LEVELS.find((l) => l.id === t.level) || {}).name || '';
   const s = sessionByDate(currentDate);
   const dues = getDues();
+  const wk = weekLoad(t.id, currentDate);
+  const attNow = s ? getAttendance(s.id) : {};
+  const attPresent = s ? sessionPlayers(s).filter((p) => attNow[p.id] === 'presente' || attNow[p.id] === 'tarde').length : 0;
+  const attTotal = s ? sessionPlayers(s).length : 0;
   const obj = t.plan && OBJECTIVES.find((o) => o.id === t.plan.objectiveId);
   const h = new Date().getHours();
   const greet = h < 12 ? 'Buenos días' : (h < 20 ? 'Buenas tardes' : 'Buenas noches');
@@ -995,7 +1012,7 @@ function renderHome() {
     <div class="card home-hero" style="margin-bottom:14px">
       <div class="home-greet">${greet} 👋</div>
       <p class="muted small" style="color:#dceBFF;margin:5px 0 0">${esc(t.name)}${lvl ? ' · Nivel ' + esc(lvl) : ''} · ${esc(fmtLong(currentDate))}</p>
-      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')} · ${s.items.length} ejercicios · ${sessionTotal(s)} min</span></div>
+      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')} · ${s.items.length} ejercicios · ${sessionTotal(s)} min${attTotal ? ` · 👥 ${attPresent}/${attTotal}` : ''}${wk.total ? ` · Semana ${wk.total} min` : ''}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           ${state.settings.liveTimer && s.items.length ? '<button class="btn-primary btn-small" data-action="start-live">▶ Entrenar ahora</button>' : ''}
           <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="sesiones">Ver sesión</button>
@@ -1307,6 +1324,7 @@ function drillCardHtml(d) {
         ${d.video ? `<a class="btn-ghost" href="${esc(d.video)}" target="_blank" rel="noopener">▶ Ver ejemplo</a>` : ''}
         <button class="btn-ghost" data-action="open-board" data-id="${d.id}">✥ Esquema</button>
         <button class="btn-ghost" data-action="drill-edit" data-id="${d.id}">Editar</button>
+        <button class="btn-ghost" data-action="drill-duplicate" data-id="${d.id}">Duplicar</button>
         <button class="btn-danger-ghost" data-action="drill-delete" data-id="${d.id}">Eliminar</button>
       </div>
     </div>` : ''}
@@ -1849,8 +1867,16 @@ function renderTeam() {
     ${statsHtml}`;
 }
 
+function renderHistory() {
+  const box = $('#historyBox');
+  if (!box) return;
+  const list = state.sessions.filter((s) => s.teamId === currentTeam().id && s.date <= todayISO())
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  box.innerHTML = list.length ? `<div class="section-title" style="margin-left:2px">Historial reciente</div><div class="card" style="padding:6px 16px">${list.map((s) => `<button class="home-due" data-action="goto-date" data-date="${s.date}"><span>📅</span><span><b>${esc(fmtShort(s.date))}</b> · ${esc(s.title)}<br><span class="muted small">${s.items.length} ejercicios · ${sessionTotal(s)} min${s.status === 'completada' ? ' · ✅ hecha' : ''}</span></span><span class="chev">›</span></button>`).join('')}</div>` : '';
+}
+
 /* ---------------- Render general ---------------- */
-function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderDrills(); renderTeam(); renderTeamSelectors(); }
+function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderHistory(); renderDrills(); renderTeam(); renderTeamSelectors(); }
 
 function switchTab(tab) {
   if (recognition && dictating) { try { recognition.stop(); } catch (e) {} dictating = false; }
@@ -2026,7 +2052,7 @@ function renderPicker(mode) {
     if (!s.match) s.match = { rival: '', result: '', called: [] };
     const called = new Set(s.match.called || []);
     const players = [...teamPlayers()].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
-    $('#pickerList').innerHTML = `<p class="muted small">${called.size} convocados · toca un jugador para añadirlo o quitarlo. La asistencia solo se marcará a los convocados.</p>` +
+    $('#pickerList').innerHTML = `<p class="muted small">${called.size} convocados · toca un jugador para añadirlo o quitarlo. La asistencia solo se marcará a los convocados.</p><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn-ghost grow" data-action="squad-all">✓ Convocar a todos</button><button class="btn-ghost grow" data-action="squad-none">Vaciar</button></div>` +
       players.map((p) => `<button class="picker-item" data-action="squad-toggle" data-id="${p.id}"><span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="info"><b>${esc(p.name)}</b><span>${esc(p.position || '')}</span></span><span class="plus-badge" style="${called.has(p.id) ? '' : 'background:#fff;color:var(--blue);border:2px solid var(--blue)'}">${called.has(p.id) ? '✓' : '+'}</span></button>`).join('');
     return;
   }
@@ -2196,6 +2222,10 @@ function liveBeep() {
     o.start(); o.stop(liveAudioCtx.currentTime + 0.4);
   } catch (e) {}
 }
+function liveGoalCelebrate() {
+  liveBeep();
+  try { if (state.settings.timerVibrate && navigator.vibrate) navigator.vibrate(90); } catch (e) {}
+}
 function stopLiveTimer() { if (live && live.timer) { clearInterval(live.timer); live.timer = null; } }
 function renderLiveTimes() {
   if (!live) return;
@@ -2361,11 +2391,50 @@ function matchStats(s) {
   if (!s.match.stats.gk) s.match.stats.gk = {};
   if (!s.match.stats.assistTotals) s.match.stats.assistTotals = {};
   if (!s.match.stats.steals) s.match.stats.steals = {};
+  if (!Array.isArray(s.match.stats.subs)) s.match.stats.subs = [];
   return s.match.stats;
 }
 function syncMatchResult(s) {
   const st = matchStats(s);
   s.match.result = `${st.scoreFor}-${st.scoreAgainst}`;
+}
+function matchElapsedSecs() {
+  if (!live || !live.matchClock) return 0;
+  const mc = live.matchClock;
+  const dur = Number(mc.duration) || 0;
+  const inPeriod = dur - Math.max(0, Number(mc.remaining) || 0);
+  if (mc.period === '1') return Math.max(0, inPeriod);
+  if (mc.period === 'descanso') return dur;
+  return dur + Math.max(0, inPeriod);
+}
+function playerOnPitch(s, pid) {
+  const st = matchStats(s);
+  let on = true;
+  (st.subs || []).forEach((ev) => { if (ev.pid === pid) on = !!ev.on; });
+  return on;
+}
+function playerMatchMinutes(s, pid, elapsedNow) {
+  const st = matchStats(s);
+  let on = true, last = 0, total = 0;
+  (st.subs || []).forEach((ev) => {
+    if (ev.pid !== pid) return;
+    if (ev.on && !on) { on = true; last = Number(ev.at) || 0; }
+    else if (!ev.on && on) { total += Math.max(0, (Number(ev.at) || 0) - last); on = false; }
+  });
+  if (on) total += Math.max(0, (Number(elapsedNow) || 0) - last);
+  return Math.floor(total / 60);
+}
+function liveToggleSub(pid) {
+  const sess = live && sessionById(live.sessionId);
+  if (!sess || sess.kind !== 'partido') return;
+  const st = matchStats(sess);
+  const nowOn = playerOnPitch(sess, pid);
+  const at = matchElapsedSecs();
+  st.subs.push({ pid, on: !nowOn, at });
+  save(); renderLive();
+  const nm = (playerById(pid) || {}).name || 'Jugador';
+  const min = Math.floor(at / 60);
+  toast(nowOn ? `🔁 ${nm} al banquillo (${min}′)` : `🔁 Entra ${nm} (${min}′)`);
 }
 function liveShotSVG(s) {
   const st = matchStats(s);
@@ -2405,16 +2474,19 @@ function renderLiveMatch(s) {
     const rob = (st.steals && st.steals[p.id]) || 0;
     const excl = live.exclusions && live.exclusions[p.id];
     const exclCount = (st.excl && st.excl[p.id]) || 0;
-    return `<div class="live-player-row live-player-tap ${live.lastShooter === p.id ? 'shooter' : ''}" data-action="live-player-tap" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}${live.pendingAction ? ': apuntar la acción elegida' : ': marcar como lanzador'}">
+    const onPitch = playerOnPitch(s, p.id);
+    const minsPlayed = playerMatchMinutes(s, p.id, matchElapsedSecs());
+    return `<div class="live-player-row live-player-tap ${live.lastShooter === p.id ? 'shooter' : ''} ${onPitch ? '' : 'bench'}" data-action="live-player-tap" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}${live.pendingAction ? ': apuntar la acción elegida' : ': marcar como lanzador'}${onPitch ? '' : ' (en el banquillo)'}">
       <span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span>
-      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}${ast ? ` · Asist. ${ast}` : ''}${rob ? ` · Robos ${rob}` : ''}${exclCount >= 2 ? ` · <span style="color:#fbbf24;font-weight:900">⚠️ Excl. ${exclCount}</span>` : (exclCount ? ` · Excl. ${exclCount}` : '')}</span></span>
+      <span class="pinfo"><b>${esc(p.name)}</b><span>Goles ${c.g} · Fallos ${c.f} · Paradas rivales ${c.p}${c.pe ? ` · Pérdidas ${c.pe}` : ''}${c.si ? ` · 7m forzados ${c.si}` : ''}${ast ? ` · Asist. ${ast}` : ''}${rob ? ` · Robos ${rob}` : ''}${exclCount >= 2 ? ` · <span style="color:#fbbf24;font-weight:900">⚠️ Excl. ${exclCount}</span>` : (exclCount ? ` · Excl. ${exclCount}` : '')}${minsPlayed ? ` · ${minsPlayed} min` : ''}</span></span>
+      ${onPitch ? '' : '<span class="bench-pill">Banquillo</span>'}
       ${excl ? `<span class="live-excl-chip" data-excl="${p.id}">⏱ ${fmtClock(excl)}</span>` : ''}
       ${rob ? `<button class="live-pbtn" data-action="live-player-robo-minus" data-id="${p.id}" aria-label="Quitar robo a ${esc(p.name)}">− Robo</button>` : ''}
       ${ast ? `<button class="live-pbtn" data-action="live-player-asist-minus" data-id="${p.id}" aria-label="Quitar asistencia a ${esc(p.name)}">− Asist.</button>` : ''}
     </div>`;
   }).join('');
   const mc = live.matchClock;
-  const PICK_ACTIONS = [['gol', '🤾 Gol', 'el gol'], ['fallo', 'Fallo', 'el fallo'], ['perdida', 'Pérdida', 'la pérdida'], ['robo', 'Robo', 'el robo'], ['asist', 'Asist. +', 'la asistencia'], ['siete', '7m +', 'el 7m forzado'], ['excl', '2′ excl.', 'la exclusión de 2′']];
+  const PICK_ACTIONS = [['gol', '🤾 Gol', 'el gol'], ['fallo', 'Fallo', 'el fallo'], ['perdida', 'Pérdida', 'la pérdida'], ['robo', 'Robo', 'el robo'], ['asist', 'Asist. +', 'la asistencia'], ['siete', '7m +', 'el 7m forzado'], ['excl', '2′ excl.', 'la exclusión de 2′'], ['cambio', '🔁 Cambio', 'el cambio']];
   const picked = PICK_ACTIONS.find((a) => a[0] === live.pendingAction);
   panel.innerHTML = `<div class="live-match-card">
     <div class="live-clock">
@@ -2466,7 +2538,7 @@ function liveQuickShot(pid, outcome) {
   if (!s) return;
   const st = matchStats(s);
   st.shots.push({ pid, type: 'Rápido', situation: 'Posicional', x: null, y: null, outcome });
-  if (outcome === 'gol') st.scoreFor++;
+  if (outcome === 'gol') { st.scoreFor++; liveGoalCelebrate(); }
   syncMatchResult(s);
   live.lastShooter = pid;
   save(); renderLive();
@@ -2477,7 +2549,7 @@ function liveRegisterOutcome(outcome) {
   if (!s) return;
   const st = matchStats(s);
   st.shots.push({ pid: live.pendingShot.pid, type: live.pendingShot.type, situation: live.pendingShot.situation || 'Posicional', x: live.pendingShot.x, y: live.pendingShot.y, outcome });
-  if (outcome === 'gol') st.scoreFor++;
+  if (outcome === 'gol') { st.scoreFor++; liveGoalCelebrate(); }
   syncMatchResult(s);
   live.pendingShot = null;
   save(); renderLive();
@@ -2823,6 +2895,7 @@ function handleAction(action, el) {
     case 'prev-day': currentDate = addDaysISO(currentDate, -1); renderAll(); break;
     case 'next-day': currentDate = addDaysISO(currentDate, 1); renderAll(); break;
     case 'go-today': currentDate = todayISO(); renderAll(); break;
+    case 'goto-date': currentDate = el.dataset.date; renderAll(); switchTab('sesiones'); break;
     case 'alert-goto': switchTab(el.dataset.tabTarget); break;
 
     case 'new-session': openSessionForm(null); break;
@@ -2840,9 +2913,26 @@ function handleAction(action, el) {
       if (sessionByDate(tomorrow) && !confirm(`Ya hay una sesión el ${fmtShort(tomorrow)}. ¿Sustituirla por la copia?`)) break;
       const existing = sessionByDate(tomorrow);
       if (existing) { state.sessions = state.sessions.filter((x) => x.id !== existing.id); delete state.attendance[existing.id]; }
-      state.sessions.push({ ...JSON.parse(JSON.stringify(s)), id: uid('s'), date: tomorrow, status: 'borrador',
-        items: s.items.map((it) => ({ ...it, id: uid('i') })) });
+      state.sessions.push(cloneSessionForDate(s, tomorrow));
       save(); currentDate = tomorrow; renderAll(); toast('Sesión copiada a mañana');
+      break;
+    }
+    case 'session-repeat': {
+      if (!s) break;
+      const ans = prompt('¿Cuántas semanas seguidas repito esta sesión (misma hora y ejercicios)?', '4');
+      const n = Math.min(12, Math.max(1, parseInt(ans || '', 10) || 0));
+      if (!n) break;
+      let created = 0, skipped = 0;
+      for (let i = 1; i <= n; i++) {
+        const d = addDaysISO(s.date, 7 * i);
+        if (sessionByDate(d)) { skipped++; continue; }
+        state.sessions.push(cloneSessionForDate(s, d));
+        created++;
+      }
+      save(); renderAll();
+      toast(created
+        ? `Repetida en ${created} semana${created === 1 ? '' : 's'}${skipped ? ` (${skipped} ya tenían sesión, saltadas)` : ''}`
+        : 'Esas semanas ya tenían sesión');
       break;
     }
     case 'open-picker': renderPicker(); openModal('pickerModal'); break;
@@ -2871,6 +2961,13 @@ function handleAction(action, el) {
     }
 
     case 'cat-chip': drillCatFilter = el.dataset.cat; renderDrills(); break;
+    case 'material-chip': {
+      materialFilter = (materialFilter.trim() === el.dataset.material ? '' : el.dataset.material);
+      $('#materialFilter').value = materialFilter;
+      document.querySelectorAll('[data-action="material-chip"]').forEach((c) => c.classList.toggle('on', c.dataset.material === materialFilter));
+      renderDrills();
+      break;
+    }
     case 'new-drill': openDrillForm(null); break;
     case 'drill-toggle': {
       expandedDrill = expandedDrill === id ? null : id;
@@ -2882,6 +2979,18 @@ function handleAction(action, el) {
       break;
     }
     case 'drill-edit': { const d = drillById(id); if (d) openDrillForm(d); break; }
+    case 'drill-duplicate': {
+      const d = drillById(id);
+      if (!d) break;
+      const copy = { ...JSON.parse(JSON.stringify(d)), id: uid('d'), fav: false };
+      copy.name = (d.name + ' (copia)').slice(0, 70);
+      const idx = state.drills.findIndex((x) => x.id === d.id);
+      state.drills.splice(idx + 1, 0, copy);
+      expandedDrill = copy.id;
+      save(); renderDrills();
+      toast('Ejercicio duplicado: «' + copy.name + '»');
+      break;
+    }
     case 'drill-delete': {
       const d = drillById(id);
       if (d && confirm(`¿Eliminar «${d.name}» de tu biblioteca? Las sesiones que lo usan conservarán su nombre.`)) {
@@ -3049,7 +3158,7 @@ function handleAction(action, el) {
       const existing = sessionByDate(targetDate);
       if (existing && !confirm(`Ya hay una sesión el ${fmtShort(targetDate)} («${existing.title}»). ¿Sustituirla por la copia?`)) break;
       if (existing) { state.sessions = state.sessions.filter((x) => x.id !== existing.id); delete state.attendance[existing.id]; }
-      state.sessions.push({ ...JSON.parse(JSON.stringify(s)), id: uid('s'), date: targetDate, status: 'borrador', items: s.items.map((it) => ({ ...it, id: uid('i') })) });
+      state.sessions.push(cloneSessionForDate(s, targetDate));
       save(); closeModal('copyModal'); currentDate = targetDate; renderAll(); toast('Sesión copiada al ' + fmtShort(targetDate));
       break;
     }
@@ -3193,6 +3302,7 @@ function handleAction(action, el) {
         else st.steals[id] = (st.steals[id] || 0) + 1;
         save(); renderLive();
       } else if (act === 'excl') liveExcludePlayer(id);
+      else if (act === 'cambio') liveToggleSub(id);
       break;
     }
     case 'live-player-asist-minus': case 'live-player-robo-minus': {
@@ -3513,6 +3623,18 @@ function handleAction(action, el) {
       shareText('Sesión: ' + s.title, lines.join('\n'));
       break;
     }
+    case 'share-squad': {
+      if (!s || s.kind !== 'partido') break;
+      const called = sessionPlayers(s);
+      const lines = [
+        `📋 Convocatoria — ${s.title}`,
+        `🆚 ${currentTeam().name}${s.match && s.match.rival ? ' vs ' + s.match.rival : ''} · ${fmtLong(s.date)}${s.start ? ' ' + s.start : ''}`,
+        '',
+        ...(called.length ? called.map((p) => `• ${p.number ? '#' + p.number + ' ' : ''}${p.name}${p.position ? ' (' + p.position + ')' : ''}`) : ['Sin convocados todavía']),
+      ];
+      shareText('Convocatoria: ' + s.title, lines.join('\n'));
+      break;
+    }
     case 'reset-empty': {
       if (!confirm('¿Empezar de cero? Se borrarán ejercicios, jugadores, sesiones, equipos y asistencia de este teléfono.\n\nConsejo: exporta antes una copia (Equipo → Exportar copia) por si la necesitas.')) break;
       const libKeep = state.drills;
@@ -3566,6 +3688,15 @@ function handleAction(action, el) {
     case 'dictar-notas': startDictation(); break;
 
     case 'open-squad': renderPicker('squad'); openModal('pickerModal'); break;
+    case 'squad-all': case 'squad-none': {
+      const sess = sessionByDate(currentDate);
+      if (!sess || sess.kind !== 'partido') break;
+      if (!sess.match) sess.match = { rival: '', result: '', called: [] };
+      sess.match.called = (action === 'squad-all') ? teamPlayers().map((p) => p.id) : [];
+      save(); renderPicker('squad'); renderSessions(); renderTeam();
+      toast(action === 'squad-all' ? 'Todos convocados' : 'Convocatoria vaciada');
+      break;
+    }
     case 'squad-toggle': {
       const sess = sessionByDate(currentDate);
       if (!sess || sess.kind !== 'partido') break;
@@ -3680,7 +3811,7 @@ document.addEventListener('change', (e) => {
 });
 
 $('#drillSearch').addEventListener('input', (e) => { drillSearch = e.target.value; renderDrills(); });
-$('#materialFilter').addEventListener('input', (e) => { materialFilter = e.target.value; renderDrills(); });
+$('#materialFilter').addEventListener('input', (e) => { materialFilter = e.target.value; document.querySelectorAll('[data-action="material-chip"]').forEach((c) => c.classList.toggle('on', c.dataset.material === materialFilter.trim())); renderDrills(); });
 $('#sessionKind').addEventListener('change', toggleMatchFields);
 
 /* Editor de esquemas: arrastrar piezas con dedo o ratón */

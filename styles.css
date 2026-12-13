@@ -964,6 +964,8 @@ html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark
 .live-pick-btns .live-pbtn.on{background:#fff;color:var(--blue-deep);border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
 .live-pick-hint{display:block;font-size:12.5px;color:#a9d8bc;margin-top:8px;line-height:1.45}
 .live-player-tap{cursor:pointer}
+.live-player-row.bench{opacity:.55}
+.bench-pill{background:rgba(255,255,255,.16);color:#dcebf8;font-size:11px;font-weight:900;letter-spacing:.04em;padding:4px 8px;border-radius:999px;flex:none}
 .live-player-row.shooter{box-shadow:inset 0 0 0 2px var(--accent)}
 .live-player-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .live-player-row .pinfo{flex:1;min-width:0;text-align:left}
