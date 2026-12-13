@@ -37,10 +37,13 @@ Sin cuenta, sin backend, sin pagos: **todo vive en el teléfono**.
   delegación con `data-action` en un único `handleAction()`; todo id usado en
   JS debe existir en `index.html`. Escapa texto de usuario con `esc()`.
 - Paleta (ojo: los nombres de variables CSS `--blue*` son heredados; en realidad
-  es verde esmeralda `#0b845f` + lima voltio `#b7e733` + ámbar para favoritos/conos).
+  es azul de pista `#1d6fb8` + naranja resina `#ff8a3d` + ámbar para favoritos/conos).
   Tema oscuro con la clase `html.dark` (ajuste `theme: auto|claro|oscuro`).
-- Esquemas: SVG con `viewBox="0 0 100 68"`, piezas `{type,x,y,label}` con
-  tipos `jugador| rival|cono|balon`, pistas en `pitchLines()` (incl. Balonmano).
+- Esquemas: SVG con `viewBox="0 0 100 68"` (con zoom/`viewBox` dinámico en el
+  editor), piezas `{type,x,y,label}` con tipos `jugador|rival|cono|balon`,
+  flechas `{x1,y1,x2,y2,kind:paso|desplazamiento|tiro}`, pistas en
+  `pitchLines()` (incl. Balonmano), formaciones rápidas de balonmano y modo
+  horizontal a pantalla completa (`body.board-landscape`, salir con `exitBoardLandscape()`).
 - El cronómetro en vivo respeta `settings.liveTimer` (⚙ en la cabecera).
 
 ## Publicar (cada release)

@@ -1013,35 +1013,54 @@ function pieceSVG(p, selected) {
     shape = '<circle r="1.8" class="pc-balon"/><circle r="0.7" fill="#1d6fb8"/>';
   else
     shape = `<circle r="3.4" class="pc-jug"/>${p.label ? `<text y="1.3" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
-  return `<g class="piece-g" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5" class="piece-sel-ring"/>' : ''}${shape}</g>`;
+  return `<g class="piece-g" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5" class="piece-sel-ring"/>' : ''}<circle r="6.5" class="piece-hit"/>${shape}</g>`;
 }
-function boardSVG(sport, pieces, selectedId, arrows) {
+function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId) {
   const mid = 'arr' + Math.random().toString(36).slice(2, 8);
   const conf = {
     paso: ['p', '#1d6fb8', ''],
     desplazamiento: ['d', '#334155', 'stroke-dasharray="2 1.6"'],
     tiro: ['t', '#d97706', ''],
   };
+  const z = zoom || 1;
+  const w = 100 / z, h = 68 / z, vx = 50 - w / 2, vy = 34 - h / 2;
   const defs = '<defs>' + Object.values(conf).map(([k, c]) =>
     `<marker id="${mid}-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
   const arrowEls = (arrows || []).map((a) => {
     const c = conf[a.kind] || conf.paso;
-    return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${c[1]}" stroke-width="${a.kind === 'tiro' ? 1.1 : 0.8}" ${c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
+    const sel = selectedArrowId === a.id;
+    return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" class="arrow-hit" data-arrow="${a.id}"/>` +
+      `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${sel ? '#DC2626' : c[1]}" stroke-width="${sel ? 1.6 : (a.kind === 'tiro' ? 1.1 : 0.8)}" ${sel ? '' : c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
   }).join('');
-  return `<svg viewBox="0 0 100 68" class="board-svg" role="img" aria-label="Esquema ${esc(sport || '')}">${defs}${pitchLines(sport)}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
+  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="img" aria-label="Esquema ${esc(sport || '')}">${defs}${pitchLines(sport)}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
 }
 function boardPushHistory() {
+  boardState.redo = [];
   boardState.history.push(JSON.stringify({ sport: boardState.sport, pieces: boardState.pieces, arrows: boardState.arrows }));
   if (boardState.history.length > 40) boardState.history.shift();
 }
 function renderBoard() {
-  $('#boardStage').innerHTML = boardSVG(boardState.sport, boardState.pieces, boardState.selected, boardState.arrows);
+  $('#boardStage').innerHTML = boardSVG(boardState.sport, boardState.pieces, boardState.selected, boardState.arrows, boardState.zoom, boardState.selectedArrow);
   $('#boardUndoBtn').disabled = !boardState.history.length;
-  $('#boardDeleteBtn').disabled = !boardState.selected && !boardState.arrowStart;
+  const redoBtn = $('#boardRedoBtn');
+  if (redoBtn) redoBtn.disabled = !boardState.redo.length;
+  const dupBtn = $('#boardDupBtn');
+  if (dupBtn) dupBtn.disabled = !boardState.selected;
+  const labBtn = $('#boardLabelBtn');
+  if (labBtn) labBtn.disabled = !boardState.selected;
+  $('#boardDeleteBtn').disabled = !boardState.selected && !boardState.selectedArrow && !boardState.arrowStart;
   $('#boardSport').value = boardState.sport;
+  const presets = $('#boardPresets');
+  if (presets) presets.hidden = boardState.sport !== 'Balonmano';
+  const landBtn = $('#boardLandBtn');
+  if (landBtn) {
+    const land = document.body.classList.contains('board-landscape');
+    landBtn.classList.toggle('on', land);
+    landBtn.innerHTML = land ? '🖥 Vertical' : '🖥 Horizontal';
+  }
   document.querySelectorAll('.board-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === boardState.mode));
   const hints = {
-    mover: 'Toca una pieza y arrástrala con el dedo para moverla.',
+    mover: 'Toca una pieza y arrástrala con el dedo para moverla. Toca una flecha para seleccionarla y borrarla.',
     paso: 'Modo pase: toca el origen y luego el destino de la flecha.',
     desplazamiento: 'Modo desplazamiento: toca el origen y luego el destino (línea discontinua).',
     tiro: 'Modo tiro: toca desde dónde se lanza y hacia dónde va el balón.',
@@ -1049,15 +1068,19 @@ function renderBoard() {
   $('#boardHint').textContent = (boardState.arrowStart ? 'Origen marcado: ahora toca el destino. ' : '') + (hints[boardState.mode] || hints.mover);
 }
 function openBoardEditor(drill) {
+  exitBoardLandscape();
   boardState = {
     drillId: drill ? drill.id : null,
     sport: (drill && drill.board && drill.board.sport) || 'Fútbol',
     pieces: (drill && drill.board) ? JSON.parse(JSON.stringify(drill.board.pieces || [])) : [],
     arrows: (drill && drill.board) ? JSON.parse(JSON.stringify(drill.board.arrows || [])) : [],
     selected: null,
+    selectedArrow: null,
     mode: 'mover',
     arrowStart: null,
+    zoom: 1,
     history: [],
+    redo: [],
   };
   $('#boardTitle').textContent = drill ? 'Esquema: ' + drill.name : '✏️ Pizarra rápida';
   renderBoard();
@@ -1072,19 +1095,83 @@ function boardAddPiece(type) {
   boardState.selected = null;
   renderBoard();
 }
+function boardSnapshot() {
+  return JSON.stringify({ sport: boardState.sport, pieces: boardState.pieces, arrows: boardState.arrows });
+}
+function boardApplySnap(txt) {
+  const parsed = JSON.parse(txt);
+  boardState.sport = parsed.sport;
+  boardState.pieces = parsed.pieces;
+  boardState.arrows = parsed.arrows || [];
+  boardState.selected = null;
+  boardState.selectedArrow = null;
+  boardState.arrowStart = null;
+}
 function boardUndo() {
-  const prev = boardState.history.pop();
-  if (!prev) return;
-  const parsed = JSON.parse(prev);
-  boardState.sport = parsed.sport; boardState.pieces = parsed.pieces; boardState.arrows = parsed.arrows || []; boardState.selected = null; boardState.arrowStart = null;
+  if (!boardState.history.length) return;
+  boardState.redo.push(boardSnapshot());
+  boardApplySnap(boardState.history.pop());
   renderBoard();
+}
+function boardRedo() {
+  if (!boardState.redo.length) return;
+  boardState.history.push(boardSnapshot());
+  boardApplySnap(boardState.redo.pop());
+  renderBoard();
+}
+function applyBoardPreset(name) {
+  const P = (type, x, y, label) => [type, x, y, label];
+  const presets = {
+    ataque: [
+      P('jugador', 5, 34, 'P'), P('jugador', 26, 12, 1), P('jugador', 30, 34, 2), P('jugador', 26, 56, 3),
+      P('jugador', 48, 20, 4), P('jugador', 48, 48, 5), P('jugador', 70, 34, 6),
+      P('rival', 76, 14, 1), P('rival', 80, 26, 2), P('rival', 82, 34, 3), P('rival', 80, 44, 4), P('rival', 76, 56, 5),
+      P('rival', 95, 34, 'P'), P('balon', 56, 34),
+    ],
+    def60: [
+      P('jugador', 5, 34, 'P'), P('jugador', 20, 8, 1), P('jugador', 22, 22, 2), P('jugador', 23, 34, 3),
+      P('jugador', 22, 46, 4), P('jugador', 20, 60, 5), P('jugador', 34, 34, 6),
+      P('rival', 48, 18, 1), P('rival', 54, 34, 2), P('rival', 48, 50, 3), P('balon', 44, 34),
+    ],
+    def51: [
+      P('jugador', 5, 34, 'P'), P('jugador', 38, 34, 6), P('jugador', 22, 12, 1), P('jugador', 24, 26, 2),
+      P('jugador', 25, 34, 3), P('jugador', 24, 44, 4), P('jugador', 22, 56, 5),
+      P('rival', 52, 16, 1), P('rival', 56, 34, 2), P('rival', 52, 52, 3), P('balon', 46, 32),
+    ],
+    contra: [
+      P('jugador', 6, 34, 'P'), P('jugador', 24, 34, 1), P('jugador', 48, 14, 2), P('jugador', 48, 54, 3), P('jugador', 66, 34, 4),
+      P('rival', 84, 40, 1), P('rival', 95, 34, 'P'), P('balon', 58, 30),
+    ],
+  };
+  if (!presets[name]) return;
+  boardPushHistory();
+  boardState.pieces = presets[name].map(([type, x, y, label]) => ({ id: uid('bp'), type, x, y, label: label ?? null }));
+  boardState.arrows = [];
+  boardState.selected = null;
+  boardState.selectedArrow = null;
+  boardState.arrowStart = null;
+  renderBoard();
+  toast('Formación aplicada. Mueve las piezas a tu gusto.');
+}
+function exitBoardLandscape() {
+  if (!document.body.classList.contains('board-landscape')) return;
+  document.body.classList.remove('board-landscape');
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  if (document.fullscreenElement) {
+    const p = document.exitFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  }
+  if (boardState) renderBoard();
 }
 function boardCoords(e) {
   const svg = $('#boardStage svg');
   if (!svg) return null;
   const rect = svg.getBoundingClientRect();
-  const x = Math.min(97, Math.max(3, ((e.clientX - rect.left) / rect.width) * 100));
-  const y = Math.min(64, Math.max(4, ((e.clientY - rect.top) / rect.height) * 68));
+  const vb = svg.viewBox.baseVal;
+  const fx = (e.clientX - rect.left) / rect.width;
+  const fy = (e.clientY - rect.top) / rect.height;
+  const x = Math.min(97, Math.max(3, vb.x + fx * vb.width));
+  const y = Math.min(64, Math.max(4, vb.y + fy * vb.height));
   return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
 }
 function onBoardMove(e) {
@@ -2323,11 +2410,65 @@ function handleAction(action, el) {
     case 'open-board': { const d = drillById(id); if (d) openBoardEditor(d); break; }
     case 'board-add': if (boardState) boardAddPiece(el.dataset.type); break;
     case 'board-undo': if (boardState) boardUndo(); break;
+    case 'board-zoom': {
+      if (!boardState) break;
+      const dir = Number(el.dataset.dir);
+      if (dir === 0) boardState.zoom = 1;
+      else boardState.zoom = Math.min(2.6, Math.max(1, boardState.zoom + dir * 0.35));
+      renderBoard();
+      break;
+    }
+    case 'board-landscape': {
+      if (document.body.classList.contains('board-landscape')) {
+        exitBoardLandscape();
+      } else {
+        document.body.classList.add('board-landscape');
+        const modalEl = $('#boardModal');
+        try {
+          if (modalEl.requestFullscreen) {
+            const p = modalEl.requestFullscreen();
+            if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
+          } else if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+        } catch (e) {}
+        toast('Modo horizontal: gira el móvil si no gira solo');
+        renderBoard();
+      }
+      break;
+    }
+    case 'board-redo': if (boardState) boardRedo(); break;
+    case 'board-duplicate': {
+      if (!boardState || !boardState.selected) break;
+      const src = boardState.pieces.find((p) => p.id === boardState.selected);
+      if (!src) break;
+      boardPushHistory();
+      const copy = { ...src, id: uid('bp'), x: Math.min(95, src.x + 5), y: Math.min(62, src.y + 4) };
+      boardState.pieces.push(copy);
+      boardState.selected = copy.id;
+      renderBoard();
+      break;
+    }
+    case 'board-label': {
+      if (!boardState || !boardState.selected) break;
+      const piece = boardState.pieces.find((p) => p.id === boardState.selected);
+      if (!piece) break;
+      const ans = prompt('Número o letra visible en la pieza (déjalo vacío para quitarlo):', piece.label || '');
+      if (ans === null) break;
+      boardPushHistory();
+      piece.label = ans.trim().slice(0, 3) || null;
+      renderBoard();
+      break;
+    }
+    case 'board-preset': if (boardState) applyBoardPreset(el.dataset.preset); break;
     case 'board-mode':
       if (boardState) { boardState.mode = el.dataset.mode; boardState.arrowStart = null; renderBoard(); }
       break;
     case 'board-delete':
       if (boardState && boardState.arrowStart) { boardState.arrowStart = null; renderBoard(); }
+      else if (boardState && boardState.selectedArrow) {
+        boardPushHistory();
+        boardState.arrows = boardState.arrows.filter((a) => a.id !== boardState.selectedArrow);
+        boardState.selectedArrow = null; renderBoard();
+      }
       else if (boardState && boardState.selected) {
         boardPushHistory();
         boardState.pieces = boardState.pieces.filter((p) => p.id !== boardState.selected);
@@ -2336,13 +2477,14 @@ function handleAction(action, el) {
       break;
     case 'board-clear':
       if (boardState && (boardState.pieces.length || boardState.arrows.length) && confirm('¿Vaciar el esquema? Podrás deshacer con «Deshacer».')) {
-        boardPushHistory(); boardState.pieces = []; boardState.arrows = []; boardState.arrowStart = null; boardState.selected = null; renderBoard();
+        boardPushHistory(); boardState.pieces = []; boardState.arrows = []; boardState.arrowStart = null; boardState.selected = null; boardState.selectedArrow = null; renderBoard();
       }
       break;
     case 'board-save': {
       const d = boardState && drillById(boardState.drillId);
       const wasQuick = boardState && !boardState.drillId;
       if (d) { d.board = { sport: boardState.sport, pieces: JSON.parse(JSON.stringify(boardState.pieces)), arrows: JSON.parse(JSON.stringify(boardState.arrows || [])) }; save(); }
+      exitBoardLandscape();
       boardState = null; closeModal('boardModal'); renderDrills();
       toast(wasQuick ? 'Pizarra cerrada (sin guardar)' : 'Esquema guardado');
       break;
@@ -2676,13 +2818,16 @@ function handleAction(action, el) {
       break;
     }
 
-    case 'close-modal': closeModal(el.dataset.target); break;
+    case 'close-modal':
+      if (el.dataset.target === 'boardModal') exitBoardLandscape();
+      closeModal(el.dataset.target);
+      break;
   }
 }
 
 document.addEventListener('click', (e) => {
   const backdrop = e.target.classList && e.target.classList.contains('modal-backdrop') ? e.target : null;
-  if (backdrop) { backdrop.hidden = true; return; }
+  if (backdrop) { if (backdrop.id === 'boardModal') exitBoardLandscape(); backdrop.hidden = true; return; }
   const nav = e.target.closest('.nav-btn');
   if (nav) { switchTab(nav.dataset.tab); return; }
   const actEl = e.target.closest('[data-action]');
@@ -2779,6 +2924,14 @@ $('#boardStage').addEventListener('pointerdown', (e) => {
     renderBoard();
     return;
   }
+  const ag = e.target.closest('.arrow-hit');
+  if (ag) {
+    e.preventDefault();
+    boardState.selectedArrow = ag.dataset.arrow;
+    boardState.selected = null;
+    renderBoard();
+    return;
+  }
   const g = e.target.closest('.piece-g');
   if (!g) return;
   e.preventDefault();
@@ -2794,6 +2947,9 @@ $('#boardSport').addEventListener('change', (e) => {
   boardPushHistory();
   boardState.sport = e.target.value;
   renderBoard();
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.body.classList.contains('board-landscape')) exitBoardLandscape();
 });
 
 /* Marcador en vivo: tocar la pista registra dónde va el lanzamiento */

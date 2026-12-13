@@ -264,17 +264,31 @@
         <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="paso">➜ Pase</button>
         <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="desplazamiento">⇢ Desplazamiento</button>
         <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="tiro">◎ Tiro</button>
+        <button class="btn-ghost btn-small" data-action="board-zoom" data-dir="-1" aria-label="Alejar">🔍−</button>
+        <button class="btn-ghost btn-small" data-action="board-zoom" data-dir="1" aria-label="Acercar">🔍+</button>
+        <button class="btn-ghost btn-small" data-action="board-zoom" data-dir="0" aria-label="Ver toda la pista">⤢</button>
+        <button class="btn-ghost btn-small" id="boardLandBtn" data-action="board-landscape">🖥 Horizontal</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="jugador">+ Jugador</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="rival">+ Rival</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="cono">+ Cono</button>
         <button class="btn-ghost btn-small" data-action="board-add" data-type="balon">+ Balón</button>
         <button class="btn-ghost btn-small" data-action="board-undo" id="boardUndoBtn">↩ Deshacer</button>
+        <button class="btn-ghost btn-small" data-action="board-redo" id="boardRedoBtn">↪ Rehacer</button>
+        <button class="btn-ghost btn-small" data-action="board-duplicate" id="boardDupBtn">Duplicar</button>
+        <button class="btn-ghost btn-small" data-action="board-label" id="boardLabelBtn">Nº</button>
         <button class="btn-ghost btn-small" data-action="board-delete" id="boardDeleteBtn">Borrar pieza</button>
         <button class="btn-danger-ghost btn-small" data-action="board-clear">Vaciar</button>
       </div>
+      <div id="boardPresets" class="board-presets" hidden>
+        <span class="muted small" style="font-weight:800">Formaciones:</span>
+        <button class="btn-ghost btn-small" data-action="board-preset" data-preset="ataque">Ataque 6</button>
+        <button class="btn-ghost btn-small" data-action="board-preset" data-preset="def60">Defensa 6-0</button>
+        <button class="btn-ghost btn-small" data-action="board-preset" data-preset="def51">Defensa 5-1</button>
+        <button class="btn-ghost btn-small" data-action="board-preset" data-preset="contra">Contraataque</button>
+      </div>
       <div id="boardStage" class="board-stage"></div>
       <p class="muted small" id="boardHint" style="margin:10px 0 12px">Toca una pieza y arrástrala con el dedo para moverla. Toca «Guardar esquema» al terminar.</p>
-      <button class="btn-primary wide" data-action="board-save">Guardar esquema</button>
+      <button class="btn-primary wide" id="boardSaveBtn" data-action="board-save">Guardar esquema</button>
     </div>
   </div>
 
