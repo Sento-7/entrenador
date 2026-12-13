@@ -38,6 +38,19 @@ known_ids = set(re.findall(r'id="([A-Za-z0-9]+)"', html)) | set(re.findall(r'id=
 missing = used_ids - known_ids
 check(not missing, f"IDs usados en JS presentes en HTML/plantillas (faltan: {sorted(missing) or 'ninguno'})")
 
+# 2b) Modales abiertos/cerrados por nombre en JS deben existir (el bug de Inicio:
+#     closeModal('menuModal') sobre un modal borrado rompía todos los botones).
+modal_refs = set(re.findall(r"(?:openModal|closeModal)\('([A-Za-z0-9]+)'\)", js))
+missing_modals = sorted(m for m in modal_refs if m not in known_ids)
+check(not missing_modals, f"modales referenciados en JS existen (faltan: {missing_modals or 'ninguno'})")
+check("menuModal" not in js and "menuModal" not in html, "sin referencias al antiguo menú modal (menuModal)")
+check("renderMenuRoot" not in js and "renderMenuSub" not in js, "sin llamadas a funciones del antiguo menú (renderMenu*)")
+
+# 2c) El script de rescate de index.html comprueba una función que debe existir en app.js
+rescue_fns = set(re.findall(r"typeof\s+([A-Za-z0-9_]+)\s*===?\s*'function'", html))
+rescue_missing = sorted(f for f in rescue_fns if f"function {f}(" not in js)
+check(not rescue_missing, f"rescate: funciones comprobadas existen en app.js (faltan: {rescue_missing or 'ninguna'})")
+
 # 3) Toda acción emitida tiene su `case` en handleAction
 emitted = set(re.findall(r'data-action="([a-z-]+)"', html)) | set(re.findall(r'data-action="([a-z-]+)"', js))
 handled = set(re.findall(r"case '([a-z-]+)':", js))

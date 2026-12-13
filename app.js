@@ -1889,15 +1889,18 @@ function shouldBlockClose(modalId) {
 }
 function openModal(id) {
   const el = document.getElementById(id);
+  if (!el) return false;
   if (el.hidden) lastFocusedEl = document.activeElement;
   el.hidden = false;
   const f = el.querySelector('button,input,select,textarea,[tabindex="0"]');
   if (f) setTimeout(() => { try { f.focus(); } catch (e) {} }, 30);
 }
 function closeModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return true;
   if (shouldBlockClose(id)) return false;
   if (id === 'boardModal') exitBoardLandscape();
-  document.getElementById(id).hidden = true;
+  el.hidden = true;
   if (lastFocusedEl && document.contains(lastFocusedEl)) lastFocusedEl.focus();
   return true;
 }
@@ -3391,27 +3394,13 @@ function handleAction(action, el) {
       break;
     }
 
-    case 'menu-open-sub': renderMenuSub(el.dataset.sub); break;
-    case 'menu-back': renderMenuRoot(); break;
-    case 'menu-goto-filter':
-      drillCatFilter = el.dataset.cat;
-      closeModal('menuModal');
-      switchTab(el.dataset.tab || 'ejercicios');
-      renderDrills();
-      break;
-    case 'menu-sub-action':
-      closeModal('menuModal');
-      handleAction(el.dataset.do, el);
-      break;
     case 'menu-goto': {
-      closeModal('menuModal');
       switchTab(el.dataset.tab || 'sesiones');
       const sel = el.dataset.target;
       if (sel) setTimeout(() => { const n = document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
       break;
     }
     case 'quick-new-session': {
-      closeModal('menuModal');
       currentDate = todayISO();
       switchTab('sesiones');
       renderAll();
@@ -3420,10 +3409,9 @@ function handleAction(action, el) {
       else openSessionForm(null);
       break;
     }
-    case 'quick-generator': closeModal('menuModal'); switchTab('sesiones'); openModal('genModal'); break;
-    case 'quick-board': closeModal('menuModal'); openBoardEditor(null); break;
+    case 'quick-generator': switchTab('sesiones'); openModal('genModal'); break;
+    case 'quick-board': openBoardEditor(null); break;
     case 'quick-retro': {
-      closeModal('menuModal');
       currentDate = todayISO();
       renderAll();
       const s = sessionByDate(currentDate);
@@ -3431,8 +3419,8 @@ function handleAction(action, el) {
       else { switchTab('sesiones'); toast('Hoy no hay partido. Abre el día del partido y toca «Registro posterior».'); }
       break;
     }
-    case 'quick-export': closeModal('menuModal'); downloadBackup(); toast('Copia guardada en tu teléfono'); break;
-    case 'quick-settings': closeModal('menuModal'); openSettings(); break;
+    case 'quick-export': downloadBackup(); toast('Copia guardada en tu teléfono'); break;
+    case 'quick-settings': openSettings(); break;
 
     case 'kit-open':
       openKitPicker(el.dataset.field, el.dataset.title, currentTeam()[el.dataset.field]);
