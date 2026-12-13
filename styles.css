@@ -535,6 +535,16 @@ a.btn-ghost{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .live-board-mini{width:min(430px,100%);margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:#dcebf8}
 .live-board-mini[hidden]{display:none}
 
+/* Pizarra en horizontal sin girar el móvil: controles en fila arriba y pista grande debajo */
+@media (orientation:portrait){
+  body.board-landscape #boardModal div.modal-sheet{display:flex;flex-direction:column;gap:10px;height:auto;max-height:100dvh}
+  body.board-landscape #boardModal div.modal-sheet .board-controls{flex-direction:row;flex-wrap:wrap;align-items:center;overflow:visible}
+  body.board-landscape #boardModal div.modal-sheet .board-controls .btn-ghost{width:auto}
+  body.board-landscape #boardModal div.modal-sheet .board-presets{flex-direction:row;flex-wrap:wrap}
+  body.board-landscape #boardModal div.modal-sheet .board-stage{height:42dvh;flex:none}
+  body.board-landscape #boardModal div.modal-sheet #boardHint{margin:0}
+}
+
 /* ---------- Modo horizontal para TODA la app (giroscopio interno) ---------- */
 @media (orientation:landscape){
   body.app-landscape .phone{max-width:980px}

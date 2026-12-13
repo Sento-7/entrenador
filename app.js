@@ -1269,7 +1269,7 @@ function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX
     return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" class="arrow-hit" data-arrow="${a.id}"/>` +
       `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${sel ? '#DC2626' : c[1]}" stroke-width="${sel ? 1.6 : (a.kind === 'tiro' ? 1.1 : 0.8)}" ${sel ? '' : c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
   }).join('');
-  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="img" aria-label="Esquema ${esc(sport || '')}">${defs}${pitchLines(sport)}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
+  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="img" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${(pieces || []).map((p) => pieceSVG(p, p.id === selectedId)).join('')}</svg>`;
 }
 function boardPushHistory() {
   boardState.dirty = true;
@@ -1333,7 +1333,7 @@ function openBoardEditor(drill) {
   ensureGyroPermission();
   boardState = {
     drillId: drill ? drill.id : null,
-    sport: (drill && drill.board && drill.board.sport) || 'Fútbol',
+    sport: 'Balonmano',
     pieces: (drill && drill.board) ? JSON.parse(JSON.stringify(drill.board.pieces || [])) : [],
     arrows: (drill && drill.board) ? JSON.parse(JSON.stringify(drill.board.arrows || [])) : [],
     selected: null,
@@ -1426,11 +1426,6 @@ function applyBoardPreset(name) {
 function exitBoardLandscape() {
   if (!document.body.classList.contains('board-landscape')) return;
   document.body.classList.remove('board-landscape');
-  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-  if (document.fullscreenElement) {
-    const p = document.exitFullscreen();
-    if (p && p.catch) p.catch(() => {});
-  }
   if (boardState) renderBoard();
 }
 function boardCoords(e) {
@@ -2923,6 +2918,8 @@ function handleAction(action, el) {
       break;
     }
     case 'board-landscape': {
+      /* Sin pantalla completa ni bloqueo del sistema: una sola clase interna.
+         El giroscopio la activa solo al girar el móvil de verdad. */
       gyroLandscapeApplied = false;
       boardManualLockUntil = Date.now() + 8000;
       ensureGyroPermission();
@@ -2930,14 +2927,7 @@ function handleAction(action, el) {
         exitBoardLandscape();
       } else {
         document.body.classList.add('board-landscape');
-        const modalEl = $('#boardModal');
-        try {
-          if (modalEl.requestFullscreen) {
-            const p = modalEl.requestFullscreen();
-            if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
-          } else if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-        } catch (e) {}
-        toast('Modo horizontal: gira el móvil si no gira solo');
+        toast('Modo horizontal: gira el móvil para verlo grande');
         renderBoard();
       }
       break;
@@ -3586,9 +3576,6 @@ $('#boardSport').addEventListener('change', (e) => {
   boardPushHistory();
   boardState.sport = e.target.value;
   renderBoard();
-});
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && document.body.classList.contains('board-landscape')) exitBoardLandscape();
 });
 window.addEventListener('orientationchange', () => {
   /* Respaldo si el sensor no da datos (permiso denegado / sin giroscopio): */
