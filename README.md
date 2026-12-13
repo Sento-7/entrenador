@@ -36,6 +36,12 @@ todo lo que falta por hacer hoy.
 - **Plan de objetivos por equipo** (*Sesiones*, tarjeta 🎯): elige el foco para el próximo partido (defensa colectiva, contraataque, tiro exterior, portero, posesión, pivote, extremos o forma física) y la app recomienda ejercicios concretos, sugiere qué trabajar **en el partido** (condiciones del partido de preparación) y permite añadir los recomendados a la sesión del día o crear el partido de preparación en el calendario. Muestra el progreso (sesiones y ejercicios del objetivo ya usados) y avisa cuando el partido se acerca.
 - **Niveles por edad**: Prebenjamín, Benjamín, Alevín, Infantil, Cadete, Juvenil y Senior, cada uno con balón, formato de juego, duración de sesión, factor de duración e intensidad máxima. Cada equipo tiene su nivel (*Equipo → Personalizar equipo*, y selector al crear equipos). Cada ejercicio muestra su **adaptación al nivel del equipo actual** (duración y consignas), los de balonmano traen niveles mínimos recomendados, y el **generador de sesiones** filtra y escala duraciones según el nivel.
 
+## Diseño «pista y resina» (v18, por GPT-5.6)
+
+- Nueva paleta elegida para balonmano: **azul de las líneas de la pista** (#1d6fb8, con marino profundo #081c36) + **naranja resina** (#ff8a3d) de acento, sobre fondos claros azulados. Las variables CSS conservan sus nombres históricos (`--blue*`, `--accent`).
+- **Ilustraciones de fondo** solo con CSS/SVG inline: arcos del área de 6 m y línea discontinua de 9 m en la cabecera, círculo central y línea central tenues recorriendo el fondo de la app, arco en la tarjeta de pendientes y de sesión, arcos en el modo en vivo y en las ventanas modales. Todo sutil, legible en claro y oscuro, y desactivado en la hoja imprimible.
+- Icono de la app renovado: balón de balonmano (pentágono naranja y aro discontinuo) sobre degradado azul marino.
+
 ## Estilo balonmano (v13)
 
 - La interfaz adopta motivos de pista de balonmano: balón con pentágono y costuras como icono en las categorías de ejercicios, logo de la app convertido en un balón de balonmano, arco de 9 m discontinuo en la cabecera y en el subrayado de títulos, arcos de área tenues en el modo en vivo, y el emoji ⚽ sustituido por 🤾 en partidos.

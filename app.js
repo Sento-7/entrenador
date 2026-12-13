@@ -14,7 +14,7 @@ const DEF_ROLES = [
 ];
 const SHOT_TYPES = ['Apoyo', 'Suspensión', 'Rosca', 'Cadera', '7 metros', 'Rápido'];
 const CHECKLIST_ITEMS = ['Botiquín', 'Balones hinchados y contados', 'Petos', 'Agua para el equipo', 'Conos y material', 'Pizarra y rotuladores'];
-const CAT_COLORS = { Calentamiento: '#65A30D', 'Táctico': '#0B845F', 'Físico': '#064E3B' };
+const CAT_COLORS = { Calentamiento: '#EA580C', 'Táctico': '#1D6FB8', 'Físico': '#123E6E' };
 const LEVELS = [
   { id: 'prebenjamin', name: 'Prebenjamín', ages: '5-7 años', ball: 'mini / talla 0', format: '3×3 o 4×4 en campo pequeño', session: '30-45 min', factor: 0.5, maxInt: 'Baja', adapt: 'Sin contacto: prohibido robar directo, se juega a pasar y correr. Explicaciones cortas con ejemplo y mucho juego.' },
   { id: 'benjamin', name: 'Benjamín', ages: '8-9 años', ball: 'talla 0', format: '4×4 o 5×5 en medio campo', session: '45-60 min', factor: 0.7, maxInt: 'Media', adapt: 'Primer contacto suave y pase obligatorio antes de tirar. Rotar por todos los puestos.' },
@@ -46,7 +46,7 @@ function levelAdaptation(drill, levelId) {
   return { minutes, text: txt, level: lvl };
 }
 function ballIcon(color, size) {
-  const c = color || '#0B845F';
+  const c = color || '#1D6FB8';
   const sz = size || 22;
   return `<svg class="cat-ball-svg" viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffffff" stroke="${c}" stroke-width="2.4"/><polygon points="20,13 26.7,17.8 24.1,25.6 15.9,25.6 13.3,17.8" fill="${c}"/><path d="M20 13V5M26.7 17.8 34 15.5M24.1 25.6 29 32M15.9 25.6 11 32M13.3 17.8 6 15.5" stroke="${c}" stroke-width="1.8" fill="none"/></svg>`;
 }
@@ -874,7 +874,7 @@ function renderTeamSelectors() {
     const t = currentTeam();
     hl.innerHTML = t.logo
       ? `<img src="${t.logo}" alt="" class="team-logo-img">`
-      : ballIcon('#064E3B', 34);
+      : ballIcon('#123E6E', 34);
     hl.classList.toggle('has-logo', !!t.logo);
   }
   document.querySelectorAll('.team-select').forEach((sel) => {
@@ -977,7 +977,7 @@ function pitchLines(sport) {
     return base +
       '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="7" class="pl"/>' +
       '<path d="M2 20h13v28H2" class="pl"/><path d="M98 20H85v28h13" class="pl"/>' +
-      '<circle cx="50" cy="34" r="0.8" fill="#0b7a55"/>';
+      '<circle cx="50" cy="34" r="0.8" fill="#1d6fb8"/>';
   if (sport === 'Baloncesto')
     return base +
       '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="6" class="pl"/>' +
@@ -997,9 +997,9 @@ function pitchLines(sport) {
       '<rect x="1" y="29" width="2.5" height="10" class="pl"/><rect x="96.5" y="29" width="2.5" height="10" class="pl"/>';
   // Fútbol (por defecto)
   return base +
-    '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="9" class="pl"/><circle cx="50" cy="34" r="0.8" fill="#0b7a55"/>' +
-    '<path d="M2 18h14v32H2" class="pl"/><path d="M2 27h6v14H2" class="pl"/><circle cx="11" cy="34" r="0.8" fill="#0b7a55"/>' +
-    '<path d="M98 18H84v32h14" class="pl"/><path d="M98 27H92v14h6" class="pl"/><circle cx="89" cy="34" r="0.8" fill="#0b7a55"/>';
+    '<line x1="50" y1="2" x2="50" y2="66" class="pl"/><circle cx="50" cy="34" r="9" class="pl"/><circle cx="50" cy="34" r="0.8" fill="#1d6fb8"/>' +
+    '<path d="M2 18h14v32H2" class="pl"/><path d="M2 27h6v14H2" class="pl"/><circle cx="11" cy="34" r="0.8" fill="#1d6fb8"/>' +
+    '<path d="M98 18H84v32h14" class="pl"/><path d="M98 27H92v14h6" class="pl"/><circle cx="89" cy="34" r="0.8" fill="#1d6fb8"/>';
 }
 function pieceSVG(p, selected) {
   let shape = '';
@@ -1010,7 +1010,7 @@ function pieceSVG(p, selected) {
   else if (p.type === 'cono')
     shape = '<polygon points="0,-3.2 -3.1,2.5 3.1,2.5" class="pc-cono"/>';
   else if (p.type === 'balon')
-    shape = '<circle r="1.8" class="pc-balon"/><circle r="0.7" fill="#0b7a55"/>';
+    shape = '<circle r="1.8" class="pc-balon"/><circle r="0.7" fill="#1d6fb8"/>';
   else
     shape = `<circle r="3.4" class="pc-jug"/>${p.label ? `<text y="1.3" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
   return `<g class="piece-g" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5" class="piece-sel-ring"/>' : ''}${shape}</g>`;
@@ -1018,7 +1018,7 @@ function pieceSVG(p, selected) {
 function boardSVG(sport, pieces, selectedId, arrows) {
   const mid = 'arr' + Math.random().toString(36).slice(2, 8);
   const conf = {
-    paso: ['p', '#0b7a55', ''],
+    paso: ['p', '#1d6fb8', ''],
     desplazamiento: ['d', '#334155', 'stroke-dasharray="2 1.6"'],
     tiro: ['t', '#d97706', ''],
   };
@@ -1663,7 +1663,7 @@ function syncMatchResult(s) {
 function liveShotSVG(s) {
   const st = matchStats(s);
   const marks = st.shots.filter((sh) => sh.x != null).map((sh) => {
-    const col = sh.outcome === 'gol' ? '#0b7a55' : (sh.outcome === 'fallo' ? '#dc2626' : '#d97706');
+    const col = sh.outcome === 'gol' ? '#1d6fb8' : (sh.outcome === 'fallo' ? '#dc2626' : '#d97706');
     return `<g transform="translate(${sh.x} ${sh.y})"><circle r="2.1" fill="${col}" stroke="#ffffff" stroke-width="0.6"/></g>`;
   }).join('');
   const pend = live && live.pendingShot
