@@ -674,6 +674,49 @@ html.dark .team-level-select{background:#0e1e17!important;color:var(--ink)!impor
 }
 .header-menu-btn:active{transform:scale(.96)}
 
+/* ---------- Menú a pantalla completa (sin deslizar ni hacer scroll) ---------- */
+.menu-backdrop{align-items:stretch}
+.menu-sheet{height:100dvh;max-height:none;border-radius:0;animation:none;padding-top:16px}
+.menu-sheet::before{display:none}
+@media (min-width:560px){
+  .menu-backdrop{padding:0}
+  .menu-sheet{border-radius:0}
+}
+.menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+#menuTeamInfo{margin:4px 0 0;min-height:18px}
+.menu-section{font-size:11.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 8px}
+.menu-main-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menu-btn{
+  display:flex;align-items:center;gap:10px;text-align:left;
+  background:#f4faf4;border:1.5px solid var(--line);border-radius:14px;
+  padding:10px 12px;font-size:16px;font-weight:850;color:var(--ink);
+}
+.menu-btn .menu-ico{font-size:21px;flex:none}
+.menu-btn:active{border-color:var(--blue);background:var(--blue-light)}
+.menu-actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.menu-act{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:#f4faf4;border:1.5px solid var(--line);border-radius:14px;
+  padding:9px 6px;font-size:13.5px;font-weight:850;color:var(--ink);
+}
+.menu-act .menu-ico{font-size:20px}
+.menu-act:active{border-color:var(--blue);background:var(--blue-light)}
+.menu-links2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-link2{
+  text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:11px;
+  padding:9px 11px;font-size:14px;font-weight:750;color:var(--blue-dark);
+}
+.menu-link2:active{background:var(--blue-light)}
+html.dark .menu-btn,html.dark .menu-act{background:#13241b;border-color:#234034;color:var(--ink)}
+html.dark .menu-link2{background:#13241b;border-color:#234034;color:#a9eac6}
+@media (max-height:760px){
+  .menu-section{margin:9px 0 6px}
+  .menu-btn{padding:9px 10px}
+  .menu-act{padding:7px 4px}
+  .menu-link2{padding:8px 10px;font-size:13.5px}
+  .menu-sheet{padding-top:12px}
+}
+
 /* ---------- Menú principal ---------- */
 .menu-section{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-dark);margin:18px 0 10px}
 html.dark .menu-section{color:#a9eac6}

@@ -307,48 +307,48 @@
   </div>
 
   <!-- MODAL: MENÚ PRINCIPAL -->
-  <div class="modal-backdrop" id="menuModal" hidden>
-    <div class="modal-sheet tall" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-      <div class="modal-head">
+  <div class="modal-backdrop menu-backdrop" id="menuModal" hidden>
+    <div class="modal-sheet menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <div class="menu-head">
         <h3 id="menuTitle">☰ Menú</h3>
         <button class="icon-btn light" data-action="close-modal" data-target="menuModal" aria-label="Cerrar menú">✕</button>
       </div>
-      <p class="muted small" id="menuTeamInfo" style="margin:-4px 0 14px"></p>
+      <p class="muted small" id="menuTeamInfo"></p>
 
       <div class="menu-section">Ir a</div>
-      <div class="menu-grid">
-        <button class="menu-item" data-action="menu-goto" data-tab="sesiones"><span class="menu-ico">📅</span><span><b>Sesiones</b><small>Plan de hoy y semana</small></span></button>
-        <button class="menu-item" data-action="menu-goto" data-tab="ejercicios"><span class="menu-ico">🏋️</span><span><b>Ejercicios</b><small>Biblioteca y esquemas</small></span></button>
-        <button class="menu-item" data-action="menu-goto" data-tab="equipo"><span class="menu-ico">👥</span><span><b>Equipo</b><small>Plantilla y asistencia</small></span></button>
-        <button class="menu-item" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard"><span class="menu-ico">✅</span><span><b>Marcar asistencia</b><small>Del día que estés viendo</small></span></button>
+      <div class="menu-main-grid">
+        <button class="menu-btn" data-action="menu-goto" data-tab="sesiones"><span class="menu-ico">📅</span><span>Hoy</span></button>
+        <button class="menu-btn" data-action="menu-goto" data-tab="ejercicios"><span class="menu-ico">🏋️</span><span>Ejercicios</span></button>
+        <button class="menu-btn" data-action="menu-goto" data-tab="equipo"><span class="menu-ico">👥</span><span>Equipo</span></button>
+        <button class="menu-btn" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard"><span class="menu-ico">✅</span><span>Asistencia</span></button>
       </div>
 
-      <div class="menu-section">Acciones rápidas</div>
-      <div class="menu-grid">
-        <button class="menu-item" data-action="quick-new-session"><span class="menu-ico">➕</span><span><b>Nueva sesión</b><small>Para hoy</small></span></button>
-        <button class="menu-item" data-action="quick-generator"><span class="menu-ico">✨</span><span><b>Generar sesión</b><small>Por duración y foco</small></span></button>
-        <button class="menu-item" data-action="quick-board"><span class="menu-ico">✏️</span><span><b>Pizarra rápida</b><small>Dibujar una jugada</small></span></button>
-        <button class="menu-item" data-action="quick-retro"><span class="menu-ico">📋</span><span><b>Registro de partido</b><small>Sin hora, al acabar</small></span></button>
-        <button class="menu-item" data-action="quick-export"><span class="menu-ico">⭳</span><span><b>Exportar copia</b><small>Seguridad de tus datos</small></span></button>
-        <button class="menu-item" data-action="quick-settings"><span class="menu-ico">⚙️</span><span><b>Ajustes</b><small>Cronómetro, tema…</small></span></button>
+      <div class="menu-section">Acciones</div>
+      <div class="menu-actions-grid">
+        <button class="menu-act" data-action="quick-new-session"><span class="menu-ico">➕</span><span>Nueva</span></button>
+        <button class="menu-act" data-action="quick-generator"><span class="menu-ico">✨</span><span>Generar</span></button>
+        <button class="menu-act" data-action="quick-board"><span class="menu-ico">✏️</span><span>Pizarra</span></button>
+        <button class="menu-act" data-action="quick-retro"><span class="menu-ico">📋</span><span>Partido</span></button>
+        <button class="menu-act" data-action="quick-export"><span class="menu-ico">⭳</span><span>Copia</span></button>
+        <button class="menu-act" data-action="quick-settings"><span class="menu-ico">⚙️</span><span>Ajustes</span></button>
       </div>
 
-      <div class="menu-section">En Sesiones</div>
-      <div class="menu-links">
-        <button class="menu-link" data-action="menu-goto" data-tab="sesiones" data-target="#loadBox">📊 Carga de la semana</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="sesiones" data-target="#planBox">🎯 Plan de objetivos</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="sesiones" data-target="#templatesBox">▦ Plantillas</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="sesiones" data-target="#sessionBox">📅 Sesión del día</button>
+      <div class="menu-section">Sesiones</div>
+      <div class="menu-links2">
+        <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#loadBox">📊 Semana</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#planBox">🎯 Objetivo</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#templatesBox">▦ Plantillas</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="sesiones" data-target="#sessionBox">📅 Sesión</button>
       </div>
 
-      <div class="menu-section">En Equipo</div>
-      <div class="menu-links">
-        <button class="menu-link" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard">✅ Asistencia</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="equipo" data-target="#rosterCard">👥 Plantilla y notas</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="equipo" data-target="#teamMonthlyCard">🗓 Resumen por meses</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="equipo" data-target="#fixturesCard">🤾 Calendario de partidos</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="equipo" data-target="#teamStatsCard">📊 Estadísticas de la temporada</button>
-        <button class="menu-link" data-action="menu-goto" data-tab="equipo" data-target="#backupCard">⭳ Copia de seguridad</button>
+      <div class="menu-section">Equipo</div>
+      <div class="menu-links2">
+        <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#rosterCard">👥 Jugadores</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#teamMonthlyCard">🗓 Mes</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#fixturesCard">🤾 Partidos</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#teamStatsCard">📊 Datos</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#backupCard">⭳ Copia</button>
+        <button class="menu-link2" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard">✅ Asistencia</button>
       </div>
     </div>
   </div>
