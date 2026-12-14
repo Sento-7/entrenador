@@ -80,7 +80,7 @@ todo lo que falta por hacer hoy.
 ## Novedades (v6)
 
 - **Marcador en vivo (partidos)** — En modo en vivo de un partido: marcador, goles y fallos por jugador, exclusiones de 2' con cuenta atrás, pérdidas de balón, 7 metros forzados, **asistencias y robos de balón**, paradas del portero rival y **registro de lanzamientos**: eliges lanzador y golpe (apoyo, suspensión, rosca, cadera, 7 m) y tocas en la pista dónde se lanza; queda marcado en verde/rojo/ámbar. Las estadísticas del jugador (goles, fallos, precisión) se suman en su ficha. **Flujo rápido (v40)**: las filas de jugador ya no llevan botones: eliges la acción en la barra («¿Qué ha pasado?» — Gol, Fallo, Pérdida, Robo, Asist. +, 7m +, 2′ excl.) y tocas al jugador; se repite el toque en la acción para cancelar. Sin acción elegida, tocar un jugador lo marca como lanzador (fila con borde naranja) para lanzar desde la pista. Las correcciones «− Robo»/«− Asist.» solo aparecen cuando el contador es mayor que 0.
-- **Flechas en el editor de esquemas** — Modos **pase** (verde), **desplazamiento** (discontinua) y **tiro** (ámbar): tocas origen y destino. Incluye los esquemas de ejemplo.
+- **Flechas en el editor de esquemas** — Modos **pase** (azul **punteada** con puntos redondos: viaja el balón), **desplazamiento** (oscura de guiones largos: corre el jugador) y **tiro** (ámbar continua): tocas origen y destino. Incluye los esquemas de ejemplo. El balón se dibuja más grande y siempre por encima de las demás piezas, para poder agarrarlo y moverlo aunque esté junto a un jugador.
 - **Pizarra rápida** — Botón ✏️ en *Sesiones* para dibujar una jugada sin relacionarla con ningún ejercicio. La hoja del editor aprovecha casi todo el ancho (v40) y en horizontal la pista llena el alto disponible (ayuda en pastilla sobre la esquina de la pista y «Guardar esquema» en la columna de controles).
 - **Filtros por puesto y defensa en Ejercicios** — Por puesto (portero, extremo, lateral, central, pivote) y por función defensiva (**avanzado, de dos, de tres, de último**), además de las etiquetas y el filtro de material.
 - **Generador de sesiones** — Duración, foco (equilibrada/táctica/física/porteros) y material disponible: monta el plan con ejercicios de tu biblioteca.
@@ -125,6 +125,11 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 
 - **📷 Foto de la ficha (partidos)**: botón en la sesión del partido para fotografiar la hoja de estadísticas en papel. La foto se comprime y queda guardada en ese partido (con reintentos a menor tamaño si el teléfono va justo de espacio; la migración descarta fotos corruptas o gigantes). Al abrir el registro posterior, la foto se ve arriba (toca para ampliarla, con botón para quitarla) y, si el navegador permite leer texto de fotos (`TextDetector`, p. ej. Chrome en Android), la app rellena los números que reconoce por jugador **para revisarlos antes de guardar** — nunca guarda nada automáticamente. Si el navegador no puede leer fotos, la foto queda como guía para transcribir a mano.
 - **📷 Foto del entreno**: en un día sin sesión, «Crear desde foto del entreno» fotografía la hoja del entreno; si hay lectura automática, crea la sesión con los ejercicios reconocidos de tu biblioteca (en el orden de la hoja y con los minutos escritos en ella, título desde la primera línea) y la foto queda visible en la sesión como guía. En una sesión existente, la foto se guarda como guía sin tocar sus ejercicios. Las copias de sesión no heredan fotos.
+
+## Novedades (v48) — Balón agarrable y pase punteado
+
+- **El balón se puede mover siempre**: en la pizarra se dibuja más grande, con área táctil mayor y **por encima de todas las piezas** (antes podía quedar tapado por un jugador y era inalcanzable al tacto).
+- **Pase punteado**: la flecha de pase pasa a puntos redondos azules (viaja el balón), distinta del desplazamiento (guiones largos oscuros: corre el jugador) y del tiro (ámbar continua). Se aplica también a las demostraciones animadas de los ejercicios.
 
 ## Novedades (v47) — Sin excursiones al redibujar + pizarra en el formulario de ejercicio
 

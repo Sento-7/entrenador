@@ -1271,7 +1271,7 @@ html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark
           </select>
         </label>
         <button class="btn-ghost btn-small board-mode on" data-action="board-mode" data-mode="mover">✥ Mover piezas</button>
-        <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="paso">➜ Pase</button>
+        <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="paso">··· Pase</button>
         <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="desplazamiento">⇢ Desplazamiento</button>
         <button class="btn-ghost btn-small board-mode" data-action="board-mode" data-mode="tiro">◎ Tiro</button>
         <button class="btn-ghost btn-small" data-action="board-zoom" data-dir="-1" aria-label="Alejar">🔍−</button>
@@ -2891,14 +2891,14 @@ function pieceSVG(p, selected, animated, idx) {
   else if (p.type === 'cono')
     shape = '<polygon points="0,-3.9 -3.8,3.1 3.8,3.1" class="pc-cono"/>';
   else if (p.type === 'balon')
-    shape = '<circle r="2.2" class="pc-balon"/><circle r="0.85" fill="#1d6fb8"/>';
+    shape = '<circle r="3.4" class="pc-balon"/><circle r="1.2" fill="#1d6fb8"/>';
   else
     shape = `<circle r="4.2" class="pc-jug"/>${p.label ? `<text y="1.5" class="pc-num pc-text-jug">${esc(p.label)}</text>` : ''}`;
   const kindLabel = p.type === 'jugador' ? 'Jugador' : (p.type === 'rival' ? 'Rival' : (p.type === 'cono' ? 'Cono' : 'Balón'));
   const inner = animated && (p.type === 'jugador' || p.type === 'rival')
     ? `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.1;0 0" dur="2.6s" begin="${((idx || 0) % 4) * 0.35}s" repeatCount="indefinite"/>${shape}</g>`
     : shape;
-  return `<g class="piece-g" tabindex="0" role="button" aria-label="${kindLabel}${p.label ? ' ' + esc(p.label) : ''}" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5.8" class="piece-sel-ring"/>' : ''}<circle r="8" class="piece-hit"/>${inner}</g>`;
+  return `<g class="piece-g" tabindex="0" role="button" aria-label="${kindLabel}${p.label ? ' ' + esc(p.label) : ''}" data-piece="${p.id}" transform="translate(${p.x} ${p.y})">${selected ? '<circle r="5.8" class="piece-sel-ring"/>' : ''}<circle r="${p.type === 'balon' ? 10 : 8}" class="piece-hit"/>${inner}</g>`;
 }
 function demoPathPoints(pieces, arrows) {
   const flow = (arrows || []).filter((a) => a.kind === 'paso' || a.kind === 'tiro');
@@ -2947,8 +2947,8 @@ function materialIcon(t) {
 function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX, panY, animated) {
   const mid = 'arr' + Math.random().toString(36).slice(2, 8);
   const conf = {
-    paso: ['p', '#1d6fb8', ''],
-    desplazamiento: ['d', '#334155', 'stroke-dasharray="2 1.6"'],
+    paso: ['p', '#1d6fb8', 'stroke-dasharray="0.1 2.6" stroke-linecap="round"'],
+    desplazamiento: ['d', '#334155', 'stroke-dasharray="4 2"'],
     tiro: ['t', '#d97706', ''],
   };
   const z = zoom || 1;
@@ -2961,7 +2961,7 @@ function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX
     const c = conf[a.kind] || conf.paso;
     const sel = selectedArrowId === a.id;
     return `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" class="arrow-hit" data-arrow="${a.id}"/>` +
-      `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${sel ? '#DC2626' : c[1]}" stroke-width="${sel ? 1.6 : (a.kind === 'tiro' ? 1.1 : 0.8)}" ${sel ? '' : c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
+      `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${sel ? '#DC2626' : c[1]}" stroke-width="${sel ? 1.6 : (a.kind === 'tiro' ? 1.1 : (a.kind === 'paso' ? 1.3 : 0.9))}" ${sel ? '' : c[2]} marker-end="url(#${mid}-${c[0]})"/>`;
   }).join('');
   const demoPieces = animated ? (pieces || []).filter((p) => p.type !== 'balon') : (pieces || []);
   let demoEls = '';
@@ -2972,7 +2972,8 @@ function boardSVG(sport, pieces, selectedId, arrows, zoom, selectedArrowId, panX
       demoEls += `<circle r="1.4" fill="#ff8a3d" opacity="0.65"><animateMotion dur="2.4s" begin="${i * 0.8}s" repeatCount="indefinite" path="M${a.x1} ${a.y1}L${a.x2} ${a.y2}"/></circle>`;
     });
   }
-  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="group" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${demoPieces.map((p, i) => pieceSVG(p, p.id === selectedId, animated, i)).join('')}${demoEls}</svg>`;
+  const orderedPieces = [...demoPieces].sort((a, b) => ((a.type === 'balon' ? 1 : 0) - (b.type === 'balon' ? 1 : 0)));
+  return `<svg viewBox="${vx} ${vy} ${w} ${h}" class="board-svg" role="group" aria-label="Esquema de balonmano">${defs}${pitchLines('Balonmano')}${arrowEls}${orderedPieces.map((p, i) => pieceSVG(p, p.id === selectedId, animated, i)).join('')}${demoEls}</svg>`;
 }
 function boardPushHistory() {
   boardState.dirty = true;
@@ -5957,7 +5958,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=47' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=48' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
