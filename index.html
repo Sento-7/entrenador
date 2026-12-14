@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=46">
+  <link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
   <div class="phone">
@@ -164,6 +164,14 @@
         <label>Instrucciones paso a paso
           <textarea id="drillSteps" rows="5" required placeholder="Un paso por línea:&#10;Formar un cuadrado de 8×8 m.&#10;…"></textarea>
         </label>
+        <div style="margin-bottom:12px">
+          <span style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:6px">Esquema (pizarra)</span>
+          <div id="drillBoardPreview"></div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn-ghost grow" data-action="drill-board-open">✏️ Dibujar en la pizarra</button>
+            <button type="button" class="btn-ghost" id="drillBoardRemoveBtn" data-action="drill-board-remove" hidden>Quitar esquema</button>
+          </div>
+        </div>
         <button class="btn-primary wide" type="submit">Guardar ejercicio</button>
       </form>
     </div>
@@ -470,7 +478,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=46"></script>
+  <script src="app.js?v=47"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -486,7 +494,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=46' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=47' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

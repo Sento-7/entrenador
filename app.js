@@ -1386,6 +1386,7 @@ function drillCardHtml(d) {
 
 /* ---------------- Esquemas visuales (editor con piezas) ---------------- */
 let boardState = null;   // { drillId, sport, pieces, selected, history }
+let drillDraftBoard = null; // esquema en curso dentro del formulario de ejercicio (aun no guardado en la ficha)
 let boardManualLockUntil = 0;
 let dragPieceId = null;
 let dragRect = null;
@@ -1934,6 +1935,9 @@ function renderAll() {
   const sy = Math.max(window.scrollY || 0, de.scrollTop || 0, (document.body && document.body.scrollTop) || 0);
   const ae = document.activeElement;
   const sig = ae && ae.dataset && ae.dataset.action ? { a: ae.dataset.action, id: ae.dataset.id || '', player: ae.dataset.player || '', val: ae.dataset.val || '', item: ae.dataset.item || '' } : null;
+  const phoneEl = document.querySelector('.phone');
+  const prevMinH = phoneEl ? phoneEl.style.minHeight : '';
+  if (phoneEl && sy > 0) phoneEl.style.minHeight = de.scrollHeight + 'px'; // la pagina no se encoge al redibujar: sin excursion arriba/abajo
   renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderHistory(); renderDrills(); renderTeam(); renderTeamSelectors();
   if (sy > 0) {
     const prevSB = de.style.scrollBehavior;
@@ -1943,6 +1947,7 @@ function renderAll() {
     if (document.body) document.body.scrollTop = sy;
     de.style.scrollBehavior = prevSB;
   }
+  if (phoneEl) phoneEl.style.minHeight = prevMinH;
   if (sig && window.matchMedia && window.matchMedia('(pointer:fine)').matches) {
     const cand = [...document.querySelectorAll(`[data-action="${sig.a}"]`)].find((el) => (el.dataset.id || '') === sig.id && (el.dataset.player || '') === sig.player && (el.dataset.val || '') === sig.val && (el.dataset.item || '') === sig.item);
     if (cand) { try { cand.focus({ preventScroll: true }); } catch (e) { cand.focus(); } }
@@ -1968,14 +1973,17 @@ const FORM_FIELDS = {
   sessionModal: ['sessionTitle', 'sessionStart', 'sessionWhen', 'sessionKind', 'sessionRival', 'sessionResult', 'sessionNotes'],
 };
 let formSnapshots = {};
+function drillBoardSig() {
+  return drillDraftBoard ? drillDraftBoard.pieces.length + ':' + (drillDraftBoard.arrows || []).length : '0';
+}
 function snapshotForm(modalId) {
   const ids = FORM_FIELDS[modalId] || [];
-  formSnapshots[modalId] = ids.map((id) => { const el = document.getElementById(id); return el ? el.value : ''; }).join('|');
+  formSnapshots[modalId] = ids.map((id) => { const el = document.getElementById(id); return el ? el.value : ''; }).join('|') + (modalId === 'drillModal' ? '|board:' + drillBoardSig() : '');
 }
 function isFormDirty(modalId) {
   const ids = FORM_FIELDS[modalId];
   if (!ids || !(modalId in formSnapshots)) return false;
-  return ids.map((id) => { const el = document.getElementById(id); return el ? el.value : ''; }).join('|') !== formSnapshots[modalId];
+  return (ids.map((id) => { const el = document.getElementById(id); return el ? el.value : ''; }).join('|') + (modalId === 'drillModal' ? '|board:' + drillBoardSig() : '')) !== formSnapshots[modalId];
 }
 function shouldBlockClose(modalId) {
   if (modalId === 'boardModal')
@@ -2011,6 +2019,19 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
+function renderDrillDraftBoard() {
+  const box = $('#drillBoardPreview');
+  if (!box) return;
+  const b = drillDraftBoard && drillDraftBoard.pieces && drillDraftBoard.pieces.length ? drillDraftBoard : null;
+  box.innerHTML = b
+    ? `<div class="board-preview" style="margin:0">${boardSVG(b.sport || 'Balonmano', b.pieces, null, b.arrows || [], 1, null, 0, 0, false)}</div>`
+    : '<p class="muted small" style="margin:0">Sin esquema todavía: al guardar se mostrará una demostración automática según la categoría.</p>';
+  const rm = $('#drillBoardRemoveBtn');
+  if (rm) rm.hidden = !b;
+}
+function openBoardForDraft() {
+  openBoardEditor({ id: '__draft__', name: ($('#drillName').value || '').trim() || 'este ejercicio', board: drillDraftBoard });
+}
 function openDrillForm(drill) {
   $('#drillModalTitle').textContent = drill ? 'Editar ejercicio' : 'Nuevo ejercicio';
   $('#drillId').value = drill ? drill.id : '';
@@ -2026,6 +2047,8 @@ function openDrillForm(drill) {
   $('#drillLevels').value = drill ? (drill.levels || []).map((l) => (LEVELS.find((x) => x.id === l) || {}).name || l).join(', ') : '';
   $('#drillVideo').value = drill ? (drill.video || '') : '';
   $('#drillSteps').value = drill ? (drill.steps || []).join('\n') : '';
+  drillDraftBoard = (drill && drill.board && drill.board.pieces && drill.board.pieces.length) ? JSON.parse(JSON.stringify(drill.board)) : null;
+  renderDrillDraftBoard();
   snapshotForm('drillModal');
   openModal('drillModal');
   setTimeout(() => $('#drillName').focus(), 60);
@@ -3187,6 +3210,8 @@ function handleAction(action, el) {
       break;
     }
     case 'drill-edit': { const d = drillById(id); if (d) openDrillForm(d); break; }
+    case 'drill-board-open': openBoardForDraft(); break;
+    case 'drill-board-remove': drillDraftBoard = null; renderDrillDraftBoard(); toast('Esquema quitado'); break;
     case 'drill-duplicate': {
       const d = drillById(id);
       if (!d) break;
@@ -3451,6 +3476,14 @@ function handleAction(action, el) {
       }
       break;
     case 'board-save': {
+      if (boardState && boardState.drillId === '__draft__') {
+        drillDraftBoard = { sport: boardState.sport, pieces: JSON.parse(JSON.stringify(boardState.pieces)), arrows: JSON.parse(JSON.stringify(boardState.arrows || [])) };
+        exitBoardLandscape();
+        boardState = null; closeModal('boardModal');
+        renderDrillDraftBoard();
+        toast('Esquema añadido al ejercicio');
+        break;
+      }
       const d = boardState && drillById(boardState.drillId);
       const wasQuick = boardState && !boardState.drillId;
       if (d) { d.board = { sport: boardState.sport, pieces: JSON.parse(JSON.stringify(boardState.pieces)), arrows: JSON.parse(JSON.stringify(boardState.arrows || [])) }; save(); }
@@ -4275,6 +4308,7 @@ $('#drillForm').addEventListener('submit', (e) => {
       .map((t) => { const f = LEVELS.find((l) => l.id === normEs(t) || normEs(l.name) === normEs(t)); return f ? f.id : null; }).filter(Boolean),
     video,
     steps,
+    board: drillDraftBoard && drillDraftBoard.pieces && drillDraftBoard.pieces.length ? JSON.parse(JSON.stringify(drillDraftBoard)) : null,
   };
   const existingId = $('#drillId').value;
   if (existingId) {
