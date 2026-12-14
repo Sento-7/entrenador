@@ -3347,7 +3347,17 @@ function renderHistory() {
 }
 
 /* ---------------- Render general ---------------- */
-function renderAll() { renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderHistory(); renderDrills(); renderTeam(); renderTeamSelectors(); }
+function renderAll() {
+  const sy = window.scrollY;
+  const ae = document.activeElement;
+  const sig = ae && ae.dataset && ae.dataset.action ? { a: ae.dataset.action, id: ae.dataset.id || '', player: ae.dataset.player || '', val: ae.dataset.val || '', item: ae.dataset.item || '' } : null;
+  renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderHistory(); renderDrills(); renderTeam(); renderTeamSelectors();
+  if (sy > 0) window.scrollTo(0, sy);
+  if (sig) {
+    const cand = [...document.querySelectorAll(`[data-action="${sig.a}"]`)].find((el) => (el.dataset.id || '') === sig.id && (el.dataset.player || '') === sig.player && (el.dataset.val || '') === sig.val && (el.dataset.item || '') === sig.item);
+    if (cand) { try { cand.focus({ preventScroll: true }); } catch (e) { cand.focus(); } }
+  }
+}
 
 function switchTab(tab) {
   if (recognition && dictating) { try { recognition.stop(); } catch (e) {} dictating = false; }
@@ -5851,7 +5861,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=43' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=44' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

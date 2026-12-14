@@ -130,6 +130,8 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 
 - Nueva opción **Colegios** (5–11 años) en el nivel del equipo, que agrupa prebenjamín, benjamín y alevín: balón mini/talla 0-1, partidos cortos de 15′ y adaptación suave sin contacto. Un ejercicio recomendado para cualquiera de las tres categorías cuenta como adecuado para un equipo Colegios (y viceversa: lo marcado «colegios» sirve para las tres), tanto en la caja de adaptación de cada ejercicio como en el generador de sesiones. Aparece también como nombre aceptado al escribir los niveles recomendados de un ejercicio.
 
+- **Arreglo al marcar asistencia**: la pantalla ya no salta arriba al pulsar VINO/TARDE/FALTA — `renderAll()` conserva la posición de scroll y devuelve el foco al mismo botón, para seguir marcando jugadores sin volver a bajar.
+
 ## Novedades (v41)
 
 - **🔁 Repetir cada semana** (en la sesión): crea la misma sesión las próximas semanas (te pregunta cuántas, máx. 12), saltando las que ya tengan sesión. Las copias de partido (repetir, duplicar mañana o copiar a un día) nacen limpias: rival y convocados sí, marcador y estadísticas a cero, y checklist sin marcar.
