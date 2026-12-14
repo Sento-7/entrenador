@@ -20,11 +20,22 @@ const LEVELS = [
   { id: 'prebenjamin', name: 'Prebenjamín', ages: '5-7 años', ball: 'mini / talla 0', format: '3×3 o 4×4 en campo pequeño', session: '30-45 min', period: 15, factor: 0.5, maxInt: 'Baja', adapt: 'Sin contacto: prohibido robar directo, se juega a pasar y correr. Explicaciones cortas con ejemplo y mucho juego.' },
   { id: 'benjamin', name: 'Benjamín', ages: '8-9 años', ball: 'talla 0', format: '4×4 o 5×5 en medio campo', session: '45-60 min', period: 15, factor: 0.7, maxInt: 'Media', adapt: 'Primer contacto suave y pase obligatorio antes de tirar. Rotar por todos los puestos.' },
   { id: 'alevin', name: 'Alevín', ages: '10-11 años', ball: 'talla 1', format: '5×5 o 6×6', session: '60 min', period: 20, factor: 0.85, maxInt: 'Media', adapt: 'Introducir defensa 6-0 suave, finta y tiro tras apoyos. Nada de cargas de contacto.' },
+  { id: 'colegios', name: 'Colegios', ages: '5-11 años', ball: 'mini / talla 0-1', format: '3×3 a 5×5 en campo pequeño', session: '45-60 min', period: 15, factor: 0.6, maxInt: 'Baja', adapt: 'Grupo escolar (prebenjamín a alevín): sin contacto, pase obligatorio antes de tirar con los más pequeños, rotar por todos los puestos y explicaciones cortas con ejemplo.' },
   { id: 'infantil', name: 'Infantil', ages: '12-13 años', ball: 'talla 1 (femenino 1/2)', format: '6×6 hacia 7×7', session: '60-75 min', period: 25, factor: 1, maxInt: 'Alta', adapt: 'Defensa 6-0 y bases de la 5-1, contraataque con primer pase seguro.' },
   { id: 'cadete', name: 'Cadete', ages: '14-15 años', ball: 'talla 2', format: '7×7 reglamentario', session: '75 min', period: 30, factor: 1, maxInt: 'Alta', adapt: 'Reglas completas: superioridades, 7 metros y defensa 5-1/4-2 con ayudas.' },
   { id: 'juvenil', name: 'Juvenil', ages: '16-18 años', ball: 'talla 2 (masc. 2/3)', format: '7×7 reglamentario', session: '75-90 min', period: 30, factor: 1.1, maxInt: 'Alta', adapt: 'Carga alta dosificada, análisis de partidos y trabajo específico por puesto.' },
   { id: 'senior', name: 'Senior', ages: '19+ años', ball: 'talla 3 (2 femenino)', format: '7×7 reglamentario', session: '90-120 min', period: 30, factor: 1, maxInt: 'Alta', adapt: 'Sin adaptación: versión completa del ejercicio con toda la intensidad.' },
 ];
+const COLEGIOS_LEVELS = ['prebenjamin', 'benjamin', 'alevin', 'colegios'];
+function levelMatches(drillLevels, lvlId) {
+  if (!lvlId) return true;
+  const lv = Array.isArray(drillLevels) ? drillLevels : [];
+  if (!lv.length) return true;
+  if (lv.includes(lvlId)) return true;
+  if (lvlId === 'colegios') return lv.some((x) => COLEGIOS_LEVELS.includes(x));
+  if (COLEGIOS_LEVELS.includes(lvlId) && lv.includes('colegios')) return true;
+  return false;
+}
 const OBJECTIVES = [
   { id: 'defensa', name: 'Defensa colectiva', icon: '🛡️', focus: 'tactico', drills: ['h10', 'h6', 'h19', 'h9'], tip: 'Partido condicionado: defender con la propuesta (p. ej. 5-1) 10 minutos seguidos; punto extra por cada 3 recuperaciones.' },
   { id: 'contraataque', name: 'Contraataque', icon: '⚡', focus: 'tactico', drills: ['h11', 'h17', 'h2', 'h1'], tip: 'Oleadas tras robo: pase largo al extremo y tiro antes del repliegue; cronometra la primera oleada.' },
@@ -1005,7 +1016,6 @@ function renderPlan() {
   </div>`;
 }
 
-/* ---------------- Página de inicio (menú principal) ---------------- */
 function renderHome() {
   const box = $('#homeBox');
   if (!box) return;
@@ -1297,7 +1307,7 @@ function drillCardHtml(d) {
   const open = expandedDrill === d.id;
   const lvlCur = LEVELS.find((l) => l.id === currentTeam().level) || LEVELS[LEVELS.length - 1];
   const adapt = levelAdaptation(d, lvlCur.id);
-  const levelOk = !d.levels || !d.levels.length || d.levels.includes(lvlCur.id);
+  const levelOk = levelMatches(d.levels, lvlCur.id);
   return `<div class="drill-card ${open ? 'open' : ''}">
    <div class="drill-head-wrap">
     <button class="drill-head" data-action="drill-toggle" data-id="${d.id}" aria-expanded="${open}">
@@ -2599,7 +2609,7 @@ function generatePlan(duration, focus, material) {
   const terms = (material || '').toLowerCase().split(',').map((t) => t.trim()).filter(Boolean);
   let pool = state.drills.filter((d) => !terms.length || terms.every((t) => (d.equipment || '').toLowerCase().includes(t)));
   const lvlId = currentTeam().level;
-  if (lvlId) pool = pool.filter((d) => !d.levels || !d.levels.length || d.levels.includes(lvlId));
+  if (lvlId) pool = pool.filter((d) => levelMatches(d.levels, lvlId));
   if (pool.length < 4) pool = [...state.drills];
   const lvlFactor = (LEVELS.find((l) => l.id === lvlId) || {}).factor || 1;
   if (focus === 'porteros') {
@@ -3037,7 +3047,6 @@ function handleAction(action, el) {
     case 'go-today': currentDate = todayISO(); renderAll(); break;
     case 'goto-date': currentDate = el.dataset.date; renderAll(); switchTab('sesiones'); break;
     case 'alert-goto': switchTab(el.dataset.tabTarget); break;
-
     case 'new-session': openSessionForm(null); break;
     case 'edit-session': if (s) openSessionForm(s); break;
     case 'delete-session':
@@ -3214,7 +3223,7 @@ function handleAction(action, el) {
       if (!name) break;
       if (state.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) { toast('Ya existe un equipo con ese nombre'); break; }
       const lvlOpts = LEVELS.map((l, i) => `${i + 1}. ${l.name}`).join('  ');
-      const lvlAns = prompt('Nivel del equipo (número o nombre):\n' + lvlOpts, '7');
+      const lvlAns = prompt('Nivel del equipo (número o nombre):\n' + lvlOpts, String(LEVELS.length));
       if (lvlAns === null) break;
       let lvl = LEVELS[LEVELS.length - 1];
       const ln = parseInt(lvlAns, 10);
