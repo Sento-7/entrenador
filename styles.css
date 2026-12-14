@@ -674,7 +674,7 @@ html.text-lg .phone,html.text-lg .modal-sheet,html.text-lg #liveView{zoom:1.13}
 html.dark .check-row{background:#0e2238;color:var(--ink);border-color:#213e5e}
 
 /* ---------- Pulido de interfaz v11 ---------- */
-html{scroll-behavior:smooth}
+/* Sin scroll-behavior:smooth global: hacia que cada redibujo deslizara la pantalla al restaurar la posicion (v46). Los scrolls suaves puntuales se piden de forma explicita. */
 .phone{
   background-image:radial-gradient(circle, rgba(8,28,54,.055) 1px, transparent 1.4px);
   background-size:22px 22px;

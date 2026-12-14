@@ -1930,12 +1930,20 @@ function renderHistory() {
 
 /* ---------------- Render general ---------------- */
 function renderAll() {
-  const sy = window.scrollY;
+  const de = document.documentElement;
+  const sy = Math.max(window.scrollY || 0, de.scrollTop || 0, (document.body && document.body.scrollTop) || 0);
   const ae = document.activeElement;
   const sig = ae && ae.dataset && ae.dataset.action ? { a: ae.dataset.action, id: ae.dataset.id || '', player: ae.dataset.player || '', val: ae.dataset.val || '', item: ae.dataset.item || '' } : null;
   renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderHistory(); renderDrills(); renderTeam(); renderTeamSelectors();
-  if (sy > 0) window.scrollTo(0, sy);
-  if (sig) {
+  if (sy > 0) {
+    const prevSB = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    try { window.scrollTo({ top: sy, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, sy); }
+    de.scrollTop = sy;
+    if (document.body) document.body.scrollTop = sy;
+    de.style.scrollBehavior = prevSB;
+  }
+  if (sig && window.matchMedia && window.matchMedia('(pointer:fine)').matches) {
     const cand = [...document.querySelectorAll(`[data-action="${sig.a}"]`)].find((el) => (el.dataset.id || '') === sig.id && (el.dataset.player || '') === sig.player && (el.dataset.val || '') === sig.val && (el.dataset.item || '') === sig.item);
     if (cand) { try { cand.focus({ preventScroll: true }); } catch (e) { cand.focus(); } }
   }
