@@ -195,6 +195,32 @@ function handballExtraSeed() {
       [['jugador', 95, 34, 'P'], ['jugador', 36, 14, 1], ['jugador', 36, 34, 2], ['jugador', 36, 54, 3], ['jugador', 64, 20, 4], ['jugador', 64, 48, 5], ['jugador', 74, 34, 6], ['rival', 20, 16, 1], ['rival', 22, 34, 2], ['rival', 20, 52, 3], ['balon', 27, 28]]),
   ];
 }
+function handballGamesSeed() {
+  const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
+  const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
+  const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
+  return [
+    D('h25', 'El cementerio', 'Calentamiento', 10, 'Media', 'Balones, conos y petos', 'Cruzar el centro con balón esquivando a los guardianes del cementerio', ['juego', 'persecución'],
+      ['Delimitar con conos una franja central (el cementerio) y colocar dentro a 2 guardianes con peto y balón.', 'El resto cruza de un lado a otro botando el balón, sin entrar corriendo a lo bestia.', 'Si un guardián te toca dentro del cementerio, te quedas dentro ayudando a pillar (sin robar el balón, solo tocar).', 'Cuando solo quede una persona fuera, empieza otra ronda y cambian los guardianes. Con los más pequeños, bote obligatorio en todo el cruce.'],
+      [['cono', 35, 8], ['cono', 65, 8], ['cono', 35, 60], ['cono', 65, 60], ['rival', 50, 34, 'G'], ['rival', 44, 22, 2], ['jugador', 15, 18, 1], ['jugador', 15, 34, 2], ['jugador', 15, 50, 3], ['jugador', 85, 34, 4], ['balon', 12, 34]]),
+    D('h26', 'El pañuelo', 'Calentamiento', 10, 'Media', 'Un pañuelo o peto, balones y conos', 'Reacción al número, carrera con balón y vuelta a la fila', ['juego', 'velocidad'],
+      ['Dos equipos en filas frente a frente, cada jugador con un número, y el pañuelo en el centro.', 'El entrenador grita un número: los dos jugadores con ese número corren, cogen el pañuelo y vuelven botando a su fila.', 'Si te tocan antes de llegar a tu fila, punto para el otro equipo; si llegas con el pañuelo, punto para el tuyo.', 'Dificultad extra: al volver, hay que pasar el balón a un compañero de la fila antes de sentarse.'],
+      [['jugador', 15, 10, 1], ['jugador', 15, 24, 2], ['jugador', 15, 38, 3], ['jugador', 15, 52, 4], ['jugador', 85, 10, 1], ['jugador', 85, 24, 2], ['jugador', 85, 38, 3], ['jugador', 85, 52, 4], ['cono', 50, 34], ['balon', 47, 34]]),
+    D('h27', 'La araña', 'Calentamiento', 8, 'Alta', 'Balones, conos y petos', 'Agilidad y cambio de ritmo cruzando la tela con balón', ['juego', 'persecución', 'agilidad'],
+      ['Una araña en el centro de la zona (con peto) y el resto fuera, cada uno con su balón.', 'Al aviso, a cruzar la tela botando; la araña intenta tocar a quien cruza, sin robar el balón.', 'Quien es tocado se convierte en araña ayudante dentro de la zona, moviéndose sin agarrarse a nadie para evitar caídas.', 'Cuando no quede nadie fuera, acaba la ronda: se anota el tiempo y cambia la araña principal.'],
+      [['cono', 30, 10], ['cono', 70, 10], ['cono', 30, 58], ['cono', 70, 58], ['rival', 50, 34, 'A'], ['rival', 42, 26, 2], ['jugador', 14, 20, 1], ['jugador', 14, 48, 2], ['jugador', 86, 24, 3], ['jugador', 86, 46, 4], ['balon', 12, 34]]),
+    D('h28', '10 pases', 'Calentamiento', 12, 'Media', 'Balones, petos y conos', 'Posesión en equipo: diez pases seguidos valen punto', ['juego', 'posesión', 'pase'],
+      ['Dos equipos con petos dentro de un cuadrado de conos; un equipo tiene el balón y el otro defiende.', 'Hay que completar 10 pases seguidos sin que el rival intercepte; al conseguirlos, punto y se vuelve a empezar.', 'Con el balón solo valen 3 pasos y no se puede pasar a quien acaba de pasar, para mover a todo el equipo.', 'Si el defensor intercepta, cambia la posesión y la cuenta de pases vuelve a cero.'],
+      [['cono', 8, 8], ['cono', 92, 8], ['cono', 92, 60], ['cono', 8, 60], ['jugador', 25, 20, 1], ['jugador', 50, 14, 2], ['jugador', 75, 24, 3], ['jugador', 30, 48, 4], ['jugador', 68, 46, 5], ['rival', 38, 34, 1], ['rival', 62, 36, 2], ['rival', 50, 52, 3], ['balon', 50, 34]]),
+    D('h29', 'Policías y ladrones', 'Calentamiento', 10, 'Alta', 'Balones, conos y petos', 'Rescatar conos cruzando con balón mientras la policía patrulla', ['juego', 'persecución'],
+      ['Dos bases con conos a cada lado (comisaría y caja) y un montón de conos en la caja.', 'Los ladrones cruzan botando a coger un cono y llevarlo a su base; los policías patrullan el centro con su balón.', 'Si un policía te toca mientras cruzas, vuelves a tu base sin el cono (tocar el hombro, sin empujar ni quitar el balón de las manos).', 'Gana el equipo que rescata más conos en el tiempo dado; luego cambian los roles.'],
+      [['cono', 8, 12], ['cono', 8, 56], ['cono', 92, 12], ['cono', 92, 56], ['rival', 45, 34, 1], ['rival', 58, 26, 2], ['jugador', 16, 34, 1], ['jugador', 16, 20, 2], ['jugador', 84, 44, 3], ['balon', 30, 34]]),
+    D('h30', 'La cadena', 'Calentamiento', 8, 'Alta', 'Petos y balones', 'Cazar en cadena: el último eslabón se suma y la cadena crece', ['juego', 'persecución'],
+      ['Una persona con peto es el primer eslabón y persigue al resto, que se reparte por el campo botando su balón.', 'Al que toca se le suma a la cadena agarrándose de la mano; la cadena caza junta, despacio y sin estirar los brazos a lo bestia.', 'Para cazar, la cadena toca a la vez con la mano libre; el objetivo es quien cruza botando el balón.', 'Cuando no quede nadie suelto, se acaba: el último cazado empieza la siguiente cadena.'],
+      [['rival', 48, 34, 1], ['rival', 54, 36, 2], ['jugador', 20, 16, 1], ['jugador', 24, 52, 2], ['jugador', 78, 18, 3], ['jugador', 82, 48, 4], ['jugador', 60, 56, 5], ['balon', 30, 30]]),
+  ];
+}
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
   const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
@@ -507,6 +533,11 @@ function migrateState(st) {
     applyHandballPositions(st.drills || []);
     applyHandballLevels(st.drills || []);
     st.meta.hb2Added = true;
+  }
+  if (!st.meta.gamesAdded) {
+    const haveG = new Set((st.drills || []).map((d) => d.id));
+    handballGamesSeed().forEach((g) => { if (!haveG.has(g.id)) st.drills.push(g); });
+    st.meta.gamesAdded = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
   if (st.meta.onboarded === undefined) st.meta.onboarded = true;
@@ -2077,6 +2108,8 @@ function applySessionContent(source, label) {
   return true;
 }
 function renderPicker(mode) {
+  const searchBox = $('#pickerSearchBox');
+  if (searchBox) searchBox.hidden = !!mode;
   if (mode === 'squad') {
     $('#pickerTitle').textContent = 'Convocatoria del partido';
     const s = sessionByDate(currentDate);
@@ -2101,6 +2134,14 @@ function renderPicker(mode) {
     return;
   }
   $('#pickerTitle').textContent = 'Añadir a la sesión';
+  const pq = normEs(($('#pickerSearch') || {}).value || '');
+  if (pq) {
+    const hits = state.drills.filter((d) => normEs([d.name, d.objective, d.equipment, d.cat, (d.tags || []).join(' ')].join(' ')).includes(pq));
+    $('#pickerList').innerHTML = hits.length
+      ? hits.map((d) => `<button class="picker-item" data-action="picker-add" data-id="${d.id}"><span class="info"><b>${esc(d.name)}</b><span>${esc(d.cat)} · ${esc(d.duration)} min · ${esc(d.intensity)}${d.equipment ? ' · ' + esc(d.equipment) : ''}</span></span><span class="plus-badge">+</span></button>`).join('')
+      : `<p class="muted">Sin resultados para «${esc(pq)}». Prueba con otra palabra: por ejemplo «pañuelo», «conos» o «pase».</p>`;
+    return;
+  }
   $('#pickerList').innerHTML = CATS.map((cat) => {
     const inCat = state.drills.filter((d) => d.cat === cat);
     if (!inCat.length) return '';
@@ -3094,7 +3135,7 @@ function handleAction(action, el) {
         : 'Esas semanas ya tenían sesión');
       break;
     }
-    case 'open-picker': renderPicker(); openModal('pickerModal'); break;
+    case 'open-picker': { const ps = $('#pickerSearch'); if (ps) ps.value = ''; renderPicker(); openModal('pickerModal'); break; }
     case 'picker-add': {
       const d = drillById(id);
       if (d && s) { addDrillToSession(d, s.date); closeModal('pickerModal'); renderAll(); toast(`«${d.name}» añadido a la sesión`); }
@@ -4034,6 +4075,7 @@ document.addEventListener('change', (e) => {
 });
 
 $('#drillSearch').addEventListener('input', (e) => { drillSearch = e.target.value; renderDrills(); });
+$('#pickerSearch').addEventListener('input', () => { renderPicker(); });
 $('#materialFilter').addEventListener('input', (e) => { materialFilter = e.target.value; document.querySelectorAll('[data-action="material-chip"]').forEach((c) => c.classList.toggle('on', c.dataset.material === materialFilter.trim())); renderDrills(); });
 $('#sessionKind').addEventListener('change', toggleMatchFields);
 

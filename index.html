@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=44">
+  <link rel="stylesheet" href="styles.css?v=45">
 </head>
 <body>
   <div class="phone">
@@ -246,6 +246,10 @@
         <button class="icon-btn light" data-action="close-modal" data-target="pickerModal" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted small">Toca un ejercicio para añadirlo al final del plan, con su duración habitual.</p>
+      <div id="pickerSearchBox" class="search-box" style="height:42px;margin-bottom:10px" hidden>
+        <span aria-hidden="true">⌕</span>
+        <input id="pickerSearch" type="search" placeholder="Buscar por nombre, objetivo o material: ej. pañuelo, conos…" autocomplete="off" aria-label="Buscar ejercicio para añadir a la sesión">
+      </div>
       <div id="pickerList"></div>
     </div>
   </div>
@@ -466,7 +470,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=45"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -482,7 +486,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=44' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=45' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
