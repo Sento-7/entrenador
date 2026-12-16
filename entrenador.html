@@ -285,7 +285,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 }
 .drill-head{width:100%;display:flex;align-items:center;gap:12px;background:none;border:none;padding:15px 16px;text-align:left;color:var(--ink)}
 .drill-head .info{flex:1;min-width:0}
-.drill-head h4{margin:0;font-size:16.5px;font-weight:850}
+.drill-head h4{margin:0;font-size:16.5px;font-weight:850;line-height:1.3;overflow-wrap:break-word}
 .drill-head .objective{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4}
 .drill-chevron{color:var(--blue);font-size:22px;font-weight:900;transition:transform .18s;flex:none}
 .drill-card.open .drill-chevron{transform:rotate(180deg)}
@@ -363,8 +363,13 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 }
 .picker-item:active{border-color:var(--blue);background:var(--blue-light)}
 .picker-item .info{flex:1;min-width:0}
-.picker-item b{display:block;font-size:15.5px}
+.picker-item b{display:block;font-size:15.5px;line-height:1.3;overflow-wrap:break-word}
 .picker-item span{font-size:13px;color:var(--muted)}
+.picker-item .info span{display:block;line-height:1.35;overflow-wrap:break-word}
+.att-today{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.att-today.t-late{background:var(--late-bg);color:var(--late)}
+.att-today.t-absent{background:var(--absent-bg);color:var(--absent)}
+.att-today.t-pending{background:#eef2f7;color:var(--muted);border:1px dashed var(--line)}
 .plus-badge{
   width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;flex:none;
   display:grid;place-items:center;font-size:22px;font-weight:900;
@@ -1234,9 +1239,16 @@ html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark
         <button class="icon-btn light" data-action="close-modal" data-target="pickerModal" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted small">Toca un ejercicio para añadirlo al final del plan, con su duración habitual.</p>
-      <div id="pickerSearchBox" class="search-box" style="height:42px;margin-bottom:10px" hidden>
+      <div id="pickerSearchBox" class="search-box" style="height:48px;margin-bottom:10px" hidden>
         <span aria-hidden="true">⌕</span>
         <input id="pickerSearch" type="search" placeholder="Buscar por nombre, objetivo o material: ej. pañuelo, conos…" autocomplete="off" aria-label="Buscar ejercicio para añadir a la sesión">
+        <button type="button" id="pickerSearchClear" class="mini-btn" data-action="picker-search-clear" aria-label="Limpiar búsqueda" hidden>✕</button>
+      </div>
+      <div id="pickerCatChips" class="chips" style="margin-bottom:12px" hidden>
+        <button class="chip on" data-action="picker-cat" data-cat="Todos">Todos</button>
+        <button class="chip" data-action="picker-cat" data-cat="Calentamiento">Calentamiento</button>
+        <button class="chip" data-action="picker-cat" data-cat="Táctico">Táctico</button>
+        <button class="chip" data-action="picker-cat" data-cat="Físico">Físico</button>
       </div>
       <div id="pickerList"></div>
     </div>
@@ -1540,6 +1552,7 @@ let drillCatFilter = 'Todos';
 let drillSearch = '';
 let materialFilter = '';
 let posFilter = 'Todos';
+let pickerCatFilter = 'Todos';
 let defFilter = 'Todos';
 let importMode = 'full';
 let expandedDrill = null;
@@ -3187,13 +3200,13 @@ function renderTeam() {
         <button class="btn-ghost" data-action="attendance-all" ${attPlayers.length ? '' : 'disabled'}>Todos presentes</button>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <p class="muted">${marked} de ${attPlayers.length} marcados · ${present} han venido</p>
+      <p class="muted">${marked} de ${attPlayers.length} marcados · ${present} han venido${attPlayers.length && marked < attPlayers.length ? ` · <b>${attPlayers.length - marked} sin marcar</b>` : (attPlayers.length ? ' · <b>✓ Lista completa</b>' : '')}</p>
       ${attPlayers.map((p) => {
         const v = rec[p.id] || '';
         const pp = playerAttendancePct(p.id);
         return `<div class="player-row">
           <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
-          <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}</span></div>
+          <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}</span>${v === 'presente' ? '<span class="att-today">✓ Hoy: vino</span>' : (v === 'tarde' ? '<span class="att-today t-late">⏰ Hoy: tarde</span>' : (v === 'ausente' ? '<span class="att-today t-absent">✕ Hoy: falta</span>' : '<span class="att-today t-pending">Sin marcar hoy</span>'))}</div>
           ${pp !== null ? `<span class="att-pct ${pp < 70 ? 'low' : ''}" title="Asistencia histórica">${pp}%</span>` : ''}
           <div class="att-btns" role="group" aria-label="Asistencia de ${esc(p.name)}">
             <button class="att-btn ${v === 'presente' ? 'on-presente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="presente" aria-pressed="${v === 'presente'}">VINO</button>
@@ -3603,6 +3616,12 @@ function applySessionContent(source, label) {
 function renderPicker(mode) {
   const searchBox = $('#pickerSearchBox');
   if (searchBox) searchBox.hidden = !!mode;
+  const chipsBox = $('#pickerCatChips');
+  if (chipsBox) chipsBox.hidden = !!mode;
+  document.querySelectorAll('[data-action="picker-cat"]').forEach((c) => c.classList.toggle('on', c.dataset.cat === pickerCatFilter));
+  const pqTop = normEs(($('#pickerSearch') || {}).value || '');
+  const clearBtn = $('#pickerSearchClear');
+  if (clearBtn) clearBtn.hidden = !pqTop;
   if (mode === 'squad') {
     $('#pickerTitle').textContent = 'Convocatoria del partido';
     const s = sessionByDate(currentDate);
@@ -3627,22 +3646,27 @@ function renderPicker(mode) {
     return;
   }
   $('#pickerTitle').textContent = 'Añadir a la sesión';
-  const pq = normEs(($('#pickerSearch') || {}).value || '');
+  const pq = pqTop;
+  const inPickedCat = (d) => pickerCatFilter === 'Todos' || d.cat === pickerCatFilter;
+  const itemBtn = (d, withEquipment) => `<button class="picker-item" data-action="picker-add" data-id="${d.id}"><span class="info"><b>${esc(d.name)}</b><span>${esc(d.duration)} min · ${esc(d.intensity)}${withEquipment && d.equipment ? ' · ' + esc(d.equipment) : (d.objective ? ' · ' + esc(d.objective) : '')}</span></span><span class="plus-badge">+</span></button>`;
   if (pq) {
-    const hits = state.drills.filter((d) => normEs([d.name, d.objective, d.equipment, d.cat, (d.tags || []).join(' ')].join(' ')).includes(pq));
+    const hits = state.drills.filter((d) => inPickedCat(d) && normEs([d.name, d.objective, d.equipment, d.cat, (d.tags || []).join(' ')].join(' ')).includes(pq));
+    const groups = CATS.map((cat) => ({ cat, list: hits.filter((d) => d.cat === cat) })).filter((g) => g.list.length);
     $('#pickerList').innerHTML = hits.length
-      ? hits.map((d) => `<button class="picker-item" data-action="picker-add" data-id="${d.id}"><span class="info"><b>${esc(d.name)}</b><span>${esc(d.cat)} · ${esc(d.duration)} min · ${esc(d.intensity)}${d.equipment ? ' · ' + esc(d.equipment) : ''}</span></span><span class="plus-badge">+</span></button>`).join('')
-      : `<p class="muted">Sin resultados para «${esc(pq)}». Prueba con otra palabra: por ejemplo «pañuelo», «conos» o «pase».</p>`;
+      ? `<p class="muted small" style="margin-bottom:8px">${hits.length} resultado${hits.length === 1 ? '' : 's'} para «${esc(pq)}»${pickerCatFilter !== 'Todos' ? ' en ' + esc(pickerCatFilter) : ''}</p>` +
+        groups.map((g) => `<div class="cat-label" data-cat="${esc(g.cat)}">${ballIcon(CAT_COLORS[g.cat])}${esc(g.cat)} <span class="count">${g.list.length}</span></div>` + g.list.map((d) => itemBtn(d, true)).join('')).join('')
+      : `<p class="muted">Sin resultados para «${esc(pq)}»${pickerCatFilter !== 'Todos' ? ' en ' + esc(pickerCatFilter) : ''}. Prueba con otra palabra o pulsa «Todos».</p><button class="btn-ghost" data-action="picker-search-clear">Limpiar búsqueda</button>`;
     return;
   }
-  $('#pickerList').innerHTML = CATS.map((cat) => {
+  const browseHtml = CATS.filter((cat) => pickerCatFilter === 'Todos' || cat === pickerCatFilter).map((cat) => {
     const inCat = state.drills.filter((d) => d.cat === cat);
     if (!inCat.length) return '';
-    return `<div class="cat-label" data-cat="${esc(cat)}">${ballIcon(CAT_COLORS[cat])}${esc(cat)}</div>` +
-      inCat.map((d) => `<button class="picker-item" data-action="picker-add" data-id="${d.id}">
-        <span class="info"><b>${esc(d.name)}</b><span>${esc(d.duration)} min · ${esc(d.intensity)}${d.objective ? ' · ' + esc(d.objective) : ''}</span></span>
-        <span class="plus-badge">+</span></button>`).join('');
-  }).join('') || '<p class="muted">No hay ejercicios guardados. Crea el primero en la pestaña «Ejercicios».</p>';
+    return `<div class="cat-label" data-cat="${esc(cat)}">${ballIcon(CAT_COLORS[cat])}${esc(cat)} <span class="count">${inCat.length}</span></div>` +
+      inCat.map((d) => itemBtn(d, false)).join('');
+  }).join('');
+  $('#pickerList').innerHTML = browseHtml || (pickerCatFilter !== 'Todos'
+    ? `<p class="muted">No hay ejercicios en ${esc(pickerCatFilter)} todavía.</p>`
+    : '<p class="muted">No hay ejercicios guardados. Crea el primero en la pestaña «Ejercicios».</p>');
 }
 
 /* ---------------- Ajustes y tema ---------------- */
@@ -4628,7 +4652,9 @@ function handleAction(action, el) {
         : 'Esas semanas ya tenían sesión');
       break;
     }
-    case 'open-picker': { const ps = $('#pickerSearch'); if (ps) ps.value = ''; renderPicker(); openModal('pickerModal'); break; }
+    case 'open-picker': { const ps = $('#pickerSearch'); if (ps) ps.value = ''; pickerCatFilter = 'Todos'; renderPicker(); openModal('pickerModal'); break; }
+    case 'picker-cat': pickerCatFilter = el.dataset.cat; renderPicker(); break;
+    case 'picker-search-clear': { const inp = $('#pickerSearch'); if (inp) inp.value = ''; renderPicker(); if (inp) inp.focus(); break; }
     case 'picker-add': {
       const d = drillById(id);
       if (d && s) { addDrillToSession(d, s.date); closeModal('pickerModal'); renderAll(); toast(`«${d.name}» añadido a la sesión`); }
@@ -5958,7 +5984,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=48' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=49' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

@@ -126,6 +126,11 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 - **📷 Foto de la ficha (partidos)**: botón en la sesión del partido para fotografiar la hoja de estadísticas en papel. La foto se comprime y queda guardada en ese partido (con reintentos a menor tamaño si el teléfono va justo de espacio; la migración descarta fotos corruptas o gigantes). Al abrir el registro posterior, la foto se ve arriba (toca para ampliarla, con botón para quitarla) y, si el navegador permite leer texto de fotos (`TextDetector`, p. ej. Chrome en Android), la app rellena los números que reconoce por jugador **para revisarlos antes de guardar** — nunca guarda nada automáticamente. Si el navegador no puede leer fotos, la foto queda como guía para transcribir a mano.
 - **📷 Foto del entreno**: en un día sin sesión, «Crear desde foto del entreno» fotografía la hoja del entreno; si hay lectura automática, crea la sesión con los ejercicios reconocidos de tu biblioteca (en el orden de la hoja y con los minutos escritos en ella, título desde la primera línea) y la foto queda visible en la sesión como guía. En una sesión existente, la foto se guarda como guía sin tocar sus ejercicios. Las copias de sesión no heredan fotos.
 
+## Novedades (v49) — Buscador clasificado y asistencia de un vistazo
+
+- **Buscador del selector «Añadir a la sesión» mejorado**: caja más grande con botón ✕ para limpiar, **chips de categoría** (Todos / Calentamiento / Táctico / Físico) que filtran también al buscar, resultados **agrupados por categoría con su contador** y cabecera «N resultados para …». Los nombres largos se ven **completos** (se envuelven en varias líneas, también en las tarjetas de la biblioteca).
+- **Asistencia de hoy de un vistazo**: cada jugador lleva una pastilla con su estado de hoy — «✓ Hoy: vino», «⏰ Hoy: tarde», «✕ Hoy: falta» o «Sin marcar hoy» — y el resumen cuenta además los que faltan por pasar (o «✓ Lista completa»).
+
 ## Novedades (v48) — Balón agarrable y pase punteado
 
 - **El balón se puede mover siempre**: en la pizarra se dibuja más grande, con área táctil mayor y **por encima de todas las piezas** (antes podía quedar tapado por un jugador y era inalcanzable al tacto).

@@ -270,7 +270,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 }
 .drill-head{width:100%;display:flex;align-items:center;gap:12px;background:none;border:none;padding:15px 16px;text-align:left;color:var(--ink)}
 .drill-head .info{flex:1;min-width:0}
-.drill-head h4{margin:0;font-size:16.5px;font-weight:850}
+.drill-head h4{margin:0;font-size:16.5px;font-weight:850;line-height:1.3;overflow-wrap:break-word}
 .drill-head .objective{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4}
 .drill-chevron{color:var(--blue);font-size:22px;font-weight:900;transition:transform .18s;flex:none}
 .drill-card.open .drill-chevron{transform:rotate(180deg)}
@@ -348,8 +348,13 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 }
 .picker-item:active{border-color:var(--blue);background:var(--blue-light)}
 .picker-item .info{flex:1;min-width:0}
-.picker-item b{display:block;font-size:15.5px}
+.picker-item b{display:block;font-size:15.5px;line-height:1.3;overflow-wrap:break-word}
 .picker-item span{font-size:13px;color:var(--muted)}
+.picker-item .info span{display:block;line-height:1.35;overflow-wrap:break-word}
+.att-today{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.att-today.t-late{background:var(--late-bg);color:var(--late)}
+.att-today.t-absent{background:var(--absent-bg);color:var(--absent)}
+.att-today.t-pending{background:#eef2f7;color:var(--muted);border:1px dashed var(--line)}
 .plus-badge{
   width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;flex:none;
   display:grid;place-items:center;font-size:22px;font-weight:900;
