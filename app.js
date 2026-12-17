@@ -222,6 +222,41 @@ function handballGamesSeed() {
       [['rival', 48, 34, 1], ['rival', 54, 36, 2], ['jugador', 20, 16, 1], ['jugador', 24, 52, 2], ['jugador', 78, 18, 3], ['jugador', 82, 48, 4], ['jugador', 60, 56, 5], ['balon', 30, 30]]),
   ];
 }
+function handballTacticaSeed() {
+  const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
+  const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
+  const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', 'tacticahandball', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
+  const list = [
+    D('h31', 'Lee la defensa en 3 segundos', 'Táctico', 12, 'Media', 'Balones, petos y conos', 'Contar a los adelantados, anunciar la defensa y elegir la primera acción en 3 segundos', ['lectura', 'ataque', 'decisión'],
+      ['El equipo atacante circula el balón con calma mientras la defensa cambia sin avisar entre 6-0, 5-1, 4-2 y 3-3.', 'Al silbato, el central grita la defensa que ve contando cuántos hay adelantados y el equipo tiene 3 segundos para ejecutar la primera acción correcta.', 'Si la anuncian mal, la posesión se repite desde el saque; si aciertan, el ataque sigue hasta el tiro.', 'Rotar quién lee (central y laterales) y cambiar de defensa en cada ataque, para no seguir atacando a la defensa anterior.'],
+      [['jugador', 30, 16, 1], ['jugador', 24, 34, 2], ['jugador', 30, 52, 3], ['jugador', 52, 34, 4], ['rival', 74, 12, 1], ['rival', 78, 34, 2], ['rival', 74, 56, 3], ['balon', 40, 26]]),
+    D('h32', 'Atacar la 6-0: amenaza desde 9 m y fija', 'Táctico', 15, 'Media', 'Balones, petos, conos y portería', 'Romper el muro 6-0 amenazando desde fuera, fijando a dos defensores y pasando al que queda libre', ['ataque', '6-0', 'fijación'],
+      ['El lateral recibe en carrera hacia dentro y amenaza el tiro de 9 m: si el defensor no sale, tira; si sale, el hueco a su espalda es del pivote, colocado entre dos defensores y pegado a uno.', 'El central ataca de verdad el espacio entre los dos centrales defensivos hasta obligarles a cerrarse sobre él.', 'En ese momento el lateral contrario queda solo: pase del central a su lateral, que penetra o lanza según le llegue la ayuda.', 'Si la 6-0 nunca sale y no hay lanzadores de 9 m, usar cruces para obligar a dos defensores a decidir a la vez quién sigue a quién.'],
+      [['jugador', 30, 10, 1], ['jugador', 46, 24, 2], ['jugador', 30, 58, 3], ['jugador', 58, 44, 4], ['jugador', 62, 24, 5], ['jugador', 50, 34, 'P'], ['rival', 74, 10, 1], ['rival', 78, 26, 2], ['rival', 78, 44, 3], ['rival', 74, 58, 4], ['balon', 52, 20]]),
+    D('h33', 'Atacar la 5-1: a la espalda del avanzado', 'Táctico', 15, 'Media', 'Balones, petos y conos', 'No pelearse con el avanzado: pivote a su espalda y balón de lateral a lateral hasta que llegue tarde', ['ataque', '5-1', 'pivote'],
+      ['El pivote se mueve sin balón a la espalda del adelantado y gana esa posición antes de recibir.', 'El balón viaja de lateral a lateral sin pasar siempre por el central: el avanzado corre más que el balón y en cada viaje llega un poco más tarde.', 'Cuando llegue tarde, el lateral penetra entre el avanzado y la línea obligándole a elegir: pararte a ti o vigilar al pivote.', 'Variante: un extremo o lateral entra sin balón como segundo pivote, para que cinco defensores tengan que controlar a dos pivotes.'],
+      [['jugador', 28, 12, 1], ['jugador', 42, 28, 2], ['jugador', 28, 56, 3], ['jugador', 55, 42, 4], ['jugador', 52, 50, 'P'], ['rival', 46, 34, 1], ['rival', 72, 14, 2], ['rival', 76, 34, 3], ['rival', 72, 54, 4], ['balon', 35, 20]]),
+    D('h34', 'Atacar la 3-3: extremo como segundo pivote', 'Táctico', 15, 'Alta', 'Balones, petos y conos', 'Ocupar el espacio entre líneas con el extremo y decidir según lo que haga su defensor', ['ataque', '3-3', 'extremo'],
+      ['El extremo entra sin balón entre las dos líneas y se coloca como segundo pivote, en el hueco que dejan solo tres defensores atrás.', 'Si su defensor NO le sigue: un pivote bloquea al adelantado y el lateral penetra dentro; si ayuda el de atrás, pase al pivote solo; si nadie sale, suspensión.', 'Si su defensor SÍ le sigue: se vacía la zona exterior y el lateral penetra por ese pasillo libre; si le ayudan desde dentro, otra vez aparece el pivote.', 'Prohibido dormir el balón con pases horizontales: cada pase busca el hueco entre líneas.'],
+      [['jugador', 28, 10, 1], ['jugador', 44, 26, 2], ['jugador', 28, 58, 3], ['jugador', 56, 40, 4], ['jugador', 50, 34, 'P'], ['rival', 40, 16, 1], ['rival', 52, 30, 2], ['rival', 40, 52, 3], ['balon', 36, 22]]),
+    D('h35', 'Atacar la 4-2: el central por el pasillo central', 'Táctico', 15, 'Media', 'Balones, petos, conos y portería', 'Penetrar entre los dos adelantados con el central y liberar a los laterales con bloqueos', ['ataque', '4-2', 'bloqueo'],
+      ['Los dos adelantados suelen caer sobre los laterales: el pasillo entre ambos lo ocupa el central, que penetra con decisión hacia el centro.', 'Un defensor de la línea tendrá que salir a pararlo y quedarán tres atrás: el pivote ocupa el hueco y recibe a su espalda.', 'Recurso lateral: un lateral entra como segundo pivote sin balón; si su adelantado le sigue, ya no es una 4-2, sino una 5-1 con un lado vacío.', 'Recurso bloqueo: el pivote sale y bloquea por dentro a un adelantado para que el lateral lance de 9 m.'],
+      [['jugador', 24, 10, 1], ['jugador', 44, 34, 2], ['jugador', 24, 58, 3], ['jugador', 56, 48, 4], ['jugador', 52, 34, 'P'], ['rival', 38, 20, 1], ['rival', 38, 48, 2], ['rival', 72, 18, 3], ['rival', 76, 34, 4], ['rival', 72, 50, 5], ['balon', 36, 30]]),
+    D('h36', 'Recibir en carrera, atraer y luego pasar', 'Táctico', 12, 'Media', 'Balones, petos y conos', 'Evitar los tres errores: recibir parado, pasar sin atraer a nadie y un pivote que espera quieto', ['ataque', 'fijación', 'pivote'],
+      ['Condición de recepción: prohibido recibir parado; cada receptor entra en carrera atacando ya un hueco.', 'Condición de pase: antes de soltar el balón hay que atraer a un defensor hacia ti (penetrar o fintar); si pasas sin atraer a nadie, la posesión se repite.', 'Condición de pivote: debe bloquear, cambiar de posición o marcar una línea de pase clara; si espera quieto, su defensor queda libre para ayudar y se ataca en inferioridad.', 'Contra 6-0 y 5-1 alternando cada 3 minutos; el entrenador para el juego en cada error y se reanuda desde el fallo.'],
+      [['jugador', 28, 16, 1], ['jugador', 40, 34, 2], ['jugador', 28, 52, 3], ['jugador', 52, 44, 4], ['jugador', 54, 34, 'P'], ['rival', 70, 16, 1], ['rival', 76, 34, 2], ['rival', 70, 52, 3], ['balon', 34, 26]]),
+  ];
+  const meta = {
+    h32: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Lateral', 'Central', 'Pivote'], defRoles: ['dos', 'ultimo'] },
+    h33: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Pivote', 'Central', 'Lateral', 'Extremo'], defRoles: ['avanzado'] },
+    h34: { levels: ['cadete', 'juvenil', 'senior'], positions: ['Extremo', 'Lateral', 'Pivote'], defRoles: ['avanzado', 'tres'] },
+    h35: { levels: ['cadete', 'juvenil', 'senior'], positions: ['Central', 'Pivote', 'Lateral'], defRoles: ['avanzado', 'dos'] },
+    h36: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Central', 'Pivote'], defRoles: [] },
+  };
+  list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
+  return list;
+}
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
   const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
@@ -539,6 +574,11 @@ function migrateState(st) {
     const haveG = new Set((st.drills || []).map((d) => d.id));
     handballGamesSeed().forEach((g) => { if (!haveG.has(g.id)) st.drills.push(g); });
     st.meta.gamesAdded = true;
+  }
+  if (!st.meta.tacticaAdded) {
+    const haveT = new Set((st.drills || []).map((d) => d.id));
+    handballTacticaSeed().forEach((g) => { if (!haveT.has(g.id)) st.drills.push(g); });
+    st.meta.tacticaAdded = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
   if (st.meta.onboarded === undefined) st.meta.onboarded = true;
@@ -1728,6 +1768,7 @@ function renderTeam() {
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       <p class="muted">${marked} de ${attPlayers.length} marcados · ${present} han venido${attPlayers.length && marked < attPlayers.length ? ` · <b>${attPlayers.length - marked} sin marcar</b>` : (attPlayers.length ? ' · <b>✓ Lista completa</b>' : '')}</p>
+      ${attPlayers.length && marked < attPlayers.length ? `<p class="muted small" style="margin-top:-4px">⏳ Sin marcar: ${attPlayers.filter((p) => !(p.id in rec)).map((p) => esc(p.name)).join(', ')}</p>` : ''}
       ${attPlayers.map((p) => {
         const v = rec[p.id] || '';
         const pp = playerAttendancePct(p.id);
@@ -1738,11 +1779,12 @@ function renderTeam() {
             ${pp !== null ? `<span class="att-pct ${pp < 70 ? 'low' : ''}" title="Asistencia histórica">${pp}%</span>` : ''}
           </div>
           <div class="att-row-bottom">
-            ${v === 'presente' ? '<span class="att-today">✓ Hoy: vino</span>' : (v === 'tarde' ? '<span class="att-today t-late">⏰ Hoy: tarde</span>' : (v === 'ausente' ? '<span class="att-today t-absent">✕ Hoy: falta</span>' : '<span class="att-today t-pending">Sin marcar hoy</span>'))}
+            ${v === 'presente' ? '<span class="att-today">✓ Hoy: vino</span>' : (v === 'tarde' ? '<span class="att-today t-late">⏰ Hoy: tarde</span>' : (v === 'ausente' ? '<span class="att-today t-absent">✕ Hoy: falta</span>' : (v === 'aviso' ? '<span class="att-today t-aviso">Hoy: no viene (avisó)</span>' : '<span class="att-today t-pending">Sin marcar hoy</span>')))}
             <div class="att-btns" role="group" aria-label="Asistencia de ${esc(p.name)}">
               <button class="att-btn ${v === 'presente' ? 'on-presente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="presente" aria-pressed="${v === 'presente'}">VINO</button>
               <button class="att-btn ${v === 'tarde' ? 'on-tarde' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="tarde" aria-pressed="${v === 'tarde'}">TARDE</button>
               <button class="att-btn ${v === 'ausente' ? 'on-ausente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="ausente" aria-pressed="${v === 'ausente'}">FALTA</button>
+              <button class="att-btn ${v === 'aviso' ? 'on-aviso' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="aviso" aria-pressed="${v === 'aviso'}">AVISO</button>
             </div>
           </div>
         </div>`;
