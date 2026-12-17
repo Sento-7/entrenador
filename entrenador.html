@@ -312,7 +312,11 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
   transform:rotate(-2deg);
 }
 .player-info{flex:1;min-width:0}
-.player-info b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-info b{display:block;font-size:15.5px;line-height:1.25;overflow-wrap:break-word}
+.att-row{flex-direction:column;align-items:stretch;gap:0}
+.att-row-top{display:flex;align-items:center;gap:12px}
+.att-row-bottom{display:flex;align-items:center;gap:8px;margin-top:9px}
+.att-row-bottom .att-btns{margin-left:auto}
 .player-info span{font-size:13px;color:var(--muted)}
 .att-pct{font-size:12.5px;font-weight:900;color:var(--blue-dark);background:var(--blue-light);border-radius:999px;padding:4px 9px;flex:none}
 .att-pct.low{background:var(--absent-bg);color:var(--absent)}
@@ -366,7 +370,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 .picker-item b{display:block;font-size:15.5px;line-height:1.3;overflow-wrap:break-word}
 .picker-item span{font-size:13px;color:var(--muted)}
 .picker-item .info span{display:block;line-height:1.35;overflow-wrap:break-word}
-.att-today{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.att-today{display:inline-block;white-space:nowrap;margin-top:0;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
 .att-today.t-late{background:var(--late-bg);color:var(--late)}
 .att-today.t-absent{background:var(--absent-bg);color:var(--absent)}
 .att-today.t-pending{background:#eef2f7;color:var(--muted);border:1px dashed var(--line)}
@@ -3204,14 +3208,19 @@ function renderTeam() {
       ${attPlayers.map((p) => {
         const v = rec[p.id] || '';
         const pp = playerAttendancePct(p.id);
-        return `<div class="player-row">
-          <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
-          <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}</span>${v === 'presente' ? '<span class="att-today">✓ Hoy: vino</span>' : (v === 'tarde' ? '<span class="att-today t-late">⏰ Hoy: tarde</span>' : (v === 'ausente' ? '<span class="att-today t-absent">✕ Hoy: falta</span>' : '<span class="att-today t-pending">Sin marcar hoy</span>'))}</div>
-          ${pp !== null ? `<span class="att-pct ${pp < 70 ? 'low' : ''}" title="Asistencia histórica">${pp}%</span>` : ''}
-          <div class="att-btns" role="group" aria-label="Asistencia de ${esc(p.name)}">
-            <button class="att-btn ${v === 'presente' ? 'on-presente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="presente" aria-pressed="${v === 'presente'}">VINO</button>
-            <button class="att-btn ${v === 'tarde' ? 'on-tarde' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="tarde" aria-pressed="${v === 'tarde'}">TARDE</button>
-            <button class="att-btn ${v === 'ausente' ? 'on-ausente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="ausente" aria-pressed="${v === 'ausente'}">FALTA</button>
+        return `<div class="player-row att-row">
+          <div class="att-row-top">
+            <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
+            <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}</span></div>
+            ${pp !== null ? `<span class="att-pct ${pp < 70 ? 'low' : ''}" title="Asistencia histórica">${pp}%</span>` : ''}
+          </div>
+          <div class="att-row-bottom">
+            ${v === 'presente' ? '<span class="att-today">✓ Hoy: vino</span>' : (v === 'tarde' ? '<span class="att-today t-late">⏰ Hoy: tarde</span>' : (v === 'ausente' ? '<span class="att-today t-absent">✕ Hoy: falta</span>' : '<span class="att-today t-pending">Sin marcar hoy</span>'))}
+            <div class="att-btns" role="group" aria-label="Asistencia de ${esc(p.name)}">
+              <button class="att-btn ${v === 'presente' ? 'on-presente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="presente" aria-pressed="${v === 'presente'}">VINO</button>
+              <button class="att-btn ${v === 'tarde' ? 'on-tarde' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="tarde" aria-pressed="${v === 'tarde'}">TARDE</button>
+              <button class="att-btn ${v === 'ausente' ? 'on-ausente' : ''}" data-action="attendance-set" data-player="${p.id}" data-val="ausente" aria-pressed="${v === 'ausente'}">FALTA</button>
+            </div>
           </div>
         </div>`;
       }).join('') || '<p class="muted" style="padding:10px 0">La plantilla está vacía. Añade jugadores abajo.</p>'}
@@ -5984,7 +5993,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=49' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=50' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

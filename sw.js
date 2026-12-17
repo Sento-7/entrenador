@@ -1,7 +1,7 @@
 /* Entrenador — service worker v32.
    Carcasa (HTML/JS/CSS): red primero con no-store, timeout con abort de 3 s
    y respaldo en caché; la caché queda como respaldo offline. */
-const CACHE = 'entrenador-v49';
+const CACHE = 'entrenador-v50';
 const FILES = ['index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
