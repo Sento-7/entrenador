@@ -1736,6 +1736,30 @@ function handballTacticaSeed() {
   list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
   return list;
 }
+function handballTactica2Seed() {
+  const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
+  const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
+  const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', 'tacticahandball', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
+  const list = [
+    D('h37', 'El extremo elige dónde lanzar mirando al portero', 'Táctico', 12, 'Media', 'Balones, conos y portería', 'Elegir palo corto, cruzado con rosca o vaselina según cómo se coloque el portero, ganando ángulo hacia dentro', ['extremo', 'tiro', 'portero'],
+      ['El extremo recibe en carrera cerca de la línea de fondo y salta hacia dentro al lanzar: desde dentro se ve mucha más portería que pegado a la línea.', 'El entrenador-portero varía su posición en cada repetición y el extremo decide el tipo de tiro antes de saltar.', 'Si el portero tapa el palo corto, tiro cruzado (con rosca si hace falta); si sale a reducir el ángulo y pierde altura, vaselina; si se va al palo largo, palo corto y fuerte.', 'Repetir por ambos lados y contar aciertos cambiando la señal del portero cada dos lanzamientos.'],
+      [['jugador', 30, 10, 1], ['jugador', 44, 34, 2], ['jugador', 14, 58, 2], ['rival', 96, 34, 'P'], ['balon', 36, 22], ['cono', 20, 8], ['cono', 20, 60]]),
+    D('h38', 'El central decide antes de recibir', 'Táctico', 12, 'Media', 'Balones, petos y conos', 'Leer la defensa antes del pase, fijar entre los dos centrales y tener la jugada elegida para el pasivo', ['central', 'lectura', 'fijación'],
+      ['Antes de recibir, el central escanea: cuenta a los adelantados y ya sabe qué va a hacer con el balón.', 'Si la defensa está cerrada (6-0), circula y fija; si está abierta (5-1), pide jugar con dos pivotes ocupando la espalda del adelantado.', 'Su arma es la fijación: ataca el hueco entre los dos centrales para obligar a ayudar; si el lateral ayuda sobre él, pase a su lateral, que queda solo.', 'Con el brazo del árbitro levantado (pasivo) solo quedan cuatro pases: practicar secuencias de cuatro pases que acaben en tiro antes del quinto.'],
+      [['jugador', 34, 12, 1], ['jugador', 42, 34, 2], ['jugador', 34, 56, 3], ['jugador', 62, 34, 4], ['rival', 68, 16, 1], ['rival', 76, 34, 2], ['rival', 68, 52, 3], ['balon', 38, 28]]),
+    D('h39', 'El pivote: posición, bloqueo y continuación', 'Táctico', 12, 'Media', 'Balones, petos, conos y portería', 'Ocupar el hueco correcto sin balón, bloquear al defensor del lateral y continuar girando hacia portería', ['pivote', 'bloqueo', 'continuación'],
+      ['El pivote trabaja sin balón: ocupa el hueco entre los dos centrales (o entre central y lateral), nunca pegado a un defensor, y llega a esa posición antes de recibir.', 'Bloquea al defensor del lateral para dejarle lanzar de 9 m o penetrar con ventaja.', 'Tras el bloqueo, gira hacia portería (continuación) y ofrece el pase a la espalda del defensor que ha salido al bloqueo.', 'Si nadie ayuda al bloqueo, recibe entre líneas, gira de cara y descarga al lado contrario antes de que cierre la defensa.'],
+      [['jugador', 30, 12, 1], ['jugador', 40, 34, 2], ['jugador', 30, 56, 3], ['jugador', 58, 46, 4], ['rival', 68, 20, 1], ['rival', 74, 40, 2], ['rival', 68, 52, 3], ['balon', 36, 26]]),
+  ];
+  const meta = {
+    h37: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Extremo'], defRoles: [] },
+    h38: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Central', 'Lateral'], defRoles: [] },
+    h39: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Pivote', 'Lateral'], defRoles: ['dos', 'ultimo'] },
+  };
+  list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
+  return list;
+}
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
   const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
@@ -2058,6 +2082,11 @@ function migrateState(st) {
     const haveT = new Set((st.drills || []).map((d) => d.id));
     handballTacticaSeed().forEach((g) => { if (!haveT.has(g.id)) st.drills.push(g); });
     st.meta.tacticaAdded = true;
+  }
+  if (!st.meta.tactica2Added) {
+    const haveT2 = new Set((st.drills || []).map((d) => d.id));
+    handballTactica2Seed().forEach((g) => { if (!haveT2.has(g.id)) st.drills.push(g); });
+    st.meta.tactica2Added = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
   if (st.meta.onboarded === undefined) st.meta.onboarded = true;
@@ -6037,7 +6066,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=51' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=52' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
