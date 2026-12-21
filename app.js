@@ -631,7 +631,8 @@ function migrateState(st) {
   st.fixtures.forEach((f) => { if (!f.time) f.time = ''; if (!f.place) f.place = ''; if (!f.scout) f.scout = ''; });
   (st.players || []).forEach((p) => { if (p.dominant === undefined) p.dominant = ''; if (p.birth === undefined) p.birth = ''; });
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
-  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false }, st.settings || {});
+  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false, holidays: [], annualCfg: null }, st.settings || {});
+  if (!Array.isArray(st.settings.holidays)) st.settings.holidays = [];
   st.templates = Array.isArray(st.templates) ? st.templates : [];
   if (!st.attendance || typeof st.attendance !== 'object' || Array.isArray(st.attendance)) st.attendance = {};
   st.meta = st.meta || { lastBackupAt: null };
@@ -2175,6 +2176,189 @@ function renderTeam() {
     ${statsHtml}`;
 }
 
+/* ---------------- Calendario mensual y temporada anual ---------------- */
+let monthCursorISO = todayISO().slice(0, 7) + '-01';
+let annualWeekdays = null;
+const MONTH_NAMES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+function easterSundayISO(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return y + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+function spainHolidaysForYear(y) {
+  const fixed = [[1, 1], [1, 6], [5, 1], [8, 15], [10, 12], [11, 1], [12, 6], [12, 8], [12, 25]];
+  const out = new Set();
+  fixed.forEach(([mm, dd]) => {
+    let iso = y + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+    if (parseISO(iso).getDay() === 0) iso = addDaysISO(iso, 1);
+    out.add(iso);
+  });
+  out.add(addDaysISO(easterSundayISO(y), -2));
+  return [...out].sort();
+}
+function parseHolidayList(text) {
+  const out = new Set();
+  String(text || '').split(/[\s,;]+/).forEach((tok) => {
+    tok = tok.trim();
+    if (!tok) return;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(tok) && validDateStr(tok)) { out.add(tok); return; }
+    const m = tok.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{4}))?$/);
+    if (m) {
+      const iso = (m[3] ? Number(m[3]) : new Date().getFullYear()) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      if (validDateStr(iso)) out.add(iso);
+    }
+  });
+  return [...out].sort();
+}
+function renderMonth() {
+  const box = $('#monthBox');
+  if (!box || !state) return;
+  const cur = parseISO(monthCursorISO);
+  const y = cur.getFullYear(), mo = cur.getMonth();
+  const firstDow = (new Date(y, mo, 1).getDay() + 6) % 7;
+  const dim = new Date(y, mo + 1, 0).getDate();
+  const ym = monthCursorISO.slice(0, 7);
+  const sessMap = {};
+  state.sessions.filter((s) => s.teamId === currentTeam().id && s.date.startsWith(ym)).forEach((s) => { sessMap[s.date] = s; });
+  const hol = new Set(state.settings.holidays || []);
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += '<span></span>';
+  for (let d = 1; d <= dim; d++) {
+    const iso = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const s = sessMap[iso];
+    const isHol = hol.has(iso);
+    cells += `<button class="month-day ${iso === todayISO() ? 'today' : ''} ${s ? 'has-sess' : ''} ${s && s.kind === 'partido' ? 'partido' : ''} ${isHol ? 'holiday' : ''}" data-action="month-day" data-date="${iso}" aria-label="${iso}${s ? ' · ' + esc(s.title) : ''}${isHol ? ' · Festivo' : ''}"><b>${d}</b>${s ? '<i class="mdot"></i>' : ''}</button>`;
+  }
+  box.innerHTML = `<div class="card month-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <button class="mini-btn" data-action="month-prev" aria-label="Mes anterior">‹</button>
+      <b style="text-transform:capitalize">${MONTH_NAMES_ES[mo]} ${y}</b>
+      <button class="mini-btn" data-action="month-next" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="month-grid month-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="month-grid">${cells}</div>
+    <p class="muted small" style="margin:6px 0 0">${Object.keys(sessMap).length} sesiones este mes · punto azul = entrenamiento, naranja = partido, número rojo = festivo. Toca un día para abrirlo.</p>
+  </div>`;
+}
+function annualDefaults() {
+  const cfg = (state.settings && state.settings.annualCfg) || {};
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const seasonStart = m >= 8 ? y + '-09-01' : (y - 1) + '-09-01';
+  const seasonEnd = m >= 8 ? (y + 1) + '-06-30' : y + '-06-30';
+  return {
+    from: cfg.from || (seasonStart > todayISO() ? seasonStart : todayISO()),
+    to: cfg.to || seasonEnd,
+    start: cfg.start || '16:30',
+    end: cfg.end || '17:30',
+    mode: cfg.mode || 'auto',
+    templateId: cfg.templateId || '',
+    sourceId: cfg.sourceId || '',
+    weekdays: Array.isArray(cfg.weekdays) ? cfg.weekdays : [1, 3],
+  };
+}
+function saveAnnualCfgFromDOM() {
+  const g = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+  if (!g('annualFrom') && !g('annualTo')) return;
+  state.settings.annualCfg = { from: g('annualFrom'), to: g('annualTo'), start: g('annualStart') || '16:30', end: g('annualEnd') || '', weekdays: [...annualWeekdays], mode: g('annualMode') || 'auto', templateId: g('annualTemplate') || '', sourceId: g('annualSource') || '' };
+  const holEl = $('#annualHolidays');
+  if (holEl) state.settings.holidays = parseHolidayList(holEl.value);
+  save();
+}
+function renderAnnual() {
+  const box = $('#annualBox');
+  if (!box || !state) return;
+  const cfg = annualDefaults();
+  if (annualWeekdays === null) annualWeekdays = new Set(cfg.weekdays);
+  const tpls = state.templates.filter((t) => !t.teamId || t.teamId === currentTeam().id);
+  const srcs = [...state.sessions].filter((s) => s.teamId === currentTeam().id && s.kind === 'entreno').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
+  const dayBtn = ([v, l]) => `<button class="chip ${annualWeekdays.has(v) ? 'on' : ''}" data-action="annual-weekday" data-day="${v}" aria-pressed="${annualWeekdays.has(v)}">${l}</button>`;
+  box.innerHTML = `<div class="card" id="annualCard">
+    <h3 style="margin-bottom:4px">📅 Temporada anual</h3>
+    <p class="muted small">Crea de una vez todos los entrenamientos de la temporada: elige días y horario, los festivos se saltan solos y, si hay plan de mejora, las sesiones nacen con sus ejercicios; si no, vacías para rellenar luego.</p>
+    <div class="form-row">
+      <label>Desde<input type="date" id="annualFrom" value="${cfg.from}"></label>
+      <label>Hasta<input type="date" id="annualTo" value="${cfg.to}"></label>
+    </div>
+    <div class="form-row">
+      <label>Empieza<input type="time" id="annualStart" value="${cfg.start}"></label>
+      <label>Termina<input type="time" id="annualEnd" value="${cfg.end}"></label>
+    </div>
+    <span style="display:block;font-size:13px;font-weight:800;color:var(--blue-dark);margin-bottom:6px">Días de entreno</span>
+    <div class="chips" style="margin-bottom:12px">${[[1, 'L'], [2, 'M'], [3, 'X'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D']].map(dayBtn).join('')}</div>
+    <label>Modo
+      <select id="annualMode">
+        <option value="auto" ${cfg.mode === 'auto' ? 'selected' : ''}>Automático según plan</option>
+        <option value="vacia" ${cfg.mode === 'vacia' ? 'selected' : ''}>Vacías (solo horario)</option>
+        <option value="plantilla" ${cfg.mode === 'plantilla' ? 'selected' : ''}>Con una plantilla</option>
+        <option value="copia" ${cfg.mode === 'copia' ? 'selected' : ''}>Copia de una sesión</option>
+      </select>
+    </label>
+    <div id="annualTemplateWrap" ${cfg.mode === 'plantilla' ? '' : 'hidden'}><label>Plantilla<select id="annualTemplate">${tpls.map((t) => `<option value="${t.id}" ${t.id === cfg.templateId ? 'selected' : ''}>${esc(t.name)}</option>`).join('') || '<option value="">Sin plantillas</option>'}</select></label></div>
+    <div id="annualSourceWrap" ${cfg.mode === 'copia' ? '' : 'hidden'}><label>Sesión a copiar<select id="annualSource">${srcs.map((s) => `<option value="${s.id}" ${s.id === cfg.sourceId ? 'selected' : ''}>${esc(fmtShort(s.date))} · ${esc(s.title)}</option>`).join('') || '<option value="">Sin sesiones</option>'}</select></label></div>
+    <label>Festivos (una fecha por línea: 2026-10-12 o 12/10/2026)<textarea id="annualHolidays" rows="4">${esc((state.settings.holidays || []).join('\n'))}</textarea></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-ghost" data-action="annual-fill-holidays">🇪🇸 Festivos nacionales</button>
+      <button class="btn-primary grow" data-action="annual-create">📅 Añadir entrenamientos</button>
+    </div>
+  </div>`;
+}
+function createAnnualSessions() {
+  const g = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const from = g('annualFrom'), to = g('annualTo');
+  const start = g('annualStart') || '16:30', end = g('annualEnd') || '';
+  if (!validDateStr(from) || !validDateStr(to) || to < from) { toast('Revisa las fechas de la temporada'); return; }
+  const days = Math.round((parseISO(to) - parseISO(from)) / 86400000) + 1;
+  if (days > 370) { toast('El periodo es demasiado largo (máx. 370 días)'); return; }
+  if (end && end <= start) { toast('La hora de fin tiene que ser después de la de inicio'); return; }
+  if (!annualWeekdays.size) { toast('Elige al menos un día de entreno'); return; }
+  const mode = g('annualMode') || 'auto';
+  const tpl = mode === 'plantilla' ? state.templates.find((t) => t.id === g('annualTemplate')) : null;
+  if (mode === 'plantilla' && !tpl) { toast('Elige una plantilla'); return; }
+  const srcSess = mode === 'copia' ? state.sessions.find((s) => s.id === g('annualSource')) : null;
+  if (mode === 'copia' && !srcSess) { toast('Elige la sesión a copiar'); return; }
+  const holidays = parseHolidayList(g('annualHolidays'));
+  state.settings.holidays = holidays;
+  const plan = currentTeam().plan && OBJECTIVES.find((o) => o.id === currentTeam().plan.objectiveId);
+  const blockMins = end ? Math.max(10, timeToMins(end) - timeToMins(start)) : 60;
+  let created = 0, skippedExist = 0, skippedHol = 0, withPlan = 0, idx = 0;
+  for (let d = from; d <= to; d = addDaysISO(d, 1)) {
+    if (!annualWeekdays.has(parseISO(d).getDay())) continue;
+    if (holidays.includes(d)) { skippedHol++; continue; }
+    if (sessionByDate(d)) { skippedExist++; continue; }
+    if (mode === 'copia') {
+      state.sessions.push(cloneSessionForDate(srcSess, d));
+    } else if (mode === 'plantilla') {
+      state.sessions.push({ id: uid('s'), teamId: currentTeam().id, date: d, title: tpl.name || 'Entrenamiento', start, end, kind: 'entreno', status: 'borrador', notes: '', items: (tpl.items || []).map((it) => ({ ...it, id: uid('i') })), checklist: {}, match: null });
+    } else {
+      const items = [];
+      if (mode === 'auto' && plan) {
+        const pool = (plan.drills || []).map(drillById).filter(Boolean);
+        if (pool.length) {
+          let total = 0, guard = 0;
+          const off = idx % pool.length;
+          while (total < blockMins && guard < 30) {
+            const dr = pool[(off + guard) % pool.length];
+            guard++;
+            let mins = Number(dr.duration) || 10;
+            if (total + mins > blockMins) mins = Math.max(5, blockMins - total);
+            items.push({ id: uid('i'), drillId: dr.id, name: dr.name, minutes: mins });
+            total += mins;
+          }
+          if (items.length) withPlan++;
+        }
+      }
+      state.sessions.push({ id: uid('s'), teamId: currentTeam().id, date: d, title: 'Entrenamiento', start, end, kind: 'entreno', status: 'borrador', notes: '', items, checklist: {}, match: null });
+    }
+    created++;
+    idx++;
+  }
+  state.settings.annualCfg = { from, to, start, end, weekdays: [...annualWeekdays], mode, templateId: g('annualTemplate') || '', sourceId: g('annualSource') || '' };
+  save(); renderAll();
+  toast(created
+    ? `Temporada creada: ${created} entrenamiento${created === 1 ? '' : 's'}${withPlan ? ` (${withPlan} con ejercicios del plan)` : ''}${skippedHol ? ` · ${skippedHol} festivos saltados` : ''}${skippedExist ? ` · ${skippedExist} ya existían` : ''}`
+    : 'Nada creado: esos días ya tenían sesión o son festivos');
+}
 function renderHistory() {
   const box = $('#historyBox');
   if (!box) return;
@@ -2192,7 +2376,7 @@ function renderAll() {
   const phoneEl = document.querySelector('.phone');
   const prevMinH = phoneEl ? phoneEl.style.minHeight : '';
   if (phoneEl && sy > 0) phoneEl.style.minHeight = de.scrollHeight + 'px'; // la pagina no se encoge al redibujar: sin excursion arriba/abajo
-  renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderSessions(); renderTemplates(); renderHistory(); renderDrills(); renderTeam(); renderTeamSelectors();
+  renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderMonth(); renderSessions(); renderTemplates(); renderHistory(); renderAnnual(); renderDrills(); renderTeam(); renderTeamSelectors();
   if (sy > 0) {
     const prevSB = de.style.scrollBehavior;
     de.style.scrollBehavior = 'auto';
@@ -3394,6 +3578,35 @@ function handleAction(action, el) {
     case 'next-day': currentDate = addDaysISO(currentDate, 1); renderAll(); break;
     case 'go-today': currentDate = todayISO(); renderAll(); break;
     case 'goto-date': currentDate = el.dataset.date; renderAll(); switchTab('sesiones'); break;
+    case 'month-prev': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() - 1, 1)); renderMonth(); break; }
+    case 'month-next': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() + 1, 1)); renderMonth(); break; }
+    case 'month-day': {
+      currentDate = el.dataset.date;
+      monthCursorISO = currentDate.slice(0, 7) + '-01';
+      renderAll();
+      setTimeout(() => { const n = $('#sessionBox'); if (n) n.scrollIntoView({ block: 'start' }); }, 80);
+      break;
+    }
+    case 'annual-weekday': {
+      const dv = Number(el.dataset.day);
+      if (annualWeekdays.has(dv)) annualWeekdays.delete(dv); else annualWeekdays.add(dv);
+      el.classList.toggle('on', annualWeekdays.has(dv));
+      el.setAttribute('aria-pressed', String(annualWeekdays.has(dv)));
+      saveAnnualCfgFromDOM();
+      break;
+    }
+    case 'annual-fill-holidays': {
+      const fromY = parseInt((($('#annualFrom') || {}).value || '2026').slice(0, 4), 10) || new Date().getFullYear();
+      const toY = parseInt((($('#annualTo') || {}).value || String(fromY)).slice(0, 4), 10) || fromY;
+      const merged = new Set(parseHolidayList(($('#annualHolidays') || {}).value || ''));
+      for (let y = Math.min(fromY, toY); y <= Math.max(fromY, toY); y++) spainHolidaysForYear(y).forEach((d) => merged.add(d));
+      const ta = $('#annualHolidays');
+      if (ta) ta.value = [...merged].sort().join('\n');
+      saveAnnualCfgFromDOM();
+      toast('Festivos nacionales añadidos: ' + merged.size + ' fechas');
+      break;
+    }
+    case 'annual-create': createAnnualSessions(); break;
     case 'alert-goto': switchTab(el.dataset.tabTarget); break;
     case 'new-session': openSessionForm(null); break;
     case 'edit-session': if (s) openSessionForm(s); break;
@@ -4308,6 +4521,14 @@ document.addEventListener('change', (e) => {
     });
     return;
   }
+  if (e.target.id === 'annualMode') {
+    const tw = $('#annualTemplateWrap'), sw2 = $('#annualSourceWrap');
+    if (tw) tw.hidden = e.target.value !== 'plantilla';
+    if (sw2) sw2.hidden = e.target.value !== 'copia';
+    saveAnnualCfgFromDOM();
+    return;
+  }
+  if (e.target.closest && e.target.closest('#annualCard')) { saveAnnualCfgFromDOM(); return; }
   if (e.target.id === 'logoFile' && e.target.files && e.target.files[0]) {
     const file = e.target.files[0];
     if (!/^image\//.test(file.type) || file.size > 8 * 1024 * 1024) {
