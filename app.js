@@ -1855,8 +1855,16 @@ function drawRouletteWheel() {
   ctx.fillText('🎡', cx, cy + 2);
 }
 function openRoulette() {
-  roulettePlayers = teamPlayers();
-  if (roulettePlayers.length < 2) { toast('Hace falta al menos 2 jugadores para la ruleta'); return; }
+  const sess = sessionByDate(currentDate);
+  const rec = sess ? getAttendance(sess.id) : {};
+  const attending = teamPlayers().filter((p) => rec[p.id] === 'presente' || rec[p.id] === 'tarde');
+  if (attending.length < 2) {
+    toast(sess
+      ? `Hoy solo hay ${attending.length} marcado(s) VINO/TARDE. Pasa lista primero en la asistencia.`
+      : 'No hay sesión este día: abre una sesión con asistencia y pasa lista primero.');
+    return;
+  }
+  roulettePlayers = attending;
   roulettePool = roulettePlayers.map((p) => p.id);
   rouletteRotation = 0;
   rouletteSpinning = false;
@@ -1864,7 +1872,7 @@ function openRoulette() {
   if (cv) { cv.style.transition = 'none'; cv.style.transform = 'rotate(0deg)'; }
   drawRouletteWheel();
   const res = $('#rouletteResult');
-  if (res) res.textContent = 'Toca Girar para elegir jugador al azar.';
+  if (res) res.textContent = `Hoy asisten ${attending.length}. Toca Girar para elegir jugador al azar.`;
   openModal('rouletteModal');
 }
 function spinRoulette() {
