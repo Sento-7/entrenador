@@ -309,6 +309,37 @@ function handballBadWeatherSeed() {
   list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
   return list;
 }
+function handballRainSeed() {
+  const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
+  const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
+  const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', 'mal-tiempo', 'interior', 'lluvia', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
+  const list = [
+    D('h45', 'La diana de pases', 'Calentamiento', 10, 'Media', 'Balones, conos y petos', 'Precisión de pase derribando conos bajo techo por relevos', ['diana', 'precisión', 'relevos'],
+      ['Dos equipos en fila y una diana de conos al fondo del gimnasio o de la zona techada.', 'Por turnos, cada jugador avanza botando hasta la línea cercana y lanza el balón buscando derribar un cono-diana.', 'Si derriba, suma para su equipo, recoge el balón y lo pasa al siguiente de la fila; si falla, el cono se queda donde está.', 'Gana el equipo que derriba más conos en el tiempo dado; con lluvia fuera, todo el juego queda dentro.'],
+      [['cono', 92, 18], ['cono', 92, 34], ['cono', 92, 50], ['jugador', 16, 18, 1], ['jugador', 16, 34, 2], ['jugador', 16, 50, 3], ['rival', 30, 26, 1], ['rival', 30, 44, 2], ['balon', 24, 30]]),
+    D('h46', 'Cuadro de bote: posesión botando', 'Calentamiento', 10, 'Alta', 'Balones, conos y petos', 'Mantener la posesión botando en un cuadrado pequeño resistiendo a dos defensores', ['bote', 'posesión', 'rondo'],
+      ['Cuadrado de 8×8 m con conos: 4 atacantes con balón dentro y 2 defensores con peto.', 'Los atacantes se pasan y botan sin salir del cuadro; con el balón solo valen tres botes y tres pasos.', 'El defensor roba tocando el balón (sin empujar al jugador); si roba, cambia con quien perdió el balón.', 'Perfecto bajo techo: apenas hay desplazamientos y todo el trabajo es de manos, bote y desmarque corto.'],
+      [['cono', 22, 10], ['cono', 78, 10], ['cono', 22, 58], ['cono', 78, 58], ['jugador', 32, 22, 1], ['jugador', 68, 22, 2], ['jugador', 32, 46, 3], ['jugador', 68, 46, 4], ['rival', 48, 30, 1], ['rival', 54, 42, 2], ['balon', 40, 34]]),
+    D('h47', 'Porteros en cadena bajo techo', 'Calentamiento', 12, 'Media', 'Balones y una portería pequeña o conos', 'Calentar al portero en poco espacio con lanzamientos suaves y progresivos desde cerca', ['portero', 'tiro'],
+      ['Dos lanzadores a 5-6 m de una portería pequeña (o dos conos) lanzan suave al cuerpo del portero, que devuelve el balón a mano.', 'Subir la potencia y variar ángulos: arriba, abajo y esquinas, siempre empezando muy suave.', 'Cada 6 lanzamientos rota el lanzador y el portero cambia de lado si hay dos porterías.', 'Con pelotas blandas si el espacio es muy reducido o el techo está cerca.'],
+      [['rival', 96, 34, 'P'], ['jugador', 55, 18, 1], ['jugador', 55, 50, 2], ['balon', 62, 34], ['cono', 97, 28], ['cono', 97, 40]]),
+    D('h48', 'El tesoro de conos', 'Calentamiento', 10, 'Alta', 'Conos y balones', 'Relevo bajo techo llevando conos a tu base sin dejar de botar', ['relevo', 'juego'],
+      ['Dos bases en los extremos de la zona techada y un tesoro de conos en el centro.', 'Al aviso, un jugador de cada equipo sale botando, coge un cono del centro y vuelve botando a su base para entregarlo al siguiente.', 'Sin saltos ni empujones: el bote tiene que seguir vivo en todo el recorrido; si se escapa el balón, se vuelve a empezar desde la base.', 'Cuenta los conos de cada base al terminar el tiempo y cambian los relevistas.'],
+      [['cono', 50, 28], ['cono', 50, 34], ['cono', 50, 40], ['jugador', 12, 24, 1], ['jugador', 12, 44, 2], ['rival', 88, 24, 1], ['rival', 88, 44, 2], ['balon', 20, 34]]),
+    D('h49', 'Pase y cambio en corro', 'Calentamiento', 8, 'Baja', 'Balones y petos', 'Atención y pase rápido en corro cambiando de sitio al silbato, sin apenas espacio', ['corro', 'pase', 'atención'],
+      ['Círculo con un balón por grupo pequeño: pases a un toque cada vez más rápidos, siempre al compañero de al lado o al de enfrente.', 'Al silbato, todos cambian de sitio en dos pasos con el balón en la mano y el pase sigue sin parar.', 'Si el pase cae al suelo, el grupo cuenta un error y sale otro balón de reserva sin perseguirlo lejos.', 'Ideal para días de lluvia: todo ocurre en un corro y nadie se desplaza más de dos pasos.'],
+      [['jugador', 24, 14, 1], ['jugador', 50, 8, 2], ['jugador', 76, 14, 3], ['jugador', 82, 38, 4], ['jugador', 64, 56, 5], ['jugador', 36, 56, 6], ['jugador', 18, 38, 7], ['balon', 38, 24]]),
+    D('h50', 'Rotaciones sin balón bajo techo', 'Táctico', 15, 'Baja', 'Balones, petos y conos', 'Estudiar las rotaciones contra 6-0 y 5-1 caminando, perfectas para un día de lluvia sin poder correr', ['rotaciones', 'táctica', '6-0', '5-1'],
+      ['Conos marcan a los defensores (sin defensores vivos al principio): el equipo camina las rotaciones a velocidad de paseo.', 'Contra la 6-0: amenaza desde 9 m, el central fija a dos y el lateral contrario queda libre; caminar la secuencia hasta el tiro imaginario.', 'A la señal cambia la foto a 5-1: pivote a la espalda del avanzado y balón de lateral a lateral sin pasar siempre por el central.', 'Al final, hacerlo con defensores vivos pero a trote suave y sin contacto, solo para comprobar que la rotación sale.'],
+      [['jugador', 30, 12, 1], ['jugador', 44, 30, 2], ['jugador', 30, 56, 3], ['jugador', 56, 42, 4], ['jugador', 54, 34, 'P'], ['rival', 72, 14, 1], ['rival', 80, 34, 2], ['rival', 72, 54, 3], ['balon', 34, 24]]),
+  ];
+  const meta = {
+    h50: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Central', 'Pivote', 'Lateral'], defRoles: ['avanzado', 'dos', 'ultimo'] },
+  };
+  list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
+  return list;
+}
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
   const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
@@ -641,6 +672,12 @@ function migrateState(st) {
     const haveB = new Set((st.drills || []).map((d) => d.id));
     handballBadWeatherSeed().forEach((g) => { if (!haveB.has(g.id)) st.drills.push(g); });
     st.meta.badWeatherAdded = true;
+  }
+  if (!st.meta.rain2Added) {
+    const haveR = new Set((st.drills || []).map((d) => d.id));
+    handballRainSeed().forEach((g) => { if (!haveR.has(g.id)) st.drills.push(g); });
+    (st.drills || []).forEach((d) => { if (['h40', 'h41', 'h42', 'h43', 'h44'].includes(d.id) && Array.isArray(d.tags) && !d.tags.includes('lluvia')) d.tags.push('lluvia'); });
+    st.meta.rain2Added = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
   if (st.meta.onboarded === undefined) st.meta.onboarded = true;
@@ -1403,7 +1440,8 @@ function filteredDrills() {
   const terms = materialFilter.toLowerCase().split(',').map((t) => t.trim()).filter(Boolean);
   return state.drills.filter((d) => {
     if (drillCatFilter === '★ Favoritos' && !d.fav) return false;
-    if (drillCatFilter !== 'Todos' && drillCatFilter !== '★ Favoritos' && d.cat !== drillCatFilter) return false;
+    if (drillCatFilter === '🌧️ Mal tiempo' && !(d.tags || []).includes('mal-tiempo')) return false;
+    if (drillCatFilter !== 'Todos' && drillCatFilter !== '★ Favoritos' && drillCatFilter !== '🌧️ Mal tiempo' && d.cat !== drillCatFilter) return false;
     if (posFilter !== 'Todos' && !(d.positions || []).includes(posFilter)) return false;
     if (defFilter !== 'Todos' && !(d.defRoles || []).includes(defFilter)) return false;
     if (terms.length && !terms.every((t) => (d.equipment || '').toLowerCase().includes(t))) return false;
@@ -1412,7 +1450,7 @@ function filteredDrills() {
   });
 }
 function renderDrills() {
-  const chips = ['Todos', '★ Favoritos', ...CATS];
+  const chips = ['Todos', '★ Favoritos', '🌧️ Mal tiempo', ...CATS];
   $('#catChips').innerHTML = chips.map((c) =>
     `<button class="chip ${drillCatFilter === c ? 'on' : ''}" data-action="cat-chip" data-cat="${esc(c)}" aria-pressed="${drillCatFilter === c}">${esc(c)}</button>`).join('');
   $('#posChips').innerHTML = '<span class="muted" style="align-self:center;font-weight:800;font-size:13px">Puesto:</span>' +
@@ -2250,7 +2288,7 @@ function openDrillForm(drill) {
   $('#drillModalTitle').textContent = drill ? 'Editar ejercicio' : 'Nuevo ejercicio';
   $('#drillId').value = drill ? drill.id : '';
   $('#drillName').value = drill ? drill.name : '';
-  $('#drillCat').value = drill ? drill.cat : (drillCatFilter !== 'Todos' ? drillCatFilter : 'Calentamiento');
+  $('#drillCat').value = drill ? drill.cat : (CATS.includes(drillCatFilter) ? drillCatFilter : 'Calentamiento');
   $('#drillDuration').value = drill ? drill.duration : 10;
   $('#drillIntensity').value = drill ? drill.intensity : 'Media';
   $('#drillEquipment').value = drill ? (drill.equipment || '') : '';
@@ -2386,7 +2424,7 @@ function renderPicker(mode) {
   }
   $('#pickerTitle').textContent = 'Añadir a la sesión';
   const pq = pqTop;
-  const inPickedCat = (d) => pickerCatFilter === 'Todos' || d.cat === pickerCatFilter;
+  const inPickedCat = (d) => pickerCatFilter === 'Todos' || (pickerCatFilter === '🌧️ Mal tiempo' ? (d.tags || []).includes('mal-tiempo') : d.cat === pickerCatFilter);
   const itemBtn = (d, withEquipment) => `<button class="picker-item" data-action="picker-add" data-id="${d.id}"><span class="info"><b>${esc(d.name)}</b><span>${esc(d.duration)} min · ${esc(d.intensity)}${withEquipment && d.equipment ? ' · ' + esc(d.equipment) : (d.objective ? ' · ' + esc(d.objective) : '')}</span></span><span class="plus-badge">+</span></button>`;
   if (pq) {
     const hits = state.drills.filter((d) => inPickedCat(d) && normEs([d.name, d.objective, d.equipment, d.cat, (d.tags || []).join(' ')].join(' ')).includes(pq));
@@ -2397,8 +2435,8 @@ function renderPicker(mode) {
       : `<p class="muted">Sin resultados para «${esc(pq)}»${pickerCatFilter !== 'Todos' ? ' en ' + esc(pickerCatFilter) : ''}. Prueba con otra palabra o pulsa «Todos».</p><button class="btn-ghost" data-action="picker-search-clear">Limpiar búsqueda</button>`;
     return;
   }
-  const browseHtml = CATS.filter((cat) => pickerCatFilter === 'Todos' || cat === pickerCatFilter).map((cat) => {
-    const inCat = state.drills.filter((d) => d.cat === cat);
+  const browseHtml = (pickerCatFilter === '🌧️ Mal tiempo' ? CATS : CATS.filter((cat) => pickerCatFilter === 'Todos' || cat === pickerCatFilter)).map((cat) => {
+    const inCat = state.drills.filter((d) => d.cat === cat && inPickedCat(d));
     if (!inCat.length) return '';
     return `<div class="cat-label" data-cat="${esc(cat)}">${ballIcon(CAT_COLORS[cat])}${esc(cat)} <span class="count">${inCat.length}</span></div>` +
       inCat.map((d) => itemBtn(d, false)).join('');

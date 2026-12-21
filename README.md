@@ -126,6 +126,11 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 - **📷 Foto de la ficha (partidos)**: botón en la sesión del partido para fotografiar la hoja de estadísticas en papel. La foto se comprime y queda guardada en ese partido (con reintentos a menor tamaño si el teléfono va justo de espacio; la migración descarta fotos corruptas o gigantes). Al abrir el registro posterior, la foto se ve arriba (toca para ampliarla, con botón para quitarla) y, si el navegador permite leer texto de fotos (`TextDetector`, p. ej. Chrome en Android), la app rellena los números que reconoce por jugador **para revisarlos antes de guardar** — nunca guarda nada automáticamente. Si el navegador no puede leer fotos, la foto queda como guía para transcribir a mano.
 - **📷 Foto del entreno**: en un día sin sesión, «Crear desde foto del entreno» fotografía la hoja del entreno; si hay lectura automática, crea la sesión con los ejercicios reconocidos de tu biblioteca (en el orden de la hoja y con los minutos escritos en ella, título desde la primera línea) y la foto queda visible en la sesión como guía. En una sesión existente, la foto se guarda como guía sin tocar sus ejercicios. Las copias de sesión no heredan fotos.
 
+## Novedades (v55) — Todo lo de lluvia: más juegos de mal tiempo a un toque
+
+- Seis juegos más para días de lluvia/viento (h45–h50, migración `rain2Added`): *La diana de pases*, *Cuadro de bote: posesión botando*, *Porteros en cadena bajo techo*, *El tesoro de conos*, *Pase y cambio en corro* y *Rotaciones sin balón bajo techo*. Todos llevan las etiquetas `mal-tiempo`, `interior` y `lluvia` (los cinco de la v53 reciben también `lluvia`), pensados para gimnasio o zona techada y espacios pequeños.
+- Nuevo chip **«🌧️ Mal tiempo»** en la biblioteca de Ejercicios y en el buscador del selector «Añadir a la sesión»: filtra los 11 juegos de lluvia de un toque; buscar «lluvia» o «mal-tiempo» también los encuentra.
+
 ## Novedades (v54) — La ruleta, solo con los que asisten ese día
 
 - La ruleta gira únicamente entre los jugadores **marcados VINO o TARDE en la sesión del día seleccionado** (quedan fuera AVISO, falta y sin marcar). Si hay menos de dos, no abre y recuerda pasar lista primero.
