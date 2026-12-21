@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=52">
+  <link rel="stylesheet" href="styles.css?v=53">
 </head>
 <body>
   <div class="phone">
@@ -422,6 +422,22 @@
     </div>
   </div>
 
+  <!-- MODAL: RULETA DE JUGADOR -->
+  <div class="modal-backdrop" id="rouletteModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rouletteTitle" style="text-align:center">
+      <div class="modal-head">
+        <h3 id="rouletteTitle">🎡 Ruleta de jugador</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="rouletteModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small" style="margin-bottom:8px">Para elegir al azar: quién demuestra el ejercicio, quién empieza, quién reparte el material…</p>
+      <div class="roulette-pointer" aria-hidden="true"></div>
+      <canvas id="rouletteCanvas" width="560" height="560" style="width:min(320px,84vw);height:auto;max-width:100%" aria-label="Ruleta de jugadores"></canvas>
+      <p id="rouletteResult" style="font-weight:800;margin:12px 0" role="status">Toca Girar para elegir jugador al azar.</p>
+      <label class="set-row" style="justify-content:center;margin-bottom:12px"><input type="checkbox" id="rouletteFair" checked><span><b>Sin repetir</b><small>El ganador sale de la ruleta hasta que hayan salido todos</small></span></label>
+      <button class="btn-primary wide" data-action="roulette-spin">🎡 Girar</button>
+    </div>
+  </div>
+
   <!-- MODAL: AJUSTES -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -485,7 +501,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=52"></script>
+  <script src="app.js?v=53"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -501,7 +517,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=52' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=53' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

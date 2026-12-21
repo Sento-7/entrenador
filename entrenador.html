@@ -375,6 +375,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 .att-today.t-absent{background:var(--absent-bg);color:var(--absent)}
 .att-today.t-aviso{background:var(--blue-light);color:var(--blue-dark)}
 .att-btn.on-aviso{background:var(--blue-light);border-color:var(--blue);color:var(--blue-dark)}
+.roulette-pointer{width:0;height:0;margin:2px auto -14px;position:relative;z-index:2;border-left:14px solid transparent;border-right:14px solid transparent;border-top:20px solid var(--accent);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .att-today.t-pending{background:#eef2f7;color:var(--muted);border:1px dashed var(--line)}
 .plus-badge{
   width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;flex:none;
@@ -1413,6 +1414,22 @@ html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark
     </div>
   </div>
 
+  <!-- MODAL: RULETA DE JUGADOR -->
+  <div class="modal-backdrop" id="rouletteModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rouletteTitle" style="text-align:center">
+      <div class="modal-head">
+        <h3 id="rouletteTitle">🎡 Ruleta de jugador</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="rouletteModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small" style="margin-bottom:8px">Para elegir al azar: quién demuestra el ejercicio, quién empieza, quién reparte el material…</p>
+      <div class="roulette-pointer" aria-hidden="true"></div>
+      <canvas id="rouletteCanvas" width="560" height="560" style="width:min(320px,84vw);height:auto;max-width:100%" aria-label="Ruleta de jugadores"></canvas>
+      <p id="rouletteResult" style="font-weight:800;margin:12px 0" role="status">Toca Girar para elegir jugador al azar.</p>
+      <label class="set-row" style="justify-content:center;margin-bottom:12px"><input type="checkbox" id="rouletteFair" checked><span><b>Sin repetir</b><small>El ganador sale de la ruleta hasta que hayan salido todos</small></span></label>
+      <button class="btn-primary wide" data-action="roulette-spin">🎡 Girar</button>
+    </div>
+  </div>
+
   <!-- MODAL: AJUSTES -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1760,6 +1777,34 @@ function handballTactica2Seed() {
   list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
   return list;
 }
+function handballBadWeatherSeed() {
+  const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
+  const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
+  const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', 'mal-tiempo', 'interior', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
+  const list = [
+    D('h40', 'El corro de pases', 'Calentamiento', 8, 'Media', 'Balones y petos', 'Calentamiento bajo techo con pases rápidos y atención en un corro pequeño', ['juego', 'pase', 'rondo'],
+      ['Círculo con un jugador al centro (con peto) y el resto fuera pasándose el balón a un toque, sin parar de moverse.', 'Hay que pasar de un lado al otro sin que el del medio intercepte; si toca el balón, cambia con quien perdió el pase.', 'Solo vale un toque y dos pasos con el balón: todo pasa rápido y en muy poco espacio, ideal bajo techo.', 'Añadir que tras recibir hay que mirar al otro lado antes de pasar.'],
+      [['jugador', 24, 14, 1], ['jugador', 50, 8, 2], ['jugador', 76, 14, 3], ['jugador', 82, 38, 4], ['jugador', 64, 56, 5], ['jugador', 36, 56, 6], ['rival', 50, 34, 1], ['balon', 38, 24]]),
+    D('h41', 'Globos en equipo', 'Calentamiento', 10, 'Baja', 'Globos o pelotas blandas', 'Golpear y pasar en grupo manteniendo los globos en el aire sin correr', ['juego', 'globos', 'coordinación'],
+      ['Dos equipos separados por una línea (o una red imaginaria) y un globo o pelota blanda por equipo.', 'Hay que mantener el globo en el aire pasándolo de compañero en compañero con dos manos; cada pase vale y el equipo cuenta su racha.', 'Si el globo cae al suelo, la racha vuelve a cero: objetivo común, sin persecuciones ni choques.', 'Para subir la dificultad: máximo dos toques por jugador y sin que el mismo pase dos veces seguidas.'],
+      [['jugador', 24, 16, 1], ['jugador', 28, 52, 2], ['jugador', 50, 34, 3], ['rival', 72, 16, 1], ['rival', 76, 52, 2], ['balon', 50, 20], ['balon', 62, 44]]),
+    D('h42', 'El espejo con balón', 'Calentamiento', 8, 'Baja', 'Balones', 'Movilidad, coordinación y bote propio frente a frente en muy poco espacio', ['espejo', 'movilidad', 'bote'],
+      ['Parejas frente a frente a un palmo de distancia: uno es el líder y mueve balón y cuerpo (bote bajo, bote alto, pase por la espalda, movilidad de hombros).', 'El compañero-espejo copia cada gesto a la vez, mirando el balón del líder.', 'Sin desplazarse del sitio: todo el calentamiento de manos, pies y tronco en una baldosa por persona.', 'Cambiar de líder cada minuto y terminar con 20 segundos de bote rápido con ambas manos.'],
+      [['jugador', 38, 34, 1], ['rival', 62, 34, 1], ['jugador', 38, 14, 2], ['rival', 62, 14, 2], ['balon', 36, 30]]),
+    D('h43', 'Circuito bajo techo', 'Físico', 15, 'Media', 'Balones, conos y colchonetas si hay', 'Entrenamiento completo bajo techo en estaciones cortas y sin salir del gimnasio', ['circuito', 'estaciones'],
+      ['Montar 4 estaciones en las esquinas: pases contra la pared, slalom de bote entre conos, movilidad en el suelo (colchoneta) y tiro suave a una diana o portería pequeña.', '45 segundos por estación y descanso caminando al cambiar; dos vueltas completas.', 'Todo con balón o peso corporal: nada de carreras largas ni material que se moje.', 'La última estación manda parar antes de tiempo si el suelo está resbaladizo en las entradas.'],
+      [['cono', 12, 12], ['cono', 30, 12], ['cono', 48, 12], ['jugador', 20, 34, 1], ['jugador', 50, 50, 2], ['jugador', 80, 24, 3], ['balon', 26, 30]]),
+    D('h44', 'Mini-partido bajo techo', 'Táctico', 15, 'Alta', 'Balones, petos y porterías pequeñas o conos', 'Partidillo reducido y seguro cuando llueve o hace viento: sin contacto y con pase obligatorio antes de tirar', ['partidillo', 'mini'],
+      ['Marcar dos porterías pequeñas con conos en una pista cubierta o zona techada de 3x3 o 4x4.', 'Regla de oro: hay que dar al menos un pase antes de tirar y nada de contacto ni robos directos; se defiende cortando líneas de pase.', 'Goles cortos y rápidos: a los 3 minutos cambian los equipos o un jugador rota a árbitro-contador de pases.', 'Si aparece viento fuerte o lluvia lateral, ni se sale: todo el partido queda bajo techo.'],
+      [['jugador', 30, 16, 1], ['jugador', 44, 30, 2], ['jugador', 58, 16, 3], ['rival', 62, 52, 1], ['rival', 48, 44, 2], ['rival', 72, 40, 3], ['cono', 8, 29], ['cono', 8, 39], ['cono', 92, 29], ['cono', 92, 39], ['balon', 50, 34]]),
+  ];
+  const meta = {
+    h44: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: [], defRoles: [] },
+  };
+  list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
+  return list;
+}
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
   const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
@@ -2087,6 +2132,11 @@ function migrateState(st) {
     const haveT2 = new Set((st.drills || []).map((d) => d.id));
     handballTactica2Seed().forEach((g) => { if (!haveT2.has(g.id)) st.drills.push(g); });
     st.meta.tactica2Added = true;
+  }
+  if (!st.meta.badWeatherAdded) {
+    const haveB = new Set((st.drills || []).map((d) => d.id));
+    handballBadWeatherSeed().forEach((g) => { if (!haveB.has(g.id)) st.drills.push(g); });
+    st.meta.badWeatherAdded = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
   if (st.meta.onboarded === undefined) st.meta.onboarded = true;
@@ -3249,6 +3299,100 @@ function onBoardUp() {
   if (boardState) renderBoard();
 }
 
+/* ---------------- Ruleta de jugador ---------------- */
+let roulettePlayers = [], roulettePool = [], rouletteRotation = 0, rouletteSpinning = false;
+function rouletteFinalRotation(current, idx, n) {
+  const seg = Math.PI * 2 / n;
+  const TAU = Math.PI * 2;
+  const cur = ((current % TAU) + TAU) % TAU;
+  const target = (((-Math.PI / 2) - (idx * seg + seg / 2)) % TAU + TAU) % TAU;
+  const delta = ((target - cur) % TAU + TAU) % TAU;
+  return current + TAU * 5 + delta;
+}
+function drawRouletteWheel() {
+  const cv = $('#rouletteCanvas');
+  if (!cv || !roulettePlayers.length) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, cx = W / 2, cy = W / 2, R = W / 2 - 8;
+  const cols = ['#1d6fb8', '#ff8a3d', '#123e6e', '#f4a259', '#2f80ed', '#e76f51'];
+  const n = roulettePlayers.length, seg = Math.PI * 2 / n;
+  ctx.clearRect(0, 0, W, W);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  roulettePlayers.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, i * seg, (i + 1) * seg);
+    ctx.closePath();
+    ctx.fillStyle = cols[i % cols.length];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    const faded = roulettePool.length && !roulettePool.includes(p.id);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(i * seg + seg / 2);
+    ctx.globalAlpha = faded ? 0.35 : 1;
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 ' + Math.max(15, Math.min(30, Math.floor(seg * R * 0.5))) + 'px system-ui, sans-serif';
+    ctx.fillText((p.name.split(/\s+/)[0] || p.name).slice(0, 14), R * 0.62, 0);
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = '#123e6e';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.font = '38px system-ui';
+  ctx.fillText('🎡', cx, cy + 2);
+}
+function openRoulette() {
+  roulettePlayers = teamPlayers();
+  if (roulettePlayers.length < 2) { toast('Hace falta al menos 2 jugadores para la ruleta'); return; }
+  roulettePool = roulettePlayers.map((p) => p.id);
+  rouletteRotation = 0;
+  rouletteSpinning = false;
+  const cv = $('#rouletteCanvas');
+  if (cv) { cv.style.transition = 'none'; cv.style.transform = 'rotate(0deg)'; }
+  drawRouletteWheel();
+  const res = $('#rouletteResult');
+  if (res) res.textContent = 'Toca Girar para elegir jugador al azar.';
+  openModal('rouletteModal');
+}
+function spinRoulette() {
+  if (rouletteSpinning || !roulettePlayers.length) return;
+  const fair = !!($('#rouletteFair') || {}).checked;
+  let pool = roulettePlayers.filter((p) => roulettePool.includes(p.id));
+  if (!pool.length) { roulettePool = roulettePlayers.map((p) => p.id); pool = roulettePlayers; }
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+  const idx = roulettePlayers.indexOf(winner);
+  rouletteRotation = rouletteFinalRotation(rouletteRotation, idx, roulettePlayers.length);
+  rouletteSpinning = true;
+  const res = $('#rouletteResult');
+  if (res) res.textContent = 'Girando…';
+  const cv = $('#rouletteCanvas');
+  if (cv) {
+    cv.style.transition = 'transform 4.2s cubic-bezier(.12,.8,.08,1)';
+    cv.style.transform = 'rotate(' + rouletteRotation + 'rad)';
+  }
+  setTimeout(() => {
+    rouletteSpinning = false;
+    if (fair) {
+      roulettePool = roulettePool.filter((id) => id !== winner.id);
+      if (!roulettePool.length) roulettePool = roulettePlayers.map((p) => p.id);
+      drawRouletteWheel();
+      if (cv) cv.style.transform = 'rotate(' + rouletteRotation + 'rad)';
+    }
+    if (res) res.innerHTML = '🎉 Le ha tocado a <b>' + esc(winner.name) + '</b>' + (fair ? ' · quedan ' + roulettePool.length + ' en la ruleta' : '');
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+    liveBeep();
+  }, 4400);
+}
+
 /* ---------------- Equipo y asistencia ---------------- */
 function renderTeam() {
   const box = $('#teamBox');
@@ -3303,6 +3447,7 @@ function renderTeam() {
   const rosterHtml = `<div class="card" id="rosterCard">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <h3>Plantilla <span class="muted" style="font-weight:700">(${sortedPlayers.length})</span></h3>
+      <button class="btn-ghost btn-small" data-action="open-roulette">🎡 Ruleta</button>
       <button class="btn-ghost btn-small" data-action="paste-players">Pegar lista</button>
       <button class="btn-primary" data-action="new-player">+ Jugador</button>
     </div>
@@ -4853,6 +4998,8 @@ function handleAction(action, el) {
       else state.attendance[s.id][pid] = val;
       save(); renderAll(); break;
     }
+    case 'open-roulette': openRoulette(); break;
+    case 'roulette-spin': spinRoulette(); break;
     case 'attendance-all': {
       if (!s) break;
       if (!state.attendance[s.id]) state.attendance[s.id] = {};
@@ -6066,7 +6213,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=52' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=53' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
