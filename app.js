@@ -594,6 +594,8 @@ function migrateState(st) {
     if (s.photoFicha === undefined) s.photoFicha = null;
     if (s.photoFicha && (s.photoFicha.length > 900000 || !/^data:image\/(png|jpe?g|webp);base64,/i.test(s.photoFicha))) s.photoFicha = null;
     if (s.photoFichaAt === undefined) s.photoFichaAt = null;
+    if (s.end === undefined) s.end = '';
+    if (s.end && !/^\d{2}:\d{2}$/.test(s.end)) s.end = '';
     if (s.photoPlan === undefined) s.photoPlan = null;
     if (s.photoPlan && (s.photoPlan.length > 900000 || !/^data:image\/(png|jpe?g|webp);base64,/i.test(s.photoPlan))) s.photoPlan = null;
     if (s.photoPlanAt === undefined) s.photoPlanAt = null;
@@ -1035,9 +1037,9 @@ function renderSessions() {
       <span class="status-pill ${esc(s.status)}">${STATUS_LABEL[s.status] || s.status}</span>
     </div>
     <div class="session-meta">
-      <span class="meta-chip">Empieza <strong>${esc(s.start || '18:00')}</strong></span>
+      ${s.end ? `<span class="meta-chip">🕐 <strong>${esc(s.start || '18:00')}–${esc(s.end)}</strong></span>` : `<span class="meta-chip">Empieza <strong>${esc(s.start || '18:00')}</strong></span>`}
       <span class="meta-chip"><strong>${total}</strong> min en total</span>
-      <span class="meta-chip">Termina <strong>${minsToTime(startMins + total)}</strong></span>
+      ${s.end ? '' : `<span class="meta-chip">Termina <strong>${minsToTime(startMins + total)}</strong></span>`}
       <span class="meta-chip"><strong>${s.items.length}</strong> ejercicios</span>
       ${s.kind === 'partido' && s.match ? `<span class="meta-chip">🤾 Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
       ${currentTeam().level ? `<span class="meta-chip">Nivel <strong>${esc((LEVELS.find((l) => l.id === currentTeam().level) || {}).name || '')}</strong></span>` : ''}
@@ -1205,7 +1207,7 @@ function renderHome() {
     <div class="card home-hero" style="margin-bottom:14px">
       <div class="home-greet">${greet} 👋</div>
       <p class="muted small" style="color:#dceBFF;margin:5px 0 0">${esc(t.name)}${lvl ? ' · Nivel ' + esc(lvl) : ''} · ${esc(fmtLong(currentDate))}</p>
-      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')} · ${s.items.length} ejercicios · ${sessionTotal(s)} min${attTotal ? ` · 👥 ${attPresent}/${attTotal}` : ''}${wk.total ? ` · Semana ${wk.total} min` : ''}</span></div>
+      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')}${s.end ? '–' + esc(s.end) : ''} · ${s.items.length} ejercicios · ${sessionTotal(s)} min${attTotal ? ` · 👥 ${attPresent}/${attTotal}` : ''}${wk.total ? ` · Semana ${wk.total} min` : ''}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           ${state.settings.liveTimer && s.items.length ? '<button class="btn-primary btn-small" data-action="start-live">▶ Entrenar ahora</button>' : ''}
           <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="sesiones">Ver sesión</button>
@@ -2222,7 +2224,7 @@ let lastFocusedEl = null;
 const FORM_FIELDS = {
   drillModal: ['drillName', 'drillCat', 'drillDuration', 'drillIntensity', 'drillEquipment', 'drillObjective', 'drillTags', 'drillPositions', 'drillDefRoles', 'drillLevels', 'drillVideo', 'drillSteps'],
   playerModal: ['playerName', 'playerNumber', 'playerPosition', 'playerNotes', 'playerReturn', 'playerDominant', 'playerBirth'],
-  sessionModal: ['sessionTitle', 'sessionStart', 'sessionWhen', 'sessionKind', 'sessionRival', 'sessionResult', 'sessionNotes'],
+  sessionModal: ['sessionTitle', 'sessionStart', 'sessionEnd', 'sessionWhen', 'sessionKind', 'sessionRival', 'sessionResult', 'sessionNotes'],
 };
 let formSnapshots = {};
 function drillBoardSig() {
@@ -2345,6 +2347,7 @@ function openSessionForm(session) {
   $('#sessionId').value = session ? session.id : '';
   $('#sessionTitle').value = session ? session.title : '';
   $('#sessionStart').value = session ? (session.start || '18:00') : '18:00';
+  $('#sessionEnd').value = session ? (session.end || '') : '';
   $('#sessionWhen').value = session ? session.date : currentDate;
   $('#sessionNotes').value = session ? (session.notes || '') : '';
   $('#sessionKind').value = (session && session.kind) || 'entreno';
@@ -2363,7 +2366,7 @@ function toggleMatchFields() {
 function ensureSessionForCurrentDate() {
   let s = sessionByDate(currentDate);
   if (!s) {
-    s = { id: uid('s'), date: currentDate, teamId: currentTeam().id, title: 'Entrenamiento', start: '18:00', status: 'borrador', notes: '', items: [] };
+    s = { id: uid('s'), date: currentDate, teamId: currentTeam().id, title: 'Entrenamiento', start: '18:00', end: '', status: 'borrador', notes: '', items: [] };
     state.sessions.push(s);
   }
   return s;
@@ -3315,7 +3318,7 @@ function buildPrintSheet(s) {
   }
   $('#printSheet').innerHTML =
     `${currentTeam().logo ? `<img src="${esc(currentTeam().logo)}" style="height:46px;vertical-align:middle;margin-right:10px" alt="">` : ''}<h1 style="display:inline">${esc(s.title)}</h1>` +
-    `<p><b>Equipo:</b> ${esc(currentTeam().name)} · <b>Fecha:</b> ${esc(fmtLong(s.date))} · <b>Hora:</b> ${esc(s.start || '')} – ${minsToTime(start + total)} · <b>Duración:</b> ${total} min` +
+    `<p><b>Equipo:</b> ${esc(currentTeam().name)} · <b>Fecha:</b> ${esc(fmtLong(s.date))} · <b>Hora:</b> ${esc(s.start || '')} – ${s.end ? esc(s.end) : minsToTime(start + total)} · <b>Duración:</b> ${total} min` +
     (s.kind === 'partido' && s.match ? ` · <b>Partido contra:</b> ${esc(s.match.rival || '—')}${s.match.result ? ' · <b>Resultado:</b> ' + esc(s.match.result) : ''}` : '') + `</p>` +
     `<h2>Plan de la sesión</h2><table><thead><tr><th>Hora</th><th>Ejercicio</th><th>Duración</th><th>Tipo</th><th>Nota</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Sin ejercicios</td></tr>'}</tbody></table>` +
     (s.notes ? `<h2>Notas</h2><p>${esc(s.notes)}</p>` : '') +
@@ -4624,6 +4627,8 @@ $('#sessionForm').addEventListener('submit', (e) => {
   const title = $('#sessionTitle').value.trim();
   if (!title) { toast('La sesión necesita un título'); $('#sessionTitle').focus(); return; }
   const start = $('#sessionStart').value || '18:00';
+  const end = ($('#sessionEnd').value || '').trim();
+  if (end && end <= start) { toast('La hora de fin tiene que ser después de la de inicio'); $('#sessionEnd').focus(); return; }
   const notes = $('#sessionNotes').value;
   const sessDate = $('#sessionWhen').value || currentDate;
   if (!validDateStr(sessDate)) { toast('Fecha no válida'); return; }
@@ -4637,7 +4642,7 @@ $('#sessionForm').addEventListener('submit', (e) => {
     if (s.kind === 'partido' && kind !== 'partido' && s.match && ((s.match.called || []).length || (s.match.stats && (s.match.stats.shots || []).length))) {
       if (!confirm('Al cambiar a entrenamiento se perderán la convocatoria y las estadísticas del partido. ¿Continuar?')) return;
     }
-    s.title = title; s.start = start; s.notes = notes; s.date = sessDate;
+    s.title = title; s.start = start; s.end = end; s.notes = notes; s.date = sessDate;
     s.kind = kind;
     s.match = s.kind === 'partido'
       ? { ...(s.match || {}), rival: $('#sessionRival').value.trim(), result: $('#sessionResult').value.trim(), called: (s.match && s.match.called) || [] }
@@ -4650,7 +4655,7 @@ $('#sessionForm').addEventListener('submit', (e) => {
     toast('Sesión actualizada');
   } else {
     if (sessionByDate(sessDate)) { toast('Ya hay una sesión ese día'); return; }
-    state.sessions.push({ id: uid('s'), date: sessDate, teamId: currentTeam().id, title, start, notes, status: 'borrador', items: [],
+    state.sessions.push({ id: uid('s'), date: sessDate, teamId: currentTeam().id, title, start, end, notes, status: 'borrador', items: [],
       kind,
       match: kind === 'partido' ? { rival: $('#sessionRival').value.trim(), result: $('#sessionResult').value.trim(), called: [], stats: { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {}, totals: {}, gk: {}, assistTotals: {}, steals: {} } } : null });
     currentDate = sessDate;

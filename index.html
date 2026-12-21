@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=55">
+  <link rel="stylesheet" href="styles.css?v=56">
 </head>
 <body>
   <div class="phone">
@@ -226,8 +226,9 @@
         <label>Título<input id="sessionTitle" required maxlength="80" placeholder="Ej.: Posesión y presión"></label>
         <div class="form-row">
           <label>Hora de inicio<input id="sessionStart" type="time" value="18:00" required></label>
-          <label>Fecha<input id="sessionWhen" type="date"></label>
+          <label>Hora de fin (opcional)<input id="sessionEnd" type="time"></label>
         </div>
+        <label>Fecha<input id="sessionWhen" type="date"></label>
         <label>Tipo de sesión
           <select id="sessionKind">
             <option value="entreno">Entrenamiento</option>
@@ -502,7 +503,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=55"></script>
+  <script src="app.js?v=56"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -518,7 +519,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=55' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=56' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
