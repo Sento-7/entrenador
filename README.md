@@ -126,6 +126,14 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 - **📷 Foto de la ficha (partidos)**: botón en la sesión del partido para fotografiar la hoja de estadísticas en papel. La foto se comprime y queda guardada en ese partido (con reintentos a menor tamaño si el teléfono va justo de espacio; la migración descarta fotos corruptas o gigantes). Al abrir el registro posterior, la foto se ve arriba (toca para ampliarla, con botón para quitarla) y, si el navegador permite leer texto de fotos (`TextDetector`, p. ej. Chrome en Android), la app rellena los números que reconoce por jugador **para revisarlos antes de guardar** — nunca guarda nada automáticamente. Si el navegador no puede leer fotos, la foto queda como guía para transcribir a mano.
 - **📷 Foto del entreno**: en un día sin sesión, «Crear desde foto del entreno» fotografía la hoja del entreno; si hay lectura automática, crea la sesión con los ejercicios reconocidos de tu biblioteca (en el orden de la hoja y con los minutos escritos en ella, título desde la primera línea) y la foto queda visible en la sesión como guía. En una sesión existente, la foto se guarda como guía sin tocar sus ejercicios. Las copias de sesión no heredan fotos.
 
+## Novedades (v60) — Archivar jugadores y detalles de agenda
+
+- **📦 Archivar jugador** (casilla en su ficha): deja de aparecer en la lista de asistencia, la convocatoria y la ruleta, sin borrar su historial. En *Plantilla* se ocultan por defecto y hay botón «Mostrar archivados (n)» para verlos y restaurarlos desmarcando la casilla al editarlos.
+- **Inicio con lo siguiente**: si hoy no hay sesión, la tarjeta muestra el **próximo entrenamiento** (título, día y horario) cuando existe en los próximos días.
+- **Hoy es festivo** en pendientes (de tu lista de festivos), para decidir entrenar o no.
+- La **demo de cada ejercicio es tocable**: un toque abre su esquema en la pizarra para editarlo.
+- El calendario mensual gana botón **Hoy** para volver al mes actual de un toque.
+
 ## Novedades (v59) — Buscador global, orden en la biblioteca y detalles de horario
 
 - **🔍 Buscador global** (lupa en la cabecera): busca a la vez en **ejercicios, jugadores y sesiones** de tu equipo, con resultados agrupados; un toque lleva al ejercicio (abierto, con su demo), a la plantilla o a la sesión.

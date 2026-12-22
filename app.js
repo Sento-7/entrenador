@@ -81,6 +81,7 @@ let materialFilter = '';
 let posFilter = 'Todos';
 let pickerCatFilter = 'Todos';
 let drillSort = 'relevancia';
+let showArchivedPlayers = false;
 let defFilter = 'Todos';
 let importMode = 'full';
 let expandedDrill = null;
@@ -630,7 +631,7 @@ function migrateState(st) {
   });
   st.fixtures = Array.isArray(st.fixtures) ? st.fixtures : [];
   st.fixtures.forEach((f) => { if (!f.time) f.time = ''; if (!f.place) f.place = ''; if (!f.scout) f.scout = ''; });
-  (st.players || []).forEach((p) => { if (p.dominant === undefined) p.dominant = ''; if (p.birth === undefined) p.birth = ''; });
+  (st.players || []).forEach((p) => { if (p.dominant === undefined) p.dominant = ''; if (p.birth === undefined) p.birth = ''; if (p.archived === undefined) p.archived = false; });
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
   st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false, holidays: [], annualCfg: null }, st.settings || {});
   if (!Array.isArray(st.settings.holidays)) st.settings.holidays = [];
@@ -791,8 +792,8 @@ function getAttendance(sessionId) { return state.attendance[sessionId] || {}; }
 function markedCount(sessionId) { return Object.keys(getAttendance(sessionId)).length; }
 function sessionPlayers(s) {
   if (s && s.kind === 'partido' && s.match && Array.isArray(s.match.called) && s.match.called.length)
-    return s.match.called.map(playerById).filter(Boolean);
-  return teamPlayers();
+    return s.match.called.map(playerById).filter((p) => p && !p.archived);
+  return teamPlayers().filter((p) => !p.archived);
 }
 function weekLoad(teamId, refISO) {
   const ref = refISO || todayISO();
@@ -919,6 +920,7 @@ function getDues() {
     if (tpCount && missing > 0)
       dues.push({ icon: '✓', text: `Asistencia de hoy sin completar: faltan ${missing} de ${tpCount} jugadores.`, tab: 'equipo' });
   }
+  if ((state.settings.holidays || []).includes(today)) dues.push({ icon: '🎉', text: 'Hoy es festivo. ¿Entrenáis igual? Revísalo en el calendario.', tab: 'sesiones' });
   const nextFx = (state.fixtures || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (nextFx && nextFx.date <= addDaysISO(today, 7))
     dues.push({ icon: '🤾', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}${nextFx.time ? ' a las ' + nextFx.time : ''}.`, tab: 'equipo' });
@@ -1203,6 +1205,7 @@ function renderHome() {
   const attPresent = s ? sessionPlayers(s).filter((p) => attNow[p.id] === 'presente' || attNow[p.id] === 'tarde').length : 0;
   const attTotal = s ? sessionPlayers(s).length : 0;
   const obj = t.plan && OBJECTIVES.find((o) => o.id === t.plan.objectiveId);
+  const nextSess = [...state.sessions].filter((x) => x.teamId === t.id && x.date > currentDate).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 1)[0];
   const h = new Date().getHours();
   const greet = h < 12 ? 'Buenos días' : (h < 20 ? 'Buenas tardes' : 'Buenas noches');
   box.innerHTML = `
@@ -1215,7 +1218,7 @@ function renderHome() {
           <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="sesiones">Ver sesión</button>
           <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="equipo" data-target="#attendanceCard">✅ Asistencia</button>
         </div>`
-      : `<div class="home-today"><b>Hoy aún no hay sesión</b><span>Crea el entreno o genera uno en un toque.</span></div>
+      : `<div class="home-today"><b>Hoy aún no hay sesión</b><span>Crea el entreno o genera uno en un toque.${nextSess ? '<br>📅 Siguiente: ' + esc(nextSess.title) + ' · ' + esc(fmtShort(nextSess.date)) + (nextSess.start ? ' ' + esc(nextSess.start) + (nextSess.end ? '–' + esc(nextSess.end) : '') : '') : ''}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn-primary btn-small" data-action="quick-new-session">➕ Nueva sesión</button>
           <button class="btn-ghost btn-small" data-action="quick-generator">✨ Generar</button>
@@ -1513,7 +1516,7 @@ function drillCardHtml(d) {
         const demoB = demoBoard(d);
         const anim = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         const hasOwn = d.board && d.board.pieces && d.board.pieces.length;
-        return `<div class="board-preview board-demo">${boardSVG(demoB.sport, demoB.pieces, null, demoB.arrows, 1, null, 0, 0, anim)}${anim ? '<div class="demo-caption">▶ Así se ejecuta</div>' : ''}</div>` +
+        return `<div class="board-preview board-demo" data-action="open-board" data-id="${d.id}" role="button" tabindex="0" aria-label="Abrir el esquema de ${esc(d.name)} en la pizarra" title="Toca para editar el esquema">${boardSVG(demoB.sport, demoB.pieces, null, demoB.arrows, 1, null, 0, 0, anim)}${anim ? '<div class="demo-caption">▶ Así se ejecuta · toca para editar</div>' : ''}</div>` +
           (hasOwn ? '' : '<p class="muted small" style="margin:2px 16px 10px">Esquema automático de ejemplo: pulsa <b>✥ Esquema</b> para dibujar el tuyo con tus piezas y material.</p>');
       })()}
       <div class="material-row"><span class="material-label">Material:</span>${equipmentTokens(d).length ? equipmentTokens(d).map((t) => `<span class="tag">${materialIcon(t)} ${esc(t)}</span>`).join('') : '<span class="tag">Sin material</span>'}</div>
@@ -1903,7 +1906,7 @@ function drawRouletteWheel() {
 function openRoulette() {
   const sess = sessionByDate(currentDate);
   const rec = sess ? getAttendance(sess.id) : {};
-  const attending = teamPlayers().filter((p) => rec[p.id] === 'presente' || rec[p.id] === 'tarde');
+  const attending = sessionPlayers(sess).filter((p) => rec[p.id] === 'presente' || rec[p.id] === 'tarde');
   if (attending.length < 2) {
     toast(sess
       ? `Hoy solo hay ${attending.length} marcado(s) VINO/TARDE. Pasa lista primero en la asistencia.`
@@ -1955,7 +1958,9 @@ function spinRoulette() {
 function renderTeam() {
   const box = $('#teamBox');
   const s = sessionByDate(currentDate);
-  const sortedPlayers = [...teamPlayers()].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
+  const allSortedPlayers = [...teamPlayers()].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
+  const archivedCount = allSortedPlayers.filter((p) => p.archived).length;
+  const sortedPlayers = showArchivedPlayers ? allSortedPlayers : allSortedPlayers.filter((p) => !p.archived);
   const attPlayers = [...sessionPlayers(s)].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
 
   let attendanceHtml;
@@ -2009,11 +2014,12 @@ function renderTeam() {
       <button class="btn-ghost btn-small" data-action="paste-players">Pegar lista</button>
       <button class="btn-primary" data-action="new-player">+ Jugador</button>
     </div>
+    ${archivedCount ? `<button class="btn-ghost btn-small" data-action="toggle-archived" style="margin-bottom:8px">${showArchivedPlayers ? 'Ocultar archivados' : 'Mostrar archivados (' + archivedCount + ')'}</button>` : ''}
     ${sortedPlayers.map((p) => {
       const pp = playerAttendancePct(p.id);
-      return `<div class="player-row">
+      return `<div class="player-row"${p.archived ? ' style="opacity:.65"' : ''}>
         <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
-        <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${p.dominant ? ' · ' + esc(p.dominant) : ''}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
+        <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${p.dominant ? ' · ' + esc(p.dominant) : ''}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}${p.archived ? ' · 📦 Archivado' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
         <div class="row-actions">
           <button class="mini-btn" data-action="print-player" data-id="${p.id}" aria-label="Imprimir informe de ${esc(p.name)}">📄</button>
           <button class="mini-btn" data-action="player-edit" data-id="${p.id}" aria-label="Editar ${esc(p.name)}">✎</button>
@@ -2238,7 +2244,7 @@ function renderMonth() {
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
       <button class="mini-btn" data-action="month-prev" aria-label="Mes anterior">‹</button>
       <b style="text-transform:capitalize">${MONTH_NAMES_ES[mo]} ${y}</b>
-      <button class="mini-btn" data-action="month-next" aria-label="Mes siguiente">›</button>
+      <span style="display:flex;gap:6px"><button class="mini-btn" style="width:auto;padding:0 12px;font-size:13px" data-action="month-today" aria-label="Ir al mes actual">Hoy</button><button class="mini-btn" data-action="month-next" aria-label="Mes siguiente">›</button></span>
     </div>
     <div class="month-grid month-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
     <div class="month-grid">${cells}</div>
@@ -2528,6 +2534,7 @@ function openPlayerForm(player) {
   $('#playerReturn').value = player ? (player.returnDate || '') : '';
   $('#playerDominant').value = player ? (player.dominant || '') : '';
   $('#playerBirth').value = player ? (player.birth || '') : '';
+  $('#playerArchived').checked = !!(player && player.archived);
   const info = $('#playerInfoLine');
   if (player) {
     let ageTxt = '';
@@ -2618,7 +2625,7 @@ function renderPicker(mode) {
     if (!s || s.kind !== 'partido') { $('#pickerList').innerHTML = '<p class="muted">Este día no es un partido.</p>'; return; }
     if (!s.match) s.match = { rival: '', result: '', called: [] };
     const called = new Set(s.match.called || []);
-    const players = [...teamPlayers()].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
+    const players = [...teamPlayers()].filter((p) => !p.archived).sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
     $('#pickerList').innerHTML = `<p class="muted small">${called.size} convocados · toca un jugador para añadirlo o quitarlo. La asistencia solo se marcará a los convocados.</p><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn-ghost grow" data-action="squad-all">✓ Convocar a todos</button><button class="btn-ghost grow" data-action="squad-none">Vaciar</button></div>` +
       players.map((p) => `<button class="picker-item" data-action="squad-toggle" data-id="${p.id}"><span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="info"><b>${esc(p.name)}</b><span>${esc(p.position || '')}</span></span><span class="plus-badge" style="${called.has(p.id) ? '' : 'background:#fff;color:var(--blue);border:2px solid var(--blue)'}">${called.has(p.id) ? '✓' : '+'}</span></button>`).join('');
     return;
@@ -3648,6 +3655,7 @@ function handleAction(action, el) {
     }
     case 'month-prev': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() - 1, 1)); renderMonth(); break; }
     case 'month-next': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() + 1, 1)); renderMonth(); break; }
+    case 'month-today': monthCursorISO = todayISO().slice(0, 7) + '-01'; renderMonth(); break;
     case 'month-day': {
       currentDate = el.dataset.date;
       monthCursorISO = currentDate.slice(0, 7) + '-01';
@@ -3801,6 +3809,7 @@ function handleAction(action, el) {
       break;
     }
     case 'new-player': openPlayerForm(null); break;
+    case 'toggle-archived': showArchivedPlayers = !showArchivedPlayers; renderTeam(); break;
     case 'player-edit': { const p = playerById(id); if (p) openPlayerForm(p); break; }
     case 'player-delete': {
       const p = playerById(id);
@@ -4535,8 +4544,8 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  const t = e.target.closest && e.target.closest('[data-action="live-player-tap"]');
-  if (t && e.target === t) { e.preventDefault(); handleAction('live-player-tap', t); }
+  const t = e.target.closest && e.target.closest('[data-action="live-player-tap"], [data-action="open-board"]');
+  if (t && e.target === t) { e.preventDefault(); handleAction(t.dataset.action, t); }
 });
 
 document.addEventListener('change', (e) => {
@@ -4898,6 +4907,7 @@ $('#playerForm').addEventListener('submit', (e) => {
     returnDate: $('#playerReturn').value || '',
     dominant: $('#playerDominant').value || '',
     birth: $('#playerBirth').value || '',
+    archived: $('#playerArchived').checked,
   };
   const existingId = $('#playerId').value;
   if (existingId) {
