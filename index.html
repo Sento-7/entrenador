@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=58">
+  <link rel="stylesheet" href="styles.css?v=59">
 </head>
 <body>
   <div class="phone">
@@ -27,6 +27,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" data-action="open-search" aria-label="Buscar en la app">⌕</button>
         <div class="header-date" id="headerDate">Hoy</div>
       </div>
     </header>
@@ -47,6 +48,7 @@
           <button class="btn-ghost" data-action="new-team">+ Equipo</button>
           <button class="btn-ghost btn-small" data-action="open-quickboard" aria-label="Pizarra rápida">✏️ Pizarra</button>
           <button class="btn-ghost btn-small" data-action="goto-asistencia">✅ Asistencia</button>
+          <button class="btn-ghost btn-small" data-action="open-roulette">🎡 Ruleta</button>
         </div>
 
         <div class="date-nav card">
@@ -98,6 +100,13 @@
         <div class="chips" id="catChips"></div>
         <div class="chips" id="posChips" style="margin-top:8px"></div>
         <div class="chips" id="defChips" style="margin-top:8px"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 2px">
+          <span class="muted" style="align-self:center;font-weight:800;font-size:13px">Orden:</span>
+          <button class="chip on" data-action="sort-chip" data-sort="relevancia">Relevancia</button>
+          <button class="chip" data-action="sort-chip" data-sort="az">A–Z</button>
+          <button class="chip" data-action="sort-chip" data-sort="corto">Más cortos</button>
+          <button class="chip" data-action="sort-chip" data-sort="largo">Más largos</button>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px">
           <button class="btn-ghost btn-small" data-action="share-drills">📤 Compartir ejercicios</button>
           <button class="btn-ghost btn-small" data-action="import-drills">📥 Importar ejercicios</button>
@@ -442,6 +451,21 @@
     </div>
   </div>
 
+  <!-- MODAL: BUSCAR EN LA APP -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal-sheet tall" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+      <div class="modal-head">
+        <h3 id="searchTitle">🔍 Buscar</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="searchModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="search-box" style="height:48px;margin-bottom:12px">
+        <span aria-hidden="true">⌕</span>
+        <input id="globalSearch" type="search" placeholder="Ejercicio, jugador o sesión…" autocomplete="off" aria-label="Buscar en la app">
+      </div>
+      <div id="searchResults"><p class="muted small">Escribe para buscar en ejercicios, jugadores y sesiones de tu equipo.</p></div>
+    </div>
+  </div>
+
   <!-- MODAL: AJUSTES -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -505,7 +529,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=58"></script>
+  <script src="app.js?v=59"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -521,7 +545,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=58' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=59' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

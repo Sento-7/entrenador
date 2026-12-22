@@ -80,6 +80,7 @@ let drillSearch = '';
 let materialFilter = '';
 let posFilter = 'Todos';
 let pickerCatFilter = 'Todos';
+let drillSort = 'relevancia';
 let defFilter = 'Todos';
 let importMode = 'full';
 let expandedDrill = null;
@@ -918,6 +919,9 @@ function getDues() {
     if (tpCount && missing > 0)
       dues.push({ icon: '✓', text: `Asistencia de hoy sin completar: faltan ${missing} de ${tpCount} jugadores.`, tab: 'equipo' });
   }
+  const nextFx = (state.fixtures || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (nextFx && nextFx.date <= addDaysISO(today, 7))
+    dues.push({ icon: '🤾', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}${nextFx.time ? ' a las ' + nextFx.time : ''}.`, tab: 'equipo' });
   if (!state.meta.lastBackupAt)
     dues.push({ icon: '⭳', text: 'Aún no has hecho copia de seguridad. Tus datos solo viven en este teléfono.', tab: 'equipo' });
   else if (Date.now() - new Date(state.meta.lastBackupAt).getTime() > 45 * 24 * 60 * 60 * 1000)
@@ -948,9 +952,6 @@ function getDues() {
     const days = Math.round((next - todayD) / 86400000);
     if (days <= 7) dues.push({ icon: '🎂', text: `Cumpleaños: ${p.name} cumple ${next.getFullYear() - b.getFullYear()} años el ${fmtShort(toISODate(next))}. ¡Felicítalo!`, tab: 'equipo' });
   });
-  const nextFx = (state.fixtures || []).filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-  if (nextFx && nextFx.date <= addDaysISO(today, 3))
-    dues.push({ icon: '🤾', text: `Próximo partido ${nextFx.home ? 'contra' : 'en casa de'} ${nextFx.rival} el ${fmtShort(nextFx.date)}.`, tab: 'equipo' });
   if (!sessionByDate(addDaysISO(today, 1)))
     dues.push({ icon: '▦', text: 'Mañana aún no tiene sesión planificada.', tab: 'sesiones' });
   return dues;
@@ -1039,7 +1040,7 @@ function renderSessions() {
     </div>
     <div class="session-meta">
       ${s.end ? `<span class="meta-chip">🕐 <strong>${esc(s.start || '18:00')}–${esc(s.end)}</strong></span>` : `<span class="meta-chip">Empieza <strong>${esc(s.start || '18:00')}</strong></span>`}
-      <span class="meta-chip"><strong>${total}</strong> min en total</span>
+      ${s.end && !s.items.length ? `<span class="meta-chip"><strong>${Math.max(0, timeToMins(s.end) - startMins)}</strong> min de horario</span>` : `<span class="meta-chip"><strong>${total}</strong> min en total</span>`}
       ${s.end ? '' : `<span class="meta-chip">Termina <strong>${minsToTime(startMins + total)}</strong></span>`}
       <span class="meta-chip"><strong>${s.items.length}</strong> ejercicios</span>
       ${s.kind === 'partido' && s.match ? `<span class="meta-chip">🤾 Contra <strong>${esc(s.match.rival || '—')}</strong></span>${s.match.result ? `<span class="meta-chip">Resultado <strong>${esc(s.match.result)}</strong></span>` : ''}` : ''}
@@ -1208,7 +1209,7 @@ function renderHome() {
     <div class="card home-hero" style="margin-bottom:14px">
       <div class="home-greet">${greet} 👋</div>
       <p class="muted small" style="color:#dceBFF;margin:5px 0 0">${esc(t.name)}${lvl ? ' · Nivel ' + esc(lvl) : ''} · ${esc(fmtLong(currentDate))}</p>
-      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')}${s.end ? '–' + esc(s.end) : ''} · ${s.items.length} ejercicios · ${sessionTotal(s)} min${attTotal ? ` · 👥 ${attPresent}/${attTotal}` : ''}${wk.total ? ` · Semana ${wk.total} min` : ''}</span></div>
+      ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')}${s.end ? '–' + esc(s.end) : ''} · ${s.items.length} ejercicios · ${s.end && !s.items.length ? Math.max(0, timeToMins(s.end) - timeToMins(s.start || '18:00')) + ' min de horario' : sessionTotal(s) + ' min'}${attTotal ? ` · 👥 ${attPresent}/${attTotal}` : ''}${wk.total ? ` · Semana ${wk.total} min` : ''}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           ${state.settings.liveTimer && s.items.length ? '<button class="btn-primary btn-small" data-action="start-live">▶ Entrenar ahora</button>' : ''}
           <button class="btn-ghost btn-small" data-action="menu-goto" data-tab="sesiones">Ver sesión</button>
@@ -1441,7 +1442,7 @@ function renderTeamSelectors() {
 function filteredDrills() {
   const q = drillSearch.trim().toLowerCase();
   const terms = materialFilter.toLowerCase().split(',').map((t) => t.trim()).filter(Boolean);
-  return state.drills.filter((d) => {
+  const list = state.drills.filter((d) => {
     if (drillCatFilter === '★ Favoritos' && !d.fav) return false;
     if (drillCatFilter === '🌧️ Mal tiempo' && !(d.tags || []).includes('mal-tiempo')) return false;
     if (drillCatFilter !== 'Todos' && drillCatFilter !== '★ Favoritos' && drillCatFilter !== '🌧️ Mal tiempo' && d.cat !== drillCatFilter) return false;
@@ -1451,6 +1452,10 @@ function filteredDrills() {
     if (!q) return true;
     return [d.name, d.objective, d.equipment, d.cat, (d.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
   });
+  if (drillSort === 'az') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  else if (drillSort === 'corto') list.sort((a, b) => (Number(a.duration) || 0) - (Number(b.duration) || 0));
+  else if (drillSort === 'largo') list.sort((a, b) => (Number(b.duration) || 0) - (Number(a.duration) || 0));
+  return list;
 }
 function renderDrills() {
   const chips = ['Todos', '★ Favoritos', '🌧️ Mal tiempo', ...CATS];
@@ -2358,6 +2363,27 @@ function createAnnualSessions() {
   toast(created
     ? `Temporada creada: ${created} entrenamiento${created === 1 ? '' : 's'}${withPlan ? ` (${withPlan} con ejercicios del plan)` : ''}${skippedHol ? ` · ${skippedHol} festivos saltados` : ''}${skippedExist ? ` · ${skippedExist} ya existían` : ''}`
     : 'Nada creado: esos días ya tenían sesión o son festivos');
+}
+function renderGlobalSearch() {
+  const box = $('#searchResults');
+  if (!box) return;
+  const raw = ($('#globalSearch') || {}).value || '';
+  const qq = normEs(raw);
+  if (!qq) {
+    box.innerHTML = '<p class="muted small">Escribe para buscar en ejercicios, jugadores y sesiones de tu equipo.</p>';
+    return;
+  }
+  const hitD = state.drills.filter((d) => normEs([d.name, d.objective, d.equipment, (d.tags || []).join(' ')].join(' ')).includes(qq)).slice(0, 8);
+  const hitP = teamPlayers().filter((p) => normEs(p.name).includes(qq)).slice(0, 8);
+  const hitS = state.sessions.filter((s) => s.teamId === currentTeam().id && normEs(s.title).includes(qq)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const sec = (title, html) => html ? `<div class="cat-label">${title} <span class="count">${html.split('picker-item').length - 1}</span></div>` + html : '';
+  const chev = '<span style="font-size:20px;color:var(--muted);flex:none">›</span>';
+  const htmlD = hitD.map((d) => `<button class="picker-item" data-action="search-go-drill" data-id="${d.id}"><span class="info"><b>${esc(d.name)}</b><span>${esc(d.cat)} · ${esc(d.duration)} min${d.equipment ? ' · ' + esc(d.equipment) : ''}</span></span>${chev}</button>`).join('');
+  const htmlP = hitP.map((p) => `<button class="picker-item" data-action="search-go-player" data-id="${p.id}"><span class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:14px;${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</span><span class="info"><b>${esc(p.name)}</b><span>${esc(p.position || '')}</span></span>${chev}</button>`).join('');
+  const htmlS = hitS.map((s) => `<button class="picker-item" data-action="search-go-session" data-id="${s.id}"><span class="info"><b>${esc(s.title)}</b><span>${esc(fmtShort(s.date))} · ${s.items.length} ejercicios · ${sessionTotal(s)} min</span></span>${chev}</button>`).join('');
+  box.innerHTML = (hitD.length || hitP.length || hitS.length)
+    ? sec('Ejercicios', htmlD) + sec('Jugadores', htmlP) + sec('Sesiones', htmlS)
+    : `<p class="muted">Sin resultados para «${esc(raw)}».</p>`;
 }
 function renderHistory() {
   const box = $('#historyBox');
@@ -3578,6 +3604,48 @@ function handleAction(action, el) {
     case 'next-day': currentDate = addDaysISO(currentDate, 1); renderAll(); break;
     case 'go-today': currentDate = todayISO(); renderAll(); break;
     case 'goto-date': currentDate = el.dataset.date; renderAll(); switchTab('sesiones'); break;
+    case 'sort-chip': {
+      drillSort = el.dataset.sort;
+      document.querySelectorAll('[data-action="sort-chip"]').forEach((c) => c.classList.toggle('on', c.dataset.sort === drillSort));
+      renderDrills();
+      break;
+    }
+    case 'open-search': {
+      const inp = $('#globalSearch');
+      if (inp) inp.value = '';
+      renderGlobalSearch();
+      openModal('searchModal');
+      setTimeout(() => { const i2 = $('#globalSearch'); if (i2) i2.focus(); }, 60);
+      break;
+    }
+    case 'search-go-drill': {
+      const d = drillById(id);
+      if (!d) break;
+      closeModal('searchModal');
+      switchTab('ejercicios');
+      drillSearch = d.name; drillCatFilter = 'Todos'; posFilter = 'Todos'; defFilter = 'Todos'; materialFilter = '';
+      const mf = $('#materialFilter'); if (mf) mf.value = '';
+      const ds = $('#drillSearch'); if (ds) ds.value = d.name;
+      expandedDrill = d.id;
+      renderDrills();
+      setTimeout(() => { const c = document.querySelector(`[data-action="drill-toggle"][data-id="${d.id}"]`); if (c) c.scrollIntoView({ block: 'start' }); }, 80);
+      break;
+    }
+    case 'search-go-player':
+      closeModal('searchModal');
+      switchTab('equipo');
+      setTimeout(() => { const n = $('#rosterCard'); if (n) n.scrollIntoView({ block: 'start' }); }, 80);
+      break;
+    case 'search-go-session': {
+      const s2 = sessionById(id);
+      if (!s2) break;
+      closeModal('searchModal');
+      currentDate = s2.date;
+      renderAll();
+      switchTab('sesiones');
+      setTimeout(() => { const n = $('#sessionBox'); if (n) n.scrollIntoView({ block: 'start' }); }, 80);
+      break;
+    }
     case 'month-prev': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() - 1, 1)); renderMonth(); break; }
     case 'month-next': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() + 1, 1)); renderMonth(); break; }
     case 'month-day': {
@@ -4607,6 +4675,7 @@ document.addEventListener('change', (e) => {
 });
 
 $('#drillSearch').addEventListener('input', (e) => { drillSearch = e.target.value; renderDrills(); });
+$('#globalSearch').addEventListener('input', () => { renderGlobalSearch(); });
 $('#pickerSearch').addEventListener('input', () => { renderPicker(); });
 $('#materialFilter').addEventListener('input', (e) => { materialFilter = e.target.value; document.querySelectorAll('[data-action="material-chip"]').forEach((c) => c.classList.toggle('on', c.dataset.material === materialFilter.trim())); renderDrills(); });
 $('#sessionKind').addEventListener('change', toggleMatchFields);

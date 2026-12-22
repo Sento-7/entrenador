@@ -126,6 +126,14 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 - **📷 Foto de la ficha (partidos)**: botón en la sesión del partido para fotografiar la hoja de estadísticas en papel. La foto se comprime y queda guardada en ese partido (con reintentos a menor tamaño si el teléfono va justo de espacio; la migración descarta fotos corruptas o gigantes). Al abrir el registro posterior, la foto se ve arriba (toca para ampliarla, con botón para quitarla) y, si el navegador permite leer texto de fotos (`TextDetector`, p. ej. Chrome en Android), la app rellena los números que reconoce por jugador **para revisarlos antes de guardar** — nunca guarda nada automáticamente. Si el navegador no puede leer fotos, la foto queda como guía para transcribir a mano.
 - **📷 Foto del entreno**: en un día sin sesión, «Crear desde foto del entreno» fotografía la hoja del entreno; si hay lectura automática, crea la sesión con los ejercicios reconocidos de tu biblioteca (en el orden de la hoja y con los minutos escritos en ella, título desde la primera línea) y la foto queda visible en la sesión como guía. En una sesión existente, la foto se guarda como guía sin tocar sus ejercicios. Las copias de sesión no heredan fotos.
 
+## Novedades (v59) — Buscador global, orden en la biblioteca y detalles de horario
+
+- **🔍 Buscador global** (lupa en la cabecera): busca a la vez en **ejercicios, jugadores y sesiones** de tu equipo, con resultados agrupados; un toque lleva al ejercicio (abierto, con su demo), a la plantilla o a la sesión.
+- **Orden en Ejercicios**: chips *Relevancia / A–Z / Más cortos / Más largos* para ordenar la biblioteca filtrada.
+- **Próximo partido en Inicio**: el aviso del próximo partido (siete días) sube a los primeros pendientes para que no se pierda entre el resto.
+- **Ruleta también desde Sesiones**: botón 🎡 en la barra del equipo de la pestaña Sesiones (sin cambiar de pestaña).
+- **Minutos del horario**: una sesión con hora de inicio/fin y sin ejercicios muestra «60 min de horario» en vez de «0 min en total» (también en Inicio).
+
 ## Novedades (v58) — Interfaz ordenada: un solo sistema de botones
 
 - Todos los botones comparten el mismo sistema (solo CSS, sin tocar la lógica): **altura estándar 44px** (primarios, fantasmas, peligro, «Hoy», Salir en vivo), **pequeños 38px** (`.btn-small`, chips y chips de tipo de tiro), **mini/icono 44×44** (‹ ›, ✎, ✕, +/− de ejercicios y del marcador en vivo), asistencia 44px. Mismo **radio** (14px estándar, 12px en pequeños/segmentados, píldora solo en chips), mismo **relleno interno y peso tipográfico** en toda la app, y foco visible consistente. El botón «Hoy» de la navegación por días ahora mide igual que los ‹ › que tiene al lado.
