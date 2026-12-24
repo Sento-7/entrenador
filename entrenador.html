@@ -1892,6 +1892,61 @@ function handballRainSeed() {
   list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
   return list;
 }
+/* Semana @tacticahandball: vídeos ya tratados (no duplicar en futuras pasadas):
+   largo V4chQJaAy7E (h31-h36) · cortos 68plCNQ7m9Q (h37), lufXvQlySaM (h38), _hGd_8JrhsI (h39),
+   qQ68TLN1QY4 y BTNLwqgcZyA (cubiertos por h34/h35), 9DawyG7bQ5E (cubierto por h36),
+   CZxM2dySkRE (h51), zfvLJwXLwtw (h52-h54), BeEsxXW-NQA (h55), TxUNd6Km8zM (h56),
+   DAqUgkiTDO4 (h57), wCxl2wSe6Qk (h58), 1VLb-f2Cv1A (h59), uZueNallh6M (h60). */
+function handballTactica3Seed() {
+  const bp = (type, x, y, label) => ({ id: uid('bp'), type, x, y, label: label ?? null });
+  const bd = (specs) => ({ sport: 'Balonmano', pieces: specs.map((s) => bp(s[0], s[1], s[2], s[3])) });
+  const D = (id, name, cat, duration, intensity, equipment, objective, tags, steps, board, fav) =>
+    ({ id, name, cat, duration, intensity, equipment, objective, tags: ['balonmano', 'tacticahandball', ...tags], positions: [], defRoles: [], levels: [], steps, board: bd(board), fav: !!fav, video: '' });
+  const list = [
+    D('h51', 'Atacar al que flota o presiona arriba', 'Táctico', 15, 'Media', 'Balones, petos y conos', 'Usar el espacio a la espalda: recibir en movimiento, desmarque en profundidad y bloqueo del pivote al adelantado', ['ataque', 'presión', 'flotación'],
+      ['Contra la flotación, el receptor recoge el balón en movimiento amenazando el lanzamiento: si el defensor sale tarde, tiro; si sale rápido, penetración a su espalda.', 'Contra la presión adelantada, el lateral se desmarca en profundidad y el compañero le mete un pase por encima al espacio libre.', 'El pivote bloquea por dentro al defensor más adelantado, convirtiendo la presión en un dos contra uno para el lateral.', 'Traducir al ejercicio: 6 contra 5 con un defensor que flota entre líneas y otro que salta a presionar por turnos, anotando cada vez que se explota su espalda.'],
+      [['jugador', 28, 12, 1], ['jugador', 44, 30, 2], ['jugador', 28, 56, 3], ['jugador', 54, 44, 4], ['jugador', 52, 34, 'P'], ['rival', 48, 22, 1], ['rival', 74, 18, 2], ['rival', 78, 38, 3], ['balon', 36, 22]]),
+    D('h52', '2 contra 1 en continuidad: fija y pasa', 'Táctico', 10, 'Media', 'Balones, petos y conos', 'Atacar fijando al defensor y pasar en el momento justo mientras el defensor aprende a temporizar', ['2x1', 'continuidad', 'fijación'],
+      ['Dos atacantes avanzan en continuidad: el que lleva el balón ataca al defensor y le fija antes de pasar.', 'El compañero se mantiene abierto en línea de pase, sin adelantarse, para recibir tras la fijación.', 'El defensor no se tira a robar: temporiza, aguanta sobre las piernas y espera el pase para saltar a la línea.', 'Cambiar los roles cada 3 minutos y contar cuántas continuidades acaban en tiro cómodo.'],
+      [['jugador', 18, 20, 1], ['jugador', 18, 48, 2], ['rival', 55, 34, 1], ['rival', 95, 34, 'P'], ['balon', 28, 30]]),
+    D('h53', '3 contra 3 en medio campo: solo pivote o penetración', 'Táctico', 12, 'Media', 'Balones, petos y conos', 'Atacar en medio campo buscando gol tras pase al pivote o tras penetración, sin lanzamientos lejanos cómodos', ['3x3', 'pivote', 'penetración'],
+      ['3 contra 3 en medio campo con dos porterías pequeñas o una a portería reglamentaria según el espacio.', 'Solo vale gol tras pase al pivote (con el pivote girado o descargando) o tras penetración hasta el borde del área.', 'El tiro exterior sin ventaja no suma: si el último pase no crea superioridad, la posesión continúa.', 'Defensa activa cortando líneas de pase al pivote; cambiar atacantes cada 3 minutos.'],
+      [['jugador', 22, 16, 1], ['jugador', 30, 34, 2], ['jugador', 22, 52, 3], ['jugador', 52, 40, 'P'], ['rival', 62, 20, 1], ['rival', 66, 38, 2], ['rival', 62, 54, 3], ['balon', 34, 28]]),
+    D('h54', '1 contra 1 en franjas: dos fintas máximo', 'Táctico', 10, 'Alta', 'Balones, petos y conos', 'Decidir rápido en el uno contra uno: máximo dos fintas y el defensor sin cruzar los pies', ['1x1', 'fintas', 'defensa'],
+      ['Franjas del campo delimitadas con conos: el atacante parte de una y debe superar a su defensor antes de la siguiente línea.', 'Máximo dos fintas por acción: a la segunda, o penetras o el turno acaba y se repite.', 'El defensor trabaja sin cruzar los pies (desplazamientos laterales cortos) y sin empujar; roba solo si toca el balón.', 'Anotar duelos ganados por cada uno y cambiar roles cada minuto.'],
+      [['jugador', 24, 34, 1], ['rival', 48, 38, 1], ['rival', 95, 34, 'P'], ['balon', 32, 32], ['cono', 36, 10], ['cono', 36, 58], ['cono', 64, 10], ['cono', 64, 58]]),
+    D('h55', 'Contraataque en 3 oleadas', 'Táctico', 15, 'Alta', 'Balones, petos, conos y portero', 'Desplegarse tras recuperar en tres oleadas con funciones claras hasta llegar al posicional', ['contraataque', 'oleadas', 'transición'],
+      ['Primera oleada: los extremos salen al robo y buscan el pase largo del portero (o del recuperador) nada más recuperar.', 'Segunda oleada: central y laterales llegan por el centro a toda velocidad antes de que la defensa se organice.', 'Tercera oleada: el pivote llega el último a su hueco entre defensores y el ataque pasa a posicional sin perder ritmo.', 'Si la primera oleada no tiene superioridad clara, no forzar: abrir y esperar a la segunda oleada.'],
+      [['jugador', 12, 10, 1], ['jugador', 12, 58, 2], ['jugador', 30, 34, 3], ['jugador', 38, 18, 4], ['jugador', 44, 44, 5], ['jugador', 62, 34, 'P'], ['rival', 84, 20, 1], ['rival', 86, 48, 2], ['balon', 20, 20]]),
+    D('h56', 'Extremo rectificado: recepción, giro y decisión', 'Táctico', 12, 'Media', 'Balones, conos y portería', 'Para el diestro en el extremo derecho: recibir y batir abriendo ángulo, girar en el aire y decidir contra el portero', ['extremo', 'tiro', 'giro'],
+      ['Bloque 1, recepción y batida: recibir con el balón ya en la mano derecha y saltar con la izquierda hacia dentro para abrir el ángulo, no quedarse pegado a la línea.', 'Bloque 2, giro en el aire: brazo armado alto y tronco rotado hacia portería, con conos marcando palo corto y palo largo como referencias.', 'Bloque 3, con portero y decisión: mirar al portero en el aire; si cierra el corto, lanzar al largo; si espera el largo, palo corto.', 'Repetir también al otro lado con el tiempo (zurdos al izquierdo) cambiando el pie de batida.'],
+      [['jugador', 28, 56, 1], ['jugador', 40, 34, 2], ['rival', 96, 34, 'P'], ['balon', 32, 50], ['cono', 92, 26], ['cono', 92, 42]]),
+    D('h57', 'El cruce bien hecho: arrastrar y recibir lanzado', 'Táctico', 12, 'Media', 'Balones, petos y conos', 'Cruzar arrastrando al defensor para que el compañero reciba lanzado y aparezca el hueco en el cambio', ['cruce', 'fijación'],
+      ['Un cruce no es cambiarse de sitio: es arrastrar a tu defensor para que tu compañero llegue lanzado a recibir.', 'El que tiene el balón ataca el espacio entre dos defensores y fija al par del compañero que va a cruzar.', 'El que cruza pasa por la espalda a toda velocidad y recibe justo cuando el defensor tiene que decidir.', 'Si los defensores cambian de oponente, el hueco aparece en el cambio: pase de vuelta al primero, que continúa penetrando hacia dentro.'],
+      [['jugador', 26, 18, 1], ['jugador', 34, 40, 2], ['jugador', 52, 26, 3], ['rival', 58, 22, 1], ['rival', 62, 44, 2], ['balon', 30, 28]]),
+    D('h58', 'Cuándo hacer el impar en defensa', 'Táctico', 15, 'Media', 'Balones, petos y conos', 'Salir a ayudar al compañero solo cuando el pase rival es lento o bombeado, cubriendo el hueco por dentro', ['defensa', 'ayudas', 'impar'],
+      ['El impar es salir a un atacante que no es el tuyo: se lee en el pase del central al lateral antes de que llegue.', 'Si el pase es lento o bombeado, el exterior salta a la línea de pase a interceptarlo y su compañero de dos tapa el hueco por dentro.', 'Si el pase es rápido y tenso, no se salta: se mantiene la posición, porque salir tarde deja solo al extremo en el ángulo.', 'Practicarlo en 6 contra 6 con consigna: el entrenador premia cada impar bien temporizado y para el juego si genera gol fácil.'],
+      [['jugador', 24, 12, 1], ['jugador', 38, 30, 2], ['jugador', 24, 56, 3], ['jugador', 52, 44, 4], ['rival', 66, 16, 1], ['rival', 72, 34, 2], ['rival', 66, 52, 3], ['rival', 86, 30, 4], ['balon', 32, 24]]),
+    D('h59', 'Defender al pivote: detrás, al lado, nunca delante', 'Táctico', 12, 'Media', 'Balones, petos y conos', 'Colocarse según llegue el balón: por detrás si está lejos, al lado del balón si se acerca, jamás por delante', ['defensa', 'pivote'],
+      ['Con el balón lejos, defender al pivote por detrás: así ves al pivote y al balón a la vez.', 'Cuando el balón se acerca y el brazo del pasador se arma en la línea de pase, colocarse al lado del balón del pivote.', 'Nunca por delante: si te pones delante, te bombean el balón por encima y el pivote se queda solo ante el portero.', 'Ejercicio en 6 contra 6 condicionado: punto doble si el pivote recibe solo por un error de colocación del defensor.'],
+      [['jugador', 28, 14, 1], ['jugador', 40, 34, 2], ['jugador', 28, 54, 3], ['jugador', 60, 30, 'P'], ['rival', 64, 24, 1], ['rival', 70, 38, 2], ['rival', 60, 52, 3], ['rival', 78, 34, 'PV'], ['balon', 36, 26]]),
+    D('h60', 'Blocaje y palo corto: repartir la portería', 'Táctico', 12, 'Media', 'Balones, conos y portería', 'Ante el tiro de 9 m, el defensor cierra el palo largo con el blocaje y el portero se queda el corto', ['defensa', 'blocaje', 'portero'],
+      ['En cada tiro de 9 m, el defensor que sale al lanzador hace el blocaje (brazos arriba, cuerpo entre balón y portería) cerrando el palo largo.', 'El portero se coloca para el palo corto, sabiendo que el largo lo tapa el blocaje: así se reparten toda la portería.', 'Si el defensor salta tarde o se aparta, el lanzador puede elegir dónde meterla: repetir la acción hasta que salga bien sincronizada.', 'Añadir que portero y defensor se hablen antes del tiro: «yo corto, tú largo» debe oírse en cada repetición.'],
+      [['jugador', 36, 20, 1], ['jugador', 44, 44, 2], ['rival', 68, 34, 1], ['rival', 95, 34, 'P'], ['balon', 42, 28]]),
+  ];
+  const meta = {
+    h51: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Central', 'Lateral', 'Pivote'], defRoles: ['avanzado', 'dos'] },
+    h53: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Lateral', 'Central', 'Pivote'], defRoles: ['dos', 'ultimo'] },
+    h55: { levels: ['cadete', 'juvenil', 'senior'], positions: ['Extremo', 'Central', 'Pivote', 'Portero'], defRoles: [] },
+    h56: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: ['Extremo'], defRoles: [] },
+    h57: { levels: ['cadete', 'juvenil', 'senior'], positions: ['Central', 'Lateral'], defRoles: ['dos', 'ultimo'] },
+    h58: { levels: ['cadete', 'juvenil', 'senior'], positions: ['Lateral', 'Extremo'], defRoles: ['avanzado', 'dos', 'tres'] },
+    h59: { levels: ['infantil', 'cadete', 'juvenil', 'senior'], positions: [], defRoles: ['ultimo', 'dos'] },
+    h60: { levels: ['cadete', 'juvenil', 'senior'], positions: ['Lateral', 'Portero'], defRoles: ['dos', 'ultimo'] },
+  };
+  list.forEach((d) => { const m = meta[d.id]; if (m) { d.levels = m.levels; d.positions = m.positions; d.defRoles = m.defRoles; } });
+  return list;
+}
 function applyHandballLevels(list) {
   const from = (id) => LEVELS.slice(LEVELS.findIndex((l) => l.id === id)).map((l) => l.id);
   const minMap = { h8: 'alevin', h9: 'infantil', h10: 'infantil', h12: 'infantil', h13: 'alevin', h15: 'infantil', h16: 'cadete', h17: 'cadete', h18: 'alevin', h19: 'infantil', h20: 'infantil', h22: 'cadete', h23: 'cadete', h24: 'cadete' };
@@ -2233,6 +2288,11 @@ function migrateState(st) {
     handballRainSeed().forEach((g) => { if (!haveR.has(g.id)) st.drills.push(g); });
     (st.drills || []).forEach((d) => { if (['h40', 'h41', 'h42', 'h43', 'h44'].includes(d.id) && Array.isArray(d.tags) && !d.tags.includes('lluvia')) d.tags.push('lluvia'); });
     st.meta.rain2Added = true;
+  }
+  if (!st.meta.tactica3Added) {
+    const haveT3 = new Set((st.drills || []).map((d) => d.id));
+    handballTactica3Seed().forEach((g) => { if (!haveT3.has(g.id)) st.drills.push(g); });
+    st.meta.tactica3Added = true;
   }
   if (!st.meta.shapesV2) { st.settings.boardShapes = true; st.meta.shapesV2 = true; }
   if (st.meta.onboarded === undefined) st.meta.onboarded = true;
@@ -6618,7 +6678,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=60' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=61' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
