@@ -374,6 +374,10 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 .att-today.t-aviso{background:var(--blue-light);color:var(--blue-dark)}
 .att-btn.on-aviso{background:var(--blue-light);border-color:var(--blue);color:var(--blue-dark)}
 .roulette-pointer{width:0;height:0;margin:2px auto -14px;position:relative;z-index:2;border-left:14px solid transparent;border-right:14px solid transparent;border-top:20px solid var(--accent);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.dues-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:left;min-height:44px;cursor:pointer}
+.dues-toggle .dues-chev{transition:transform .2s;color:var(--muted);font-size:18px;flex:none}
+.dues-toggle .dues-chev.open{transform:rotate(180deg)}
+.due-card .dues-chev{color:rgba(255,255,255,.75)}
 .att-today.t-pending{background:#eef2f7;color:var(--muted);border:1px dashed var(--line)}
 .plus-badge{
   width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;flex:none;

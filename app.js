@@ -82,6 +82,9 @@ let posFilter = 'Todos';
 let pickerCatFilter = 'Todos';
 let drillSort = 'relevancia';
 let showArchivedPlayers = false;
+let duesOpen = false;
+let historyOpen = false;
+let annualOpen = false;
 let defFilter = 'Todos';
 let importMode = 'full';
 let expandedDrill = null;
@@ -1030,8 +1033,8 @@ function renderAlerts() {
     $('#badgeTeam').hidden = true; $('#badgeSessions').hidden = true;
     return;
   }
-  box.innerHTML = installHtml + `<div class="due-card"><h3>Pendientes · ${dues.length}</h3>` +
-    dues.map((d) => `<button class="due-row" data-action="alert-goto" data-tab-target="${d.tab}"><span class="due-dot">${d.icon}</span><span>${esc(d.text)}</span><span class="chev">›</span></button>`).join('') +
+  box.innerHTML = installHtml + `<div class="due-card"><button class="dues-toggle" data-action="toggle-dues" aria-expanded="${duesOpen}"><span style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#dceBFF;font-weight:800">Pendientes · ${dues.length}</span><span class="dues-chev ${duesOpen ? 'open' : ''}">⌄</span></button>` +
+    (duesOpen ? dues.map((d) => `<button class="due-row" data-action="alert-goto" data-tab-target="${d.tab}"><span class="due-dot">${d.icon}</span><span>${esc(d.text)}</span><span class="chev">›</span></button>`).join('') : '') +
     `</div>`;
   const todaySession = sessionByDate(todayISO());
   const tpCount = todaySession ? sessionPlayers(todaySession).length : teamPlayers().length;
@@ -1284,7 +1287,7 @@ function renderHome() {
           <button class="btn-ghost btn-small" data-action="quick-generator">✨ Generar</button>
         </div>`}
     </div>
-    ${dues.length ? `<div class="card" style="margin-bottom:14px"><b>📌 Pendientes (${dues.length})</b>${dues.slice(0, 3).map((d) => `<button class="home-due" data-action="menu-goto" data-tab="${esc(d.tab)}"><span>${esc(d.icon)}</span><span>${esc(d.text)}</span><span class="chev">›</span></button>`).join('')}</div>` : ''}
+    ${dues.length ? `<div class="card" style="margin-bottom:14px"><button class="dues-toggle" data-action="toggle-dues" aria-expanded="${duesOpen}"><b>📌 Pendientes (${dues.length})</b><span class="dues-chev ${duesOpen ? 'open' : ''}">⌄</span></button>${duesOpen ? dues.slice(0, 3).map((d) => `<button class="home-due" data-action="menu-goto" data-tab="${esc(d.tab)}"><span>${esc(d.icon)}</span><span>${esc(d.text)}</span><span class="chev">›</span></button>`).join('') : ''}</div>` : ''}
     ${obj ? `<div class="card" style="margin-bottom:14px;border-top:5px solid var(--accent-dark)"><b>🎯 Objetivo: ${esc(obj.name)}</b><p class="muted small" style="margin:6px 0 0;line-height:1.5">${esc(obj.tip)}</p></div>` : ''}
     <div class="menu-section" style="margin-top:2px">Ir a</div>
     <div class="menu-main-grid">
@@ -2345,8 +2348,8 @@ function renderAnnual() {
   const srcs = [...state.sessions].filter((s) => s.teamId === currentTeam().id && s.kind === 'entreno').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
   const dayBtn = ([v, l]) => `<button class="chip ${annualWeekdays.has(v) ? 'on' : ''}" data-action="annual-weekday" data-day="${v}" aria-pressed="${annualWeekdays.has(v)}">${l}</button>`;
   box.innerHTML = `<div class="card" id="annualCard">
-    <h3 style="margin-bottom:4px">📅 Temporada anual</h3>
-    <p class="muted small">Crea de una vez todos los entrenamientos de la temporada: elige días y horario, los festivos se saltan solos y, si hay plan de mejora, las sesiones nacen con sus ejercicios; si no, vacías para rellenar luego.</p>
+    <button class="dues-toggle" data-action="toggle-annual" aria-expanded="${annualOpen}"><b style="font-size:16px">📅 Temporada anual</b><span class="dues-chev ${annualOpen ? 'open' : ''}">⌄</span></button>
+    ${annualOpen ? `<p class="muted small">Crea de una vez todos los entrenamientos de la temporada: elige días y horario, los festivos se saltan solos y, si hay plan de mejora, las sesiones nacen con sus ejercicios; si no, vacías para rellenar luego.</p>
     <div class="form-row">
       <label>Desde<input type="date" id="annualFrom" value="${cfg.from}"></label>
       <label>Hasta<input type="date" id="annualTo" value="${cfg.to}"></label>
@@ -2371,7 +2374,7 @@ function renderAnnual() {
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-ghost" data-action="annual-fill-holidays">🇪🇸 Festivos nacionales</button>
       <button class="btn-primary grow" data-action="annual-create">📅 Añadir entrenamientos</button>
-    </div>
+    </div>` : ''}
   </div>`;
 }
 function createAnnualSessions() {
@@ -2456,7 +2459,7 @@ function renderHistory() {
   if (!box) return;
   const list = state.sessions.filter((s) => s.teamId === currentTeam().id && s.date <= todayISO())
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  box.innerHTML = list.length ? `<div class="section-title" style="margin-left:2px">Historial reciente</div><div class="card" style="padding:6px 16px">${list.map((s) => `<button class="home-due" data-action="goto-date" data-date="${s.date}"><span>📅</span><span><b>${esc(fmtShort(s.date))}</b> · ${esc(s.title)}<br><span class="muted small">${s.items.length} ejercicios · ${sessionTotal(s)} min${s.status === 'completada' ? ' · ✅ hecha' : ''}</span></span><span class="chev">›</span></button>`).join('')}</div>` : '';
+  box.innerHTML = list.length ? `<div class="card" style="padding:6px 16px;margin-bottom:14px"><button class="dues-toggle" data-action="toggle-history" aria-expanded="${historyOpen}"><b>🗂 Historial reciente (${list.length})</b><span class="dues-chev ${historyOpen ? 'open' : ''}">⌄</span></button>${historyOpen ? list.map((s) => `<button class="home-due" data-action="goto-date" data-date="${s.date}"><span>📅</span><span><b>${esc(fmtShort(s.date))}</b> · ${esc(s.title)}<br><span class="muted small">${s.items.length} ejercicios · ${sessionTotal(s)} min${s.status === 'completada' ? ' · ✅ hecha' : ''}</span></span><span class="chev">›</span></button>`).join('') : ''}</div>` : '';
 }
 
 /* ---------------- Render general ---------------- */
@@ -3870,6 +3873,9 @@ function handleAction(action, el) {
     }
     case 'new-player': openPlayerForm(null); break;
     case 'toggle-archived': showArchivedPlayers = !showArchivedPlayers; renderTeam(); break;
+    case 'toggle-dues': duesOpen = !duesOpen; renderHome(); renderAlerts(); break;
+    case 'toggle-history': historyOpen = !historyOpen; renderHistory(); break;
+    case 'toggle-annual': annualOpen = !annualOpen; renderAnnual(); break;
     case 'player-edit': { const p = playerById(id); if (p) openPlayerForm(p); break; }
     case 'player-delete': {
       const p = playerById(id);
