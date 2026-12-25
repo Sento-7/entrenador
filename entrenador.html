@@ -1641,6 +1641,7 @@ let pickerCatFilter = 'Todos';
 let drillSort = 'relevancia';
 let filtersOpen = false;
 let showArchivedPlayers = false;
+let teamOpenSection = null;
 let duesOpen = false;
 let monthOpen = false;
 let loadOpen = false;
@@ -2707,6 +2708,7 @@ function renderSessions() {
       <button class="btn-ghost" data-action="print-session">🖨 Imprimir</button>
       ${s.kind === 'partido' ? '<button class="btn-ghost" data-action="share-squad">📋 Convocatoria</button>' : ''}
       <button class="btn-ghost" data-action="plan-photo">📷 Foto del entreno</button>
+      <button class="btn-ghost" data-action="open-roulette">🎡 Ruleta</button>
     </div>
     <div class="session-actions">
       <button class="btn-ghost grow" data-action="duplicate-tomorrow">Duplicar mañana</button>
@@ -3596,6 +3598,8 @@ function renderTeam() {
   const archivedCount = allSortedPlayers.filter((p) => p.archived).length;
   const sortedPlayers = showArchivedPlayers ? allSortedPlayers : allSortedPlayers.filter((p) => !p.archived);
   const attPlayers = [...sessionPlayers(s)].sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || a.name.localeCompare(b.name));
+  const secOpen = (k) => teamOpenSection === k;
+  const secToggle = (key, label, extra = '') => `<button class="dues-toggle" style="flex:1;width:auto" data-action="toggle-team-section" data-sec="${key}" aria-expanded="${secOpen(key)}"><b>${label}</b>${extra}<span class="dues-chev ${secOpen(key) ? 'open' : ''}">⌄</span></button>`;
 
   let attendanceHtml;
   if (!s) {
@@ -3609,13 +3613,10 @@ function renderTeam() {
     const pct = attPlayers.length ? Math.round((marked / attPlayers.length) * 100) : 0;
     attendanceHtml = `<div class="card" id="attendanceCard">
       <div style="display:flex;align-items:flex-start;gap:10px">
-        <div style="flex:1;min-width:0">
-          <h3>Asistencia</h3>
-          <p class="muted">${esc(fmtShort(s.date))} · ${esc(s.title)}${s.kind === 'partido' ? ' · Solo convocados' : ''}</p>
-        </div>
+        ${secToggle('attendance', `✅ Asistencia · ${marked}/${attPlayers.length} marcados`, `<span class="muted small" style="font-weight:700">${esc(fmtShort(s.date))} · ${esc(s.title)}${s.kind === 'partido' ? ' · Solo convocados' : ''}</span>`)}
         <button class="btn-ghost" data-action="attendance-all" ${attPlayers.length ? '' : 'disabled'}>Todos presentes</button>
       </div>
-      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      ${secOpen('attendance') ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       <p class="muted">${marked} de ${attPlayers.length} marcados · ${present} han venido${attPlayers.length && marked < attPlayers.length ? ` · <b>${attPlayers.length - marked} sin marcar</b>` : (attPlayers.length ? ' · <b>✓ Lista completa</b>' : '')}</p>
       ${attPlayers.length && marked < attPlayers.length ? `<p class="muted small" style="margin-top:-4px">⏳ Sin marcar: ${attPlayers.filter((p) => !(p.id in rec)).map((p) => esc(p.name)).join(', ')}</p>` : ''}
       ${attPlayers.map((p) => {
@@ -3637,18 +3638,18 @@ function renderTeam() {
             </div>
           </div>
         </div>`;
-      }).join('') || '<p class="muted" style="padding:10px 0">La plantilla está vacía. Añade jugadores abajo.</p>'}
+      }).join('') || '<p class="muted" style="padding:10px 0">La plantilla está vacía. Añade jugadores abajo.</p>'}` : ''}
     </div>`;
   }
 
   const rosterHtml = `<div class="card" id="rosterCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <h3>Plantilla <span class="muted" style="font-weight:700">(${sortedPlayers.length})</span></h3>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      ${secToggle('roster', `👥 Plantilla (${sortedPlayers.length})`)}
       <button class="btn-ghost btn-small" data-action="open-roulette">🎡 Ruleta</button>
       <button class="btn-ghost btn-small" data-action="paste-players">Pegar lista</button>
       <button class="btn-primary" data-action="new-player">+ Jugador</button>
     </div>
-    ${archivedCount ? `<button class="btn-ghost btn-small" data-action="toggle-archived" style="margin-bottom:8px">${showArchivedPlayers ? 'Ocultar archivados' : 'Mostrar archivados (' + archivedCount + ')'}</button>` : ''}
+    ${secOpen('roster') ? `${archivedCount ? `<button class="btn-ghost btn-small" data-action="toggle-archived" style="margin:8px 0">${showArchivedPlayers ? 'Ocultar archivados' : 'Mostrar archivados (' + archivedCount + ')'}</button>` : ''}
     ${sortedPlayers.map((p) => {
       const pp = playerAttendancePct(p.id);
       return `<div class="player-row"${p.archived ? ' style="opacity:.65"' : ''}>
@@ -3660,7 +3661,7 @@ function renderTeam() {
           <button class="mini-btn" data-action="player-delete" data-id="${p.id}" aria-label="Eliminar ${esc(p.name)}" style="color:var(--absent)">✕</button>
         </div>
       </div>`;
-    }).join('') || '<p class="muted" style="padding:10px 0">Todavía no hay jugadores. Toca «+ Jugador» para empezar.</p>'}
+    }).join('') || '<p class="muted" style="padding:10px 0">Todavía no hay jugadores. Toca «+ Jugador» para empezar.</p>'}` : ''}
   </div>`;
 
   const history = [...state.sessions]
@@ -3668,8 +3669,8 @@ function renderTeam() {
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 8);
   const historyHtml = `<div class="card">
-    <h3>Historial de asistencia</h3>
-    ${history.map((x) => {
+    ${secToggle('history', '🗂 Historial de asistencia')}
+    ${secOpen('history') ? history.map((x) => {
       const rec = getAttendance(x.id);
       const came = Object.values(rec).filter((v) => v === 'presente' || v === 'tarde').length;
       const d = parseISO(x.date);
@@ -3678,28 +3679,28 @@ function renderTeam() {
         <div class="player-info"><b>${esc(x.title)}</b><span>${came} de ${Object.keys(rec).length} vinieron</span></div>
         <span class="att-pct">${Object.keys(rec).length ? Math.round((came / Object.keys(rec).length) * 100) : 0}%</span>
       </div>`;
-    }).join('') || '<p class="muted" style="padding:10px 0">Sin registros todavía. Marca la asistencia de una sesión y aparecerá aquí.</p>'}
+    }).join('') || '<p class="muted" style="padding:10px 0">Sin registros todavía. Marca la asistencia de una sesión y aparecerá aquí.</p>' : ''}
   </div>`;
 
   const monthly = teamMonthlySummary();
   const monthlyHtml = `<div class="card" id="teamMonthlyCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <h3>Resumen de asistencia por mes</h3>
+    <div style="display:flex;align-items:center;gap:10px">
+      ${secToggle('monthly', '📊 Resumen por meses')}
       <button class="btn-ghost btn-small" data-action="share-monthly">📤 Resumen WhatsApp</button>
     </div>
-    ${monthly.map((m) => `<div class="month-row">
+    ${secOpen('monthly') ? monthly.map((m) => `<div class="month-row">
       <div class="month-top"><b>${esc(fmtMonth(m.key))}</b><span class="muted">${m.sessions} sesiones · ${m.present}/${m.marked} asistencias</span><span class="att-pct ${m.pct < 70 ? 'low' : ''}">${m.pct}%</span></div>
       <div class="month-bar"><i style="width:${m.pct}%"></i></div>
       ${m.matches ? `<p class="muted small" style="margin:6px 0 0">🤾 ${m.matches} ${m.matches === 1 ? 'partido' : 'partidos'} · ${m.gf}-${m.ga} en goles</p>` : ''}
-    </div>`).join('') || '<p class="muted" style="padding:10px 0">Sin datos todavía. Marca asistencias y aquí verás el porcentaje de cada mes.</p>'}
+    </div>`).join('') || '<p class="muted" style="padding:10px 0">Sin datos todavía. Marca asistencias y aquí verás el porcentaje de cada mes.</p>' : ''}
   </div>`;
   const fixturesSorted = [...(state.fixtures || [])].sort((a, b) => a.date.localeCompare(b.date));
   const fixturesHtml = `<div class="card" id="fixturesCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <h3>Calendario de partidos</h3>
+    <div style="display:flex;align-items:center;gap:10px">
+      ${secToggle('fixtures', '🤾 Calendario de partidos')}
       <button class="btn-primary btn-small" data-action="fixture-add">+ Partido</button>
     </div>
-    ${fixturesSorted.map((f) => {
+    ${secOpen('fixtures') ? fixturesSorted.map((f) => {
       const d = parseISO(f.date);
       return `<div class="history-row">
         <div class="history-date"><b>${d.getDate()}</b><span>${new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(d)}</span></div>
@@ -3708,7 +3709,7 @@ function renderTeam() {
         <button class="mini-btn" data-action="fixture-result" data-id="${f.id}" aria-label="Poner resultado">✎</button>
         <button class="mini-btn" data-action="fixture-delete" data-id="${f.id}" aria-label="Borrar partido" style="color:var(--absent)">✕</button>
       </div>`;
-    }).join('') || '<p class="muted" style="padding:10px 0">Sin partidos en el calendario. Añade el próximo rival.</p>'}
+    }).join('') || '<p class="muted" style="padding:10px 0">Sin partidos en el calendario. Añade el próximo rival.</p>' : ''}
   </div>`;
   const aggMap = {};
   state.sessions.filter((s) => s.teamId === currentTeam().id && s.kind === 'partido').forEach((s) => {
@@ -3726,15 +3727,15 @@ function renderTeam() {
   const topRob = [...aggList].filter((a) => a.rob > 0).sort((a, b) => b.rob - a.rob).slice(0, 5);
   const gkList = aggList.filter((a) => a.gkS + a.gkA > 0).sort((a, b) => b.gkS - a.gkS);
   const statLine = (a, txt) => `<div class="history-row" style="padding:8px 4px"><div class="player-info"><b>${esc(a.p.name)}</b><span>${txt}</span></div></div>`;
-  const statsHtml = `<div class="card" id="teamStatsCard"><h3>📊 Estadísticas de la temporada</h3>
-    ${aggList.length ? `
+  const statsHtml = `<div class="card" id="teamStatsCard">${secToggle('stats', '📊 Estadísticas de la temporada')}
+    ${secOpen('stats') ? (aggList.length ? `
     <p class="muted small" style="font-weight:800;margin:12px 0 2px">🤾 Máximos goleadores</p>${topGoals.map((a) => statLine(a, `${a.g} goles · ${a.shots} lanzamientos`)).join('')}
     ${topAst.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🎯 Máximos asistentes</p>${topAst.map((a) => statLine(a, `${a.ast} asistencias`)).join('')}` : ''}
     ${topPrec.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🎯 Mejor precisión (mín. 5 lanzamientos)</p>${topPrec.map((a) => statLine(a, `${Math.round((a.g / a.shots) * 100)}% · ${a.g}/${a.shots}`)).join('')}` : ''}
     ${topRob.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🛡️ Más robos de balón</p>${topRob.map((a) => statLine(a, `${a.rob} robos`)).join('')}` : ''}
     ${gkList.length ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">🧤 Porteros</p>${gkList.map((a) => statLine(a, `${a.gkS} paradas · ${a.gkA} encajados · ${Math.round((a.gkS / (a.gkS + a.gkA)) * 100)}% paradas`)).join('')}` : ''}
     ${aggList.some((a) => a.pe) ? `<p class="muted small" style="font-weight:800;margin:12px 0 2px">⚠️ A corregir</p>${[...aggList].sort((a, b) => b.pe - a.pe).slice(0, 3).filter((a) => a.pe).map((a) => statLine(a, `${a.pe} pérdidas · ${a.si} 7m forzados`)).join('')}` : ''}
-    ` : '<p class="muted" style="padding:10px 0">Todavía no hay estadísticas de partidos. Registra un partido (en vivo o posterior) y aparecerán aquí.</p>'}
+    ` : '<p class="muted" style="padding:10px 0">Todavía no hay estadísticas de partidos. Registra un partido (en vivo o posterior) y aparecerán aquí.</p>') : ''}
   </div>`;
   const backupLine = state.meta.lastBackupAt
     ? 'Última copia: ' + new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(state.meta.lastBackupAt))
@@ -3753,8 +3754,9 @@ function renderTeam() {
       <p class="muted small" style="margin:10px 0 0">Plantilla, sesiones y asistencia de <b>${esc(currentTeam().name)}</b>, separadas por categoría.</p>
     </div>
     <div class="card" id="customCard" style="margin-bottom:14px">
-      <h3>🎨 Personalizar equipo</h3>
-      <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
+      ${secToggle('custom', '🎨 Personalizar equipo')}
+      ${secOpen('custom') ? `<div style="margin-top:12px">
+      <div style="display:flex;gap:14px;align-items:center">
         ${currentTeam().logo ? `<img src="${esc(currentTeam().logo)}" class="team-logo-preview" alt="Logo de ${esc(currentTeam().name)}">` : `<div class="team-logo-placeholder" aria-hidden="true">${esc(initials(currentTeam().name))}</div>`}
         <div style="flex:1;min-width:0">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -3795,29 +3797,24 @@ function renderTeam() {
         <span class="avatar" data-kit-preview="player" style="${jerseyStyle({ position: 'Central', teamId: currentTeam().id })}">10</span>
         <span class="avatar" data-kit-preview="gk" style="${jerseyStyle({ position: 'Portero', teamId: currentTeam().id })}">1</span>
         <span>Así se verán los dorsales de jugadores y porteros en la plantilla, la asistencia, el marcador en vivo y las piezas de los esquemas.</span>
-      </div>
+      </div></div>` : ''}
     </div>
     ${attendanceHtml}
-    <div class="section-title" style="margin-left:2px">Tu copia local</div>
     <div class="card" id="backupCard">
-      <p style="margin:0 0 4px;font-weight:800;color:var(--blue-dark);font-size:14px">⭳ Copia de seguridad</p>
-      <p class="muted" style="margin:0 0 4px;line-height:1.5">${esc(backupLine)}</p>
+      ${secToggle('backup', '⭳ Copia de seguridad')}
+      ${secOpen('backup') ? `<p class="muted" style="margin:8px 0 4px;line-height:1.5">${esc(backupLine)}</p>
       <p class="muted" style="margin:0 0 12px;line-height:1.5">Todo vive solo en este teléfono: si se borran los datos del navegador se pierde todo. Guarda de vez en cuando un archivo de copia (ejercicios, equipos, sesiones y asistencia) y restauralo cuando lo necesites.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <button class="btn-primary btn-small" data-action="export-data">⭳ Exportar copia</button>
         <button class="btn-ghost" data-action="share-backup">Compartir copia</button>
         <button class="btn-ghost" data-action="import-data">Importar copia</button>
         <button class="btn-danger-ghost" data-action="reset-data">Restablecer ejemplo</button>
-      </div>
+      </div>` : ''}
     </div>
-    <div class="section-title" style="margin-left:2px">Plantilla y registro</div>
     ${rosterHtml}
     ${historyHtml}
-    <div class="section-title" style="margin-left:2px">Por meses</div>
     ${monthlyHtml}
-    <div class="section-title" style="margin-left:2px">Partidos</div>
     ${fixturesHtml}
-    <div class="section-title" style="margin-left:2px">Temporada</div>
     ${statsHtml}`;
 }
 
@@ -5448,6 +5445,7 @@ function handleAction(action, el) {
     }
     case 'new-player': openPlayerForm(null); break;
     case 'toggle-archived': showArchivedPlayers = !showArchivedPlayers; renderTeam(); break;
+    case 'toggle-team-section': teamOpenSection = (teamOpenSection === el.dataset.sec ? null : el.dataset.sec); renderTeam(); break;
     case 'toggle-dues': duesOpen = !duesOpen; renderHome(); renderAlerts(); break;
     case 'toggle-history': historyOpen = !historyOpen; renderHistory(); break;
     case 'toggle-annual': annualOpen = !annualOpen; renderAnnual(); break;
@@ -6709,7 +6707,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=65' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=66' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
