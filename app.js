@@ -84,6 +84,9 @@ let drillSort = 'relevancia';
 let filtersOpen = false;
 let showArchivedPlayers = false;
 let duesOpen = false;
+let monthOpen = false;
+let loadOpen = false;
+let planOpen = false;
 let historyOpen = false;
 let annualOpen = false;
 let defFilter = 'Todos';
@@ -1167,18 +1170,18 @@ function renderLoad() {
   const letters = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const withSession = new Set([...wl.sess.map((s) => s.date), ...(state.fixtures || []).map((f) => f.date)]);
   box.innerHTML = `<div class="card" style="margin-bottom:14px">
-    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
-      <b style="font-size:16px">Carga de la semana</b>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="dues-toggle" style="flex:1;width:auto" data-action="toggle-load" aria-expanded="${loadOpen}"><b style="font-size:16px">📊 Carga de la semana</b><span class="dues-chev ${loadOpen ? 'open' : ''}">⌄</span></button>
       <span style="display:flex;gap:8px;align-items:center"><span class="muted" style="text-transform:capitalize">${esc(fmtShort(wl.monday))} – ${esc(fmtShort(wl.days[6]))}</span><button class="btn-ghost btn-small" data-action="open-generator">✨ Generar</button></span>
     </div>
-    <div class="week-strip">${wl.days.map((dte, i) => `<div class="week-day ${withSession.has(dte) ? 'has' : ''} ${dte === todayISO() ? 'today' : ''}"><span>${letters[i]}</span><b>${parseISO(dte).getDate()}</b></div>`).join('')}</div>
+    ${loadOpen ? `<div class="week-strip">${wl.days.map((dte, i) => `<div class="week-day ${withSession.has(dte) ? 'has' : ''} ${dte === todayISO() ? 'today' : ''}"><span>${letters[i]}</span><b>${parseISO(dte).getDate()}</b></div>`).join('')}</div>
     ${wl.total ? `<div class="session-meta" style="margin:0">
       <span class="meta-chip"><strong>${wl.total}</strong> min en total</span>
       <span class="meta-chip">Intensidad alta: <strong>${wl.alta}</strong> min (${wl.pct}%)</span>
       <span class="meta-chip"><strong>${wl.sess.length}</strong> sesiones</span>
     </div>
     <div class="load-bar"><i style="width:${Math.min(100, wl.pct)}%${wl.pct >= 60 ? ';background:var(--amber)' : ''}"></i></div>`
-    : '<p class="muted" style="margin:0">Sin sesiones esta semana para este equipo. Crea una o copia una plantilla.</p>'}
+    : '<p class="muted" style="margin:0">Sin sesiones esta semana para este equipo. Crea una o copia una plantilla.</p>'}` : ''}
   </div>`;
 }
 
@@ -1219,9 +1222,11 @@ function renderPlan() {
   const plan = t.plan;
   if (!plan) {
     box.innerHTML = `<div class="card" style="margin-bottom:14px">
-      <b>🎯 Plan de objetivos</b>
-      <p class="muted small" style="margin:6px 0 12px;line-height:1.5">Di qué quieres mejorar para el próximo partido y la app te recomienda entrenamientos y un partido de preparación, adaptados al nivel de este equipo (${esc((LEVELS.find((l) => l.id === t.level) || {}).name || 'Senior')}).</p>
-      <button class="btn-primary btn-small" data-action="open-plan">Crear plan de objetivos</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="dues-toggle" style="flex:1;width:auto" data-action="toggle-plan" aria-expanded="${planOpen}"><b>🎯 Plan de objetivos</b><span class="dues-chev ${planOpen ? 'open' : ''}">⌄</span></button>
+        <button class="btn-primary btn-small" data-action="open-plan">Crear plan</button>
+      </div>
+      ${planOpen ? `<p class="muted small" style="margin:10px 0 0;line-height:1.5">Di qué quieres mejorar para el próximo partido y la app te recomienda entrenamientos y un partido de preparación, adaptados al nivel de este equipo (${esc((LEVELS.find((l) => l.id === t.level) || {}).name || 'Senior')}).</p>` : ''}
     </div>`;
     return;
   }
@@ -1234,15 +1239,18 @@ function renderPlan() {
   since.forEach((s) => (s.items || []).forEach((it) => { if (recs.some((d) => d.id === it.drillId)) usedRec.add(it.drillId); }));
   box.innerHTML = `<div class="card plan-card" style="margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-      <div style="min-width:0">
-        <div class="plan-kicker">🎯 OBJETIVO PARA EL PRÓXIMO PARTIDO</div>
-        <div class="plan-obj">${esc(obj.icon)} ${esc(obj.name)}</div>
-        <p class="muted small" style="margin:4px 0 0">${nextFx ? `Próximo partido: ${esc(nextFx.rival)} el ${esc(fmtShort(nextFx.date))}` : (plan.matchDate ? `Partido objetivo: ${esc(fmtShort(plan.matchDate))}` : 'Sin partido en el calendario')}</p>
-        ${plan.note ? `<p class="muted small" style="margin:4px 0 0">${esc(plan.note)}</p>` : ''}
-        <p class="muted small" style="margin:6px 0 0">Nivel ${esc(lvl.name)} · ${since.length} sesiones desde el plan · ${usedRec.size}/${recs.length} ejercicios recomendados ya usados</p>
-      </div>
+      <button class="dues-toggle" style="flex:1;width:auto" data-action="toggle-plan" aria-expanded="${planOpen}">
+        <span style="min-width:0;text-align:left">
+          <span class="plan-kicker" style="display:block">🎯 OBJETIVO PARA EL PRÓXIMO PARTIDO</span>
+          <span class="plan-obj">${esc(obj.icon)} ${esc(obj.name)}</span>
+        </span>
+        <span class="dues-chev ${planOpen ? 'open' : ''}">⌄</span>
+      </button>
       <button class="mini-btn" data-action="open-plan" aria-label="Editar plan">✎</button>
     </div>
+    ${planOpen ? `<p class="muted small" style="margin:4px 0 0">${nextFx ? `Próximo partido: ${esc(nextFx.rival)} el ${esc(fmtShort(nextFx.date))}` : (plan.matchDate ? `Partido objetivo: ${esc(fmtShort(plan.matchDate))}` : 'Sin partido en el calendario')}</p>
+    ${plan.note ? `<p class="muted small" style="margin:4px 0 0">${esc(plan.note)}</p>` : ''}
+    <p class="muted small" style="margin:6px 0 0">Nivel ${esc(lvl.name)} · ${since.length} sesiones desde el plan · ${usedRec.size}/${recs.length} ejercicios recomendados ya usados</p>
     <p class="plan-tip">💡 <b>Para el partido:</b> ${esc(obj.tip)}</p>
     <div style="margin-top:10px">${recs.map((d) => {
       const ad = levelAdaptation(d, lvl.id);
@@ -1253,7 +1261,7 @@ function renderPlan() {
       <button class="btn-ghost btn-small" data-action="plan-match">🤾 Crear partido de preparación</button>
       <button class="btn-ghost btn-small" data-action="share-plan">📤 Compartir plan</button>
       <button class="btn-danger-ghost btn-small" data-action="delete-plan">Borrar plan</button>
-    </div>
+    </div>` : ''}
   </div>`;
 }
 
@@ -2309,14 +2317,14 @@ function renderMonth() {
     cells += `<button class="month-day ${iso === todayISO() ? 'today' : ''} ${s ? 'has-sess' : ''} ${s && s.kind === 'partido' ? 'partido' : ''} ${isHol ? 'holiday' : ''}" data-action="month-day" data-date="${iso}" aria-label="${iso}${s ? ' · ' + esc(s.title) : ''}${isHol ? ' · Festivo' : ''}"><b>${d}</b>${s ? '<i class="mdot"></i>' : ''}</button>`;
   }
   box.innerHTML = `<div class="card month-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div style="display:flex;align-items:center;gap:8px">
       <button class="mini-btn" data-action="month-prev" aria-label="Mes anterior">‹</button>
-      <b style="text-transform:capitalize">${MONTH_NAMES_ES[mo]} ${y}</b>
+      <button class="dues-toggle" style="flex:1;justify-content:center;width:auto" data-action="toggle-month" aria-expanded="${monthOpen}"><b style="text-transform:capitalize">📅 ${MONTH_NAMES_ES[mo]} ${y}</b><span class="dues-chev ${monthOpen ? 'open' : ''}">⌄</span></button>
       <span style="display:flex;gap:6px"><button class="mini-btn" style="width:auto;padding:0 12px;font-size:13px" data-action="month-today" aria-label="Ir al mes actual">Hoy</button><button class="mini-btn" data-action="month-next" aria-label="Mes siguiente">›</button></span>
     </div>
-    <div class="month-grid month-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    ${monthOpen ? `<div class="month-grid month-head" style="margin-top:8px"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
     <div class="month-grid">${cells}</div>
-    <p class="muted small" style="margin:6px 0 0">${Object.keys(sessMap).length} sesiones este mes · punto azul = entrenamiento, naranja = partido, número rojo = festivo. Toca un día para abrirlo.</p>
+    <p class="muted small" style="margin:6px 0 0">${Object.keys(sessMap).length} sesiones este mes · punto azul = entrenamiento, naranja = partido, número rojo = festivo. Toca un día para abrirlo.</p>` : ''}
   </div>`;
 }
 function annualDefaults() {
@@ -3725,6 +3733,9 @@ function handleAction(action, el) {
     case 'month-prev': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() - 1, 1)); renderMonth(); break; }
     case 'month-next': { const d = parseISO(monthCursorISO); monthCursorISO = toISODate(new Date(d.getFullYear(), d.getMonth() + 1, 1)); renderMonth(); break; }
     case 'month-today': monthCursorISO = todayISO().slice(0, 7) + '-01'; renderMonth(); break;
+    case 'toggle-month': monthOpen = !monthOpen; renderMonth(); break;
+    case 'toggle-load': loadOpen = !loadOpen; renderLoad(); break;
+    case 'toggle-plan': planOpen = !planOpen; renderPlan(); break;
     case 'month-day': {
       currentDate = el.dataset.date;
       monthCursorISO = currentDate.slice(0, 7) + '-01';
