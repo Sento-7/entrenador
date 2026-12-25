@@ -12,12 +12,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=66">
+  <link rel="stylesheet" href="styles.css?v=67">
 </head>
 <body>
   <div class="phone">
     <header class="app-header">
-      <div class="brand">
+      <div class="brand" data-action="open-profile" role="button" tabindex="0" aria-label="Abrir mi perfil" title="Mi perfil">
         <div class="logo" id="headerLogo" aria-hidden="true">
           <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffffff" stroke="#123E6E" stroke-width="2.4"/><polygon points="20,13 26.7,17.8 24.1,25.6 15.9,25.6 13.3,17.8" fill="#123E6E"/><path d="M20 13V5M26.7 17.8 34 15.5M24.1 25.6 29 32M15.9 25.6 11 32M13.3 17.8 6 15.5" stroke="#123E6E" stroke-width="1.8" fill="none"/></svg>
         </div>
@@ -470,6 +470,39 @@
     </div>
   </div>
 
+  <!-- MODAL: PERFIL -->
+  <div class="modal-backdrop" id="profileModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <div class="modal-head">
+        <h3 id="profileTitle">👤 Mi perfil</h3>
+        <button class="icon-btn light" data-action="close-modal" data-target="profileModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="profileForm">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+          <div id="profileAvatar" class="profile-avatar">?</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-ghost btn-small" data-action="profile-photo">📷 Foto de perfil</button>
+              <button type="button" class="btn-ghost btn-small" id="profilePhotoRemoveBtn" data-action="profile-photo-remove" hidden>Quitar foto</button>
+            </div>
+            <p class="muted small" style="margin:6px 0 0">Tu foto e iniciales se ven en la cabecera. Todo se guarda solo en este teléfono.</p>
+          </div>
+        </div>
+        <label>Nombre<input id="profileName" maxlength="50" placeholder="Ej.: Alex García"></label>
+        <label>Rol
+          <select id="profileRole">
+            <option>Entrenador/a</option><option>Ayudante</option><option>Preparador/a físico</option><option>Coordinador/a</option><option>Delegado/a</option>
+          </select>
+        </label>
+        <label>Club<input id="profileClub" maxlength="60" placeholder="Ej.: C.B. Ejemplo"></label>
+        <label>Sobre mí (opcional)<textarea id="profileBio" rows="3" maxlength="200" placeholder="Ej.: Entreno categorías base desde 2018…"></textarea></label>
+        <div id="profileStats" class="session-meta" style="margin:0 0 14px"></div>
+        <button class="btn-primary wide" type="submit">Guardar perfil</button>
+      </form>
+    </div>
+  </div>
+  <input type="file" id="profileFile" accept="image/*" hidden>
+
   <!-- MODAL: AJUSTES -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -533,7 +566,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=66"></script>
+  <script src="app.js?v=67"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -549,7 +582,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=66' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=67' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

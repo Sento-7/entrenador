@@ -28,6 +28,7 @@
   --nav-h:74px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{
   margin:0;
@@ -61,7 +62,7 @@ body{
   overflow:hidden;
   background:linear-gradient(125deg,var(--blue-deep) 0%,var(--blue-dark) 38%,var(--blue) 78%,#3e92d6 100%);
   color:#fff;
-  padding:calc(20px + env(safe-area-inset-top)) 18px 18px;
+  padding:calc(20px + env(safe-area-inset-top, 0px)) 18px 18px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -374,6 +375,11 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 .att-today.t-aviso{background:var(--blue-light);color:var(--blue-dark)}
 .att-btn.on-aviso{background:var(--blue-light);border-color:var(--blue);color:var(--blue-dark)}
 .roulette-pointer{width:0;height:0;margin:2px auto -14px;position:relative;z-index:2;border-left:14px solid transparent;border-right:14px solid transparent;border-top:20px solid var(--accent);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.brand{cursor:pointer}
+.header-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--blue-deep);display:grid;place-items:center;font-weight:900;font-size:15px;flex:none;border:2px solid rgba(255,255,255,.75);overflow:hidden}
+.header-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-avatar{width:76px;height:76px;border-radius:50%;background:var(--blue-light);color:var(--blue-dark);display:grid;place-items:center;font-size:26px;font-weight:900;flex:none;overflow:hidden;border:2px solid var(--line)}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .dues-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:left;min-height:44px;cursor:pointer}
 .dues-toggle .dues-chev{transition:transform .2s;color:var(--muted);font-size:18px;flex:none}
 .dues-toggle .dues-chev.open{transform:rotate(180deg)}
@@ -428,7 +434,7 @@ textarea.notes-input:focus{outline:2px solid var(--blue-mid);border-color:var(--
 }
 /* Cabecera compacta en móviles reales: que el botón Menú nunca quede fuera */
 @media (max-width:480px){
-  .app-header{padding:14px 12px 12px}
+  .app-header{padding:calc(14px + env(safe-area-inset-top, 0px)) 12px 12px}
   .logo{width:40px;height:40px;border-radius:12px}
   .brand{gap:9px;flex:1 1 auto;min-width:0}
   .brand>div{min-width:0}
@@ -837,7 +843,7 @@ html.dark .team-level-select{background:#0a1b2e!important;color:var(--ink)!impor
 .nav-badge[hidden]{display:none!important}
 /* Cabecera compacta según el ancho real del contenedor (móvil), en cualquier viewport */
 @container (max-width:560px){
-  .app-header{padding:14px 12px 12px}
+  .app-header{padding:calc(14px + env(safe-area-inset-top, 0px)) 12px 12px}
   .logo{width:40px;height:40px;border-radius:12px}
   .brand{gap:9px;flex:1 1 auto;min-width:0}
   .brand>div{min-width:0}
@@ -1013,8 +1019,12 @@ html.dark .intv-input,html.dark .retro-input,html.dark .retro-gk-input,html.dark
 .live-player-row.shooter{box-shadow:inset 0 0 0 2px var(--accent)}
 .live-player-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .live-player-row .pinfo{flex:1;min-width:0;text-align:left}
-.live-player-row .pinfo b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-player-row .pinfo b{display:block;font-size:14.5px;line-height:1.25;overflow-wrap:break-word}
 .live-player-row .pinfo span{font-size:12.5px;color:#a9d8bc}
 .live-pbtn{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:var(--btn-r);padding:0 14px;min-height:44px;font-weight:800;font-size:15px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
 .live-pbtn.gol{background:var(--accent);border-color:var(--accent);color:var(--blue-deep)}
 .live-excl-chip{background:#fbbf24;color:#3a2403;border-radius:999px;padding:4px 9px;font-weight:900;font-size:12.5px;font-variant-numeric:tabular-nums;flex:none}
+/* App instalada (PWA) en iPhone: margen extra bajo la Dynamic Island por si el inset viene corto */
+@media (display-mode: standalone){
+  .app-header{padding-top:calc(14px + env(safe-area-inset-top, 0px) + 8px)}
+}

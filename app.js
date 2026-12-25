@@ -696,8 +696,15 @@ function migrateState(st) {
   st.fixtures.forEach((f) => { if (!f.time) f.time = ''; if (!f.place) f.place = ''; if (!f.scout) f.scout = ''; });
   (st.players || []).forEach((p) => { if (p.dominant === undefined) p.dominant = ''; if (p.birth === undefined) p.birth = ''; if (p.archived === undefined) p.archived = false; });
   (st.players || []).forEach((p) => { if (p.returnDate === undefined) p.returnDate = ''; });
-  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false, holidays: [], annualCfg: null }, st.settings || {});
+  st.settings = Object.assign({ liveTimer: true, timerSound: true, timerVibrate: true, theme: 'auto', textSize: 'normal', boardShapes: false, installDismissed: false, gyro: false, holidays: [], annualCfg: null, profile: { name: '', role: 'Entrenador/a', club: '', photo: null, bio: '' } }, st.settings || {});
   if (!Array.isArray(st.settings.holidays)) st.settings.holidays = [];
+  if (!st.settings.profile || typeof st.settings.profile !== 'object') st.settings.profile = { name: '', role: 'Entrenador/a', club: '', photo: null, bio: '' };
+  st.settings.profile.name = String(st.settings.profile.name || '').slice(0, 50);
+  st.settings.profile.role = String(st.settings.profile.role || 'Entrenador/a').slice(0, 30);
+  st.settings.profile.club = String(st.settings.profile.club || '').slice(0, 60);
+  st.settings.profile.bio = String(st.settings.profile.bio || '').slice(0, 200);
+  if (st.settings.profile.photo && (st.settings.profile.photo.length > 400000 || !/^data:image\/(png|jpe?g|webp);base64,/i.test(st.settings.profile.photo))) st.settings.profile.photo = null;
+  if (st.settings.profile.photo === undefined) st.settings.profile.photo = null;
   st.templates = Array.isArray(st.templates) ? st.templates : [];
   if (!st.attendance || typeof st.attendance !== 'object' || Array.isArray(st.attendance)) st.attendance = {};
   st.meta = st.meta || { lastBackupAt: null };
@@ -1267,6 +1274,37 @@ function renderPlan() {
   </div>`;
 }
 
+const DEFAULT_HEADER_LOGO = document.getElementById('headerLogo') ? document.getElementById('headerLogo').innerHTML : '';
+function profileInitials(name) {
+  return ((String(name || '').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('')) || '?').toUpperCase();
+}
+function renderHeaderProfile() {
+  const el = $('#headerLogo');
+  if (!el) return;
+  const pr = (state.settings && state.settings.profile) || {};
+  if (pr.photo) el.innerHTML = `<img src="${esc(pr.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`;
+  else if (pr.name) el.innerHTML = `<div class="header-avatar">${esc(profileInitials(pr.name))}</div>`;
+  else el.innerHTML = DEFAULT_HEADER_LOGO;
+}
+function renderProfileAvatar() {
+  const el = $('#profileAvatar');
+  if (!el) return;
+  const pr = (state.settings && state.settings.profile) || {};
+  el.innerHTML = pr.photo ? `<img src="${esc(pr.photo)}" alt="">` : esc(profileInitials(pr.name || ''));
+  const rm = $('#profilePhotoRemoveBtn');
+  if (rm) rm.hidden = !pr.photo;
+}
+function openProfile() {
+  const pr = state.settings.profile || { name: '', role: 'Entrenador/a', club: '', photo: null, bio: '' };
+  $('#profileName').value = pr.name || '';
+  $('#profileRole').value = pr.role || 'Entrenador/a';
+  $('#profileClub').value = pr.club || '';
+  $('#profileBio').value = pr.bio || '';
+  renderProfileAvatar();
+  const st = $('#profileStats');
+  if (st) st.innerHTML = `<span class="meta-chip"><strong>${state.sessions.length}</strong> sesiones</span><span class="meta-chip"><strong>${state.drills.length}</strong> ejercicios</span><span class="meta-chip"><strong>${teamPlayers().length}</strong> jugadores</span><span class="meta-chip"><strong>${state.sessions.filter((s) => s.kind === 'partido').length}</strong> partidos</span>`;
+  openModal('profileModal');
+}
 function renderHome() {
   const box = $('#homeBox');
   if (!box) return;
@@ -1285,7 +1323,7 @@ function renderHome() {
   box.innerHTML = `
     <div class="card home-hero" style="margin-bottom:14px">
       <div class="home-greet">${greet} 👋</div>
-      <p class="muted small" style="color:#dceBFF;margin:5px 0 0">${esc(t.name)}${lvl ? ' · Nivel ' + esc(lvl) : ''} · ${esc(fmtLong(currentDate))}</p>
+      <p class="muted small" style="color:#dceBFF;margin:5px 0 0">${(state.settings.profile && state.settings.profile.name) ? esc(state.settings.profile.name) + (state.settings.profile.role ? ' · ' + esc(state.settings.profile.role) : '') + ' · ' : ''}${esc(t.name)}${lvl ? ' · Nivel ' + esc(lvl) : ''} · ${esc(fmtLong(currentDate))}</p>
       ${s ? `<div class="home-today"><b>${esc(s.title)}</b><span>${esc(s.start || '')}${s.end ? '–' + esc(s.end) : ''} · ${s.items.length} ejercicios · ${s.end && !s.items.length ? Math.max(0, timeToMins(s.end) - timeToMins(s.start || '18:00')) + ' min de horario' : sessionTotal(s) + ' min'}${attTotal ? ` · 👥 ${attPresent}/${attTotal}` : ''}${wk.total ? ` · Semana ${wk.total} min` : ''}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           ${state.settings.liveTimer && s.items.length ? '<button class="btn-primary btn-small" data-action="start-live">▶ Entrenar ahora</button>' : ''}
@@ -1504,10 +1542,19 @@ function renderTeamSelectors() {
   const hl = $('#headerLogo');
   if (hl) {
     const t = currentTeam();
-    hl.innerHTML = t.logo
-      ? `<img src="${esc(t.logo)}" alt="" class="team-logo-img">`
-      : ballIcon('#123E6E', 34);
-    hl.classList.toggle('has-logo', !!t.logo);
+    const pr = (state.settings && state.settings.profile) || {};
+    if (pr.photo) {
+      hl.innerHTML = `<img src="${esc(pr.photo)}" alt="" class="team-logo-img">`;
+      hl.classList.toggle('has-logo', true);
+    } else if (pr.name) {
+      hl.innerHTML = `<div class="header-avatar">${esc(profileInitials(pr.name))}</div>`;
+      hl.classList.toggle('has-logo', false);
+    } else {
+      hl.innerHTML = t.logo
+        ? `<img src="${esc(t.logo)}" alt="" class="team-logo-img">`
+        : ballIcon('#123E6E', 34);
+      hl.classList.toggle('has-logo', !!t.logo);
+    }
   }
   document.querySelectorAll('.team-select').forEach((sel) => {
     sel.innerHTML = state.teams.map((t) =>
@@ -2481,6 +2528,7 @@ function renderAll() {
   const phoneEl = document.querySelector('.phone');
   const prevMinH = phoneEl ? phoneEl.style.minHeight : '';
   if (phoneEl && sy > 0) phoneEl.style.minHeight = de.scrollHeight + 'px'; // la pagina no se encoge al redibujar: sin excursion arriba/abajo
+  renderHeaderProfile();
   renderTeamSelectors(); renderAlerts(); renderLoad(); renderPlan(); renderHome(); renderMonth(); renderSessions(); renderTemplates(); renderHistory(); renderAnnual(); renderDrills(); renderTeam(); renderTeamSelectors();
   if (sy > 0) {
     const prevSB = de.style.scrollBehavior;
@@ -3923,6 +3971,15 @@ function handleAction(action, el) {
       save(); renderAll(); break;
     }
     case 'open-roulette': openRoulette(); break;
+    case 'open-profile': openProfile(); break;
+    case 'profile-photo': $('#profileFile').click(); break;
+    case 'profile-photo-remove': {
+      if (!state.settings.profile) state.settings.profile = { name: '', role: 'Entrenador/a', club: '', photo: null, bio: '' };
+      state.settings.profile.photo = null;
+      save(); renderProfileAvatar(); renderHeaderProfile();
+      toast('Foto de perfil eliminada');
+      break;
+    }
     case 'roulette-spin': spinRoulette(); break;
     case 'attendance-all': {
       if (!s) break;
@@ -4625,7 +4682,7 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  const t = e.target.closest && e.target.closest('[data-action="live-player-tap"], [data-action="open-board"]');
+  const t = e.target.closest && e.target.closest('[data-action="live-player-tap"], [data-action="open-board"], [data-action="open-profile"]');
   if (t && e.target === t) { e.preventDefault(); handleAction(t.dataset.action, t); }
 });
 
@@ -4677,6 +4734,36 @@ document.addEventListener('change', (e) => {
       renderAll();
       openRetro();
     });
+    return;
+  }
+  if (e.target.id === 'profileFile' && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!/^image\//.test(file.type) || file.size > 8 * 1024 * 1024) { toast('Elige una imagen válida (máx. 8 MB)'); return; }
+    if (!state.settings.profile) state.settings.profile = { name: '', role: 'Entrenador/a', club: '', photo: null, bio: '' };
+    const pr = state.settings.profile;
+    const prevPhoto = pr.photo || null;
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 256;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        let dataUrl = cv.toDataURL('image/png');
+        if (dataUrl.length > 350000) dataUrl = cv.toDataURL('image/jpeg', 0.82);
+        pr.photo = dataUrl;
+        if (!save()) { pr.photo = prevPhoto; toast('Sin espacio para guardar la foto'); URL.revokeObjectURL(objUrl); return; }
+        renderProfileAvatar(); renderHeaderProfile();
+        toast('Foto de perfil guardada');
+      } catch (err) { toast('No se ha podido usar esa imagen'); }
+      URL.revokeObjectURL(objUrl);
+    };
+    img.onerror = () => { toast('No se ha podido usar esa imagen'); URL.revokeObjectURL(objUrl); };
+    img.src = objUrl;
     return;
   }
   if (e.target.id === 'annualMode') {
@@ -4970,6 +5057,21 @@ $('#drillForm').addEventListener('submit', (e) => {
     toast('Ejercicio guardado en tu biblioteca');
   }
   save(); closeAllModals(); renderAll();
+});
+
+$('#profileForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const prevPhoto = (state.settings.profile && state.settings.profile.photo) || null;
+  state.settings.profile = {
+    name: $('#profileName').value.trim(),
+    role: $('#profileRole').value || 'Entrenador/a',
+    club: $('#profileClub').value.trim(),
+    bio: $('#profileBio').value.trim(),
+    photo: prevPhoto,
+  };
+  save(); renderHeaderProfile(); renderAll();
+  closeModal('profileModal');
+  toast('Perfil guardado');
 });
 
 $('#playerForm').addEventListener('submit', (e) => {
