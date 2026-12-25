@@ -81,6 +81,7 @@ let materialFilter = '';
 let posFilter = 'Todos';
 let pickerCatFilter = 'Todos';
 let drillSort = 'relevancia';
+let filtersOpen = false;
 let showArchivedPlayers = false;
 let duesOpen = false;
 let historyOpen = false;
@@ -1532,6 +1533,10 @@ function renderDrills() {
   $('#defChips').innerHTML = '<span class="muted" style="align-self:center;font-weight:800;font-size:13px">Defensa:</span>' +
     [{ id: 'Todos', label: 'Todas' }, ...DEF_ROLES].map((r) => `<button class="chip ${defFilter === r.id ? 'on' : ''}" data-action="def-chip" data-def="${esc(r.id)}" aria-pressed="${defFilter === r.id}">${esc(r.label)}</button>`).join('');
 
+  const activeFilters = (drillCatFilter !== 'Todos' ? 1 : 0) + (posFilter !== 'Todos' ? 1 : 0) + (defFilter !== 'Todos' ? 1 : 0) + (materialFilter.trim() ? 1 : 0) + (drillSort !== 'relevancia' ? 1 : 0);
+  const fb = $('#filtersBox'); if (fb) fb.hidden = !filtersOpen;
+  const tb = $('#filtersToggleBtn'); if (tb) { tb.setAttribute('aria-expanded', String(filtersOpen)); const ch = tb.querySelector('.dues-chev'); if (ch) ch.classList.toggle('open', filtersOpen); }
+  const fc = $('#filtersCount'); if (fc) { fc.textContent = activeFilters ? String(activeFilters) : ''; fc.style.display = activeFilters ? '' : 'none'; }
   const list = filteredDrills();
   $('#drillsCount').textContent = `${state.drills.length} ejercicios guardados · ${list.length} visibles`;
 
@@ -3674,6 +3679,7 @@ function handleAction(action, el) {
     case 'next-day': currentDate = addDaysISO(currentDate, 1); renderAll(); break;
     case 'go-today': currentDate = todayISO(); renderAll(); break;
     case 'goto-date': currentDate = el.dataset.date; renderAll(); switchTab('sesiones'); break;
+    case 'toggle-filters': filtersOpen = !filtersOpen; renderDrills(); break;
     case 'sort-chip': {
       drillSort = el.dataset.sort;
       document.querySelectorAll('[data-action="sort-chip"]').forEach((c) => c.classList.toggle('on', c.dataset.sort === drillSort));

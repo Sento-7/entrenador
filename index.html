@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=63">
+  <link rel="stylesheet" href="styles.css?v=64">
 </head>
 <body>
   <div class="phone">
@@ -87,6 +87,8 @@
           <span aria-hidden="true">⌕</span>
           <input id="drillSearch" type="search" aria-label="Buscar ejercicios" placeholder="Buscar ejercicio, objetivo o material…" autocomplete="off">
         </div>
+        <button id="filtersToggleBtn" class="btn-ghost btn-small" data-action="toggle-filters" aria-expanded="false" style="margin:10px 0 2px">🔍 Filtros <span id="filtersCount" class="att-pct" style="display:none"></span><span class="dues-chev">⌄</span></button>
+        <div id="filtersBox" hidden>
         <div class="search-box" style="height:42px;margin-bottom:10px">
           <span aria-hidden="true" style="font-size:16px">🧰</span>
           <input id="materialFilter" type="search" placeholder="Solo con este material: ej. conos, balones…" autocomplete="off" aria-label="Filtrar por material disponible">
@@ -110,6 +112,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px">
           <button class="btn-ghost btn-small" data-action="share-drills">📤 Compartir ejercicios</button>
           <button class="btn-ghost btn-small" data-action="import-drills">📥 Importar ejercicios</button>
+        </div>
         </div>
         <div id="drillsBox"></div>
       </section>
@@ -530,7 +533,7 @@
   <input type="file" id="fichaFile" accept="image/*" capture="environment" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=63"></script>
+  <script src="app.js?v=64"></script>
   <script>
   /* Auto-reparación: si el HTML es nuevo pero el JS quedó antiguo en caché
      (mezcla de versiones), se limpian caché y service worker y se recarga sola. */
@@ -546,7 +549,7 @@
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=63' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=64' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
