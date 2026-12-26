@@ -2487,7 +2487,7 @@ function weekLoad(teamId, refISO) {
 }
 function playerStats(pid) {
   const monthKey = currentDate.slice(0, 7);
-  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0, turnovers = 0, sevensForced = 0, gkSaves = 0, gkAgainst = 0, assists = 0, steals = 0;
+  let totalMin = 0, monthMin = 0, goals = 0, missed = 0, shots = 0, turnovers = 0, sevensForced = 0, gkSaves = 0, gkAgainst = 0, assists = 0, steals = 0, matchMin = 0;
   state.sessions.forEach((s) => {
     const rec = getAttendance(s.id);
     if (rec[pid] === 'presente' || rec[pid] === 'tarde') {
@@ -2498,6 +2498,7 @@ function playerStats(pid) {
       const a = matchPlayerAgg(s, pid);
       goals += a.g; missed += a.f; shots += a.shots; turnovers += a.pe; sevensForced += a.si;
       gkSaves += a.gkS; gkAgainst += a.gkA; assists += a.ast; steals += a.rob;
+      matchMin += storedMatchMinutes(s, pid);
     }
   });
   let streak = 0;
@@ -2506,7 +2507,7 @@ function playerStats(pid) {
     const v = getAttendance(s.id)[pid];
     if (v === 'presente' || v === 'tarde') streak++; else break;
   }
-  return { totalMin, monthMin, streak, goals, missed, shots, turnovers, sevensForced, gkSaves, gkAgainst, assists, steals, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
+  return { totalMin, monthMin, streak, goals, missed, shots, turnovers, sevensForced, gkSaves, gkAgainst, assists, steals, matchMin, totalPct: playerAttendancePct(pid), monthPct: playerPctInMonth(pid, monthKey) };
 }
 function playerAttendancePct(playerId) {
   let total = 0, present = 0;
@@ -3579,7 +3580,7 @@ function onBoardUp() {
 }
 
 /* ---------------- Ruleta de jugador ---------------- */
-let roulettePlayers = [], roulettePool = [], rouletteRotation = 0, rouletteSpinning = false;
+let roulettePlayers = [], roulettePool = [], rouletteRotation = 0, rouletteSpinning = false, roulettePoolKey = '';
 function rouletteFinalRotation(current, idx, n) {
   const seg = Math.PI * 2 / n;
   const TAU = Math.PI * 2;
@@ -3640,7 +3641,12 @@ function openRoulette() {
     return;
   }
   roulettePlayers = attending;
-  roulettePool = roulettePlayers.map((p) => p.id);
+  const poolKey = attending.map((p) => p.id).sort().join(',');
+  if (roulettePoolKey !== poolKey) { roulettePool = roulettePlayers.map((p) => p.id); roulettePoolKey = poolKey; }
+  else {
+    roulettePool = roulettePool.filter((id) => attending.some((p) => p.id === id));
+    if (!roulettePool.length) roulettePool = roulettePlayers.map((p) => p.id);
+  }
   rouletteRotation = 0;
   rouletteSpinning = false;
   const cv = $('#rouletteCanvas');
@@ -3742,9 +3748,10 @@ function renderTeam() {
     ${secOpen('roster') ? `${archivedCount ? `<button class="btn-ghost btn-small" data-action="toggle-archived" style="margin:8px 0">${showArchivedPlayers ? 'Ocultar archivados' : 'Mostrar archivados (' + archivedCount + ')'}</button>` : ''}
     ${sortedPlayers.map((p) => {
       const pp = playerAttendancePct(p.id);
+      const mm = playerSeasonMatchMinutes(p.id);
       return `<div class="player-row"${p.archived ? ' style="opacity:.65"' : ''}>
         <div class="avatar" style="${jerseyStyle(p)}">${p.number ? esc(p.number) : initials(p.name)}</div>
-        <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${p.dominant ? ' · ' + esc(p.dominant) : ''}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}${p.archived ? ' · 📦 Archivado' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
+        <div class="player-info"><b>${esc(p.name)}</b><span>${esc(p.position || 'Sin posición')}${p.dominant ? ' · ' + esc(p.dominant) : ''}${pp !== null ? ' · ' + pp + '% de asistencia' : ''}${mm ? ' · 🤾 ' + mm + ' min en partidos' : ''}${p.archived ? ' · 📦 Archivado' : ''}</span>${p.notes ? `<span class="player-note">${esc(p.notes)}</span>` : ''}${p.returnDate ? `<span class="player-note">✚ Vuelve el ${esc(fmtShort(p.returnDate))}</span>` : ''}</div>
         <div class="row-actions">
           <button class="mini-btn" data-action="print-player" data-id="${p.id}" aria-label="Imprimir informe de ${esc(p.name)}">📄</button>
           <button class="mini-btn" data-action="player-edit" data-id="${p.id}" aria-label="Editar ${esc(p.name)}">✎</button>
@@ -3795,6 +3802,7 @@ function renderTeam() {
       return `<div class="history-row">
         <div class="history-date"><b>${d.getDate()}</b><span>${new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(d)}</span></div>
         <div class="player-info"><b>${f.home ? 'vs' : '@'} ${esc(f.rival)}</b><span>${f.result ? 'Resultado: ' + esc(f.result) : 'Todavía sin jugar'}${f.time ? ' · ' + esc(f.time) : ''}${f.place ? ' · ' + esc(f.place) : ''}</span>${f.scout ? `<span class="player-note">Scouting: ${esc(f.scout)}</span>` : ''}</div>
+        <button class="btn-ghost btn-small" data-action="fixture-create-session" data-id="${f.id}">🤾 Sesión</button>
         <button class="mini-btn" data-action="fixture-share" data-id="${f.id}" aria-label="Compartir partido">📤</button>
         <button class="mini-btn" data-action="fixture-result" data-id="${f.id}" aria-label="Poner resultado">✎</button>
         <button class="mini-btn" data-action="fixture-delete" data-id="${f.id}" aria-label="Borrar partido" style="color:var(--absent)">✕</button>
@@ -4734,6 +4742,25 @@ function playerMatchMinutes(s, pid, elapsedNow) {
   if (on) total += Math.max(0, (Number(elapsedNow) || 0) - last);
   return Math.floor(total / 60);
 }
+function storedMatchMinutes(s, pid) {
+  const st = matchStats(s);
+  let on = true, last = 0, total = 0;
+  (st.subs || []).forEach((ev) => {
+    if (ev.pid !== pid) return;
+    if (ev.on && !on) { on = true; last = Number(ev.at) || 0; }
+    else if (!ev.on && on) { total += Math.max(0, (Number(ev.at) || 0) - last); on = false; }
+  });
+  const team = state.teams.find((t) => t.id === s.teamId);
+  const fullSecs = 2 * matchPeriodSecs(team ? team.level : 'senior');
+  const endSecs = s.status === 'completada' ? fullSecs : (st.subs && st.subs.length ? Math.max(...st.subs.map((e) => Number(e.at) || 0)) : 0);
+  if (on) total += Math.max(0, endSecs - last);
+  return Math.floor(total / 60);
+}
+function playerSeasonMatchMinutes(pid) {
+  let tot = 0;
+  state.sessions.filter((s) => s.kind === 'partido' && s.match && s.teamId === currentTeam().id).forEach((s) => { tot += storedMatchMinutes(s, pid); });
+  return tot;
+}
 function liveToggleSub(pid) {
   const sess = live && sessionById(live.sessionId);
   if (!sess || sess.kind !== 'partido') return;
@@ -5233,7 +5260,7 @@ function buildPlayerPrint(p) {
     `${currentTeam().logo ? `<img src="${esc(currentTeam().logo)}" style="height:46px;vertical-align:middle;margin-right:10px" alt="">` : ''}<h1 style="display:inline">${esc(p.name)}</h1>` +
     `<p><b>Equipo:</b> ${esc(currentTeam().name)} · <b>Dorsal:</b> ${p.number ?? '—'} · <b>Posición:</b> ${esc(p.position || '—')}${p.dominant ? ` · <b>Mano buena:</b> ${esc(p.dominant)}` : ''}${ageTxt}</p>` +
     `<p><b>Asistencia total:</b> ${st.totalPct === null ? '—' : st.totalPct + '%'} · <b>Minutos entrenados:</b> ${st.totalMin} · <b>Racha:</b> ${st.streak} sesiones</p>` +
-    `<p><b>Partidos:</b> ${st.goals} goles · ${st.missed} fallos · precisión ${st.shots ? Math.round((st.goals / st.shots) * 100) + '%' : '—'} · ${st.turnovers} pérdidas · ${st.sevensForced} 7m forzados · ${st.assists} asistencias · ${st.steals} robos${(st.gkSaves + st.gkAgainst) ? ` · 🧤 ${st.gkSaves} paradas (${Math.round((st.gkSaves / (st.gkSaves + st.gkAgainst)) * 100)}%)` : ''}</p>` +
+    `<p><b>Partidos:</b> ${st.goals} goles · ${st.missed} fallos · precisión ${st.shots ? Math.round((st.goals / st.shots) * 100) + '%' : '—'} · ${st.turnovers} pérdidas · ${st.sevensForced} 7m forzados · ${st.assists} asistencias · ${st.steals} robos${(st.gkSaves + st.gkAgainst) ? ` · 🧤 ${st.gkSaves} paradas (${Math.round((st.gkSaves / (st.gkSaves + st.gkAgainst)) * 100)}%)` : ''}${st.matchMin ? ` · 🤾 ${st.matchMin} min jugados en partidos` : ''}</p>` +
     (p.notes ? `<h2>Notas del jugador</h2><p>${esc(p.notes)}</p>` : '') +
     (p.returnDate ? `<p><b>Vuelta prevista de lesión:</b> ${esc(fmtShort(p.returnDate))}</p>` : '') +
     `<h2>Asistencia mes a mes</h2><table><thead><tr><th>Mes</th><th>Asistencias</th><th>%</th><th>Minutos</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Sin registros</td></tr>'}</tbody></table>`;
@@ -6006,6 +6033,16 @@ function handleAction(action, el) {
     case 'print-player': {
       const p = playerById(id);
       if (p) { buildPlayerPrint(p); window.print(); }
+      break;
+    }
+    case 'fixture-create-session': {
+      const f = (state.fixtures || []).find((x) => x.id === id);
+      if (!f) break;
+      const existing = sessionByDate(f.date);
+      if (existing) { toast('Ese día ya tiene sesión: ' + existing.title); currentDate = f.date; renderAll(); switchTab('sesiones'); break; }
+      state.sessions.push({ id: uid('s'), teamId: currentTeam().id, date: f.date, title: f.home ? `Partido vs ${f.rival}` : `Partido en casa de ${f.rival}`, start: f.time || '18:00', end: '', kind: 'partido', status: 'borrador', notes: f.scout ? 'Scouting: ' + f.scout : '', items: [], checklist: {}, match: { rival: f.rival, result: '', called: [], stats: { scoreFor: 0, scoreAgainst: 0, shots: [], excl: {}, totals: {}, gk: {}, assistTotals: {}, steals: {} } } });
+      save(); currentDate = f.date; renderAll(); switchTab('sesiones');
+      toast('Sesión de partido creada para el ' + fmtShort(f.date));
       break;
     }
     case 'fixture-share': {
@@ -6852,7 +6889,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (sessionStorage.getItem('entrenador_rescue')) return;
       sessionStorage.setItem('entrenador_rescue', '1');
       var fired = false;
-      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=67' + location.hash); } };
+      var done = function () { if (!fired) { fired = true; location.replace(location.pathname + '?v=68' + location.hash); } };
       var tasks = [];
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) {

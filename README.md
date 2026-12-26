@@ -126,6 +126,12 @@ tal cual: son archivos estáticos, sin build ni dependencias.
 - **📷 Foto de la ficha (partidos)**: botón en la sesión del partido para fotografiar la hoja de estadísticas en papel. La foto se comprime y queda guardada en ese partido (con reintentos a menor tamaño si el teléfono va justo de espacio; la migración descarta fotos corruptas o gigantes). Al abrir el registro posterior, la foto se ve arriba (toca para ampliarla, con botón para quitarla) y, si el navegador permite leer texto de fotos (`TextDetector`, p. ej. Chrome en Android), la app rellena los números que reconoce por jugador **para revisarlos antes de guardar** — nunca guarda nada automáticamente. Si el navegador no puede leer fotos, la foto queda como guía para transcribir a mano.
 - **📷 Foto del entreno**: en un día sin sesión, «Crear desde foto del entreno» fotografía la hoja del entreno; si hay lectura automática, crea la sesión con los ejercicios reconocidos de tu biblioteca (en el orden de la hoja y con los minutos escritos en ella, título desde la primera línea) y la foto queda visible en la sesión como guía. En una sesión existente, la foto se guarda como guía sin tocar sus ejercicios. Las copias de sesión no heredan fotos.
 
+## Novedades (v68) — Ruleta con memoria, sesión desde el calendario y minutos de temporada
+
+- **La ruleta recuerda** quién ha salido: la bolsa «sin repetir» se conserva entre aperturas del mismo día (p. ej. entre ejercicios); solo se rellena al agotarse o si cambian los asistentes marcados.
+- **«🤾 Sesión» en el calendario de partidos**: crea la sesión de partido de ese día (rival, hora y scouting precargados) y salta a ella; si el día ya tiene sesión, avisa y te lleva allí.
+- **Minutos jugados en partidos**: la plantilla muestra «🤾 N min en partidos» por jugador (suma de los cambios en vivo, cerrando el último tramo al final del partido), y el informe imprimible los incluye.
+
 ## Novedades (v67) — Perfil, cabecera sin cámara y nombres en vivo
 
 - **👤 Sección de perfil** (toca la cabecera o el avatar): foto (comprimida en el teléfono, máx. 256px), nombre, rol, club y una nota sobre ti, guardados solo en el dispositivo. Tu foto o tus iniciales sustituyen al balón de la cabecera, tu nombre y rol salen en la tarjeta de Inicio, y el perfil muestra tus números (sesiones, ejercicios, jugadores y partidos). Todo se puede quitar/editar cuando quieras.
